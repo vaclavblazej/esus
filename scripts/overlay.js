@@ -27,8 +27,8 @@
   function onKey(event) {
     if (event.key !== 'Escape' || !overlay) return;
     var target = event.target;
-    // Escape first closes a menu or a dialog, or clears a search
-    if (target.ownerDocument.querySelector('dialog[open], .menu-list:not([hidden])')) return;
+    // Escape first closes a menu, or clears a search
+    if (target.ownerDocument.querySelector('.menu-list:not([hidden])')) return;
     if (target.tagName === 'INPUT' && target.type === 'search' && target.value) return;
     close();
   }

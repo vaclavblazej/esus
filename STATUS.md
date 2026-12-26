@@ -7,7 +7,8 @@
   print and offline use, tabs fitted to the screen (automatic or chosen
   columns and text size), a song list with search and facets (extras,
   language), settings opening over the page, the UI in English or Czech (switched live),
-  suggesting a change (a diff in a prefilled GitHub issue or email), a
+  a feedback panel (suggested changes as diffs in a prefilled GitHub
+  issue or email), a
   tap tempo page with a metronome (song pages play their `tempo`), the
   other pages opening over the open song, and
   `review.html` with every song's todos and warnings.

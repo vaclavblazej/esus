@@ -1,6 +1,6 @@
-// Suggest a change: select any text on a page, edit it next to the original,
-// then open a prefilled GitHub issue or email with the diff; in a tab it uses
-// the selected lines of the .tab file.
+// Feedback: a panel at the right of the page (the whole screen on narrow ones), opened from the top bar or
+// from any selected text, which is added to it as a part to edit. It opens a prefilled GitHub issue or
+// email with the diffs; in a tab a part is the selected lines of the .tab file.
 (function () {
   'use strict';
   var REPO = 'https://github.com/vaclavblazej/tabs';
@@ -78,7 +78,7 @@
     if (!text.trim()) return null;
     var range = sel.getRangeAt(0);
     var where = element(range.commonAncestorContainer);
-    if (!where || where.closest('.bar, dialog, .suggest-pop, input, textarea, select')) return null;
+    if (!where || where.closest('.bar, .suggest, .suggest-pop, input, textarea, select')) return null;
     return { text: text.replace(/\s+$/, ''), lines: fileLines(range), range: range };
   }
 
@@ -182,19 +182,25 @@
     return out.join('\n');
   }
 
-  // parts: now (the selection, sent only when nothing changed), diff, suggested
-  // (when nothing was selected), note; markdown for GitHub, plain text for email
-  function message(picked, parts, markdown) {
+  // draft: parts, each with now (the selection, sent only when nothing changed) and diff, then suggested
+  // (when there are no parts) and note; markdown for GitHub, plain text for email
+  function message(draft, markdown) {
     var fence = function (text, lang) { return markdown ? '````' + (lang || '') + '\n' + text + '\n````' : text; };
     var out = [i18n.t('suggest.page') + ' ' + pageUrl()];
-    if (source) {
-      var file = source + (picked.lines ? ', ' + lineLabel(picked.lines) : '');
-      out.push(i18n.t('suggest.file') + ' ' + (markdown ? '[' + file + '](' + fileUrl(picked.lines) + ')' : file));
+    function file(lines) {
+      if (!source) return;
+      var name = source + (lines ? ', ' + lineLabel(lines) : '');
+      out.push(i18n.t('suggest.file') + ' ' + (markdown ? '[' + name + '](' + fileUrl(lines) + ')' : name));
     }
-    if (parts.diff) out.push('', i18n.t('suggest.suggestedChange'), fence(parts.diff, 'diff'));
-    else if (parts.now) out.push('', i18n.t(picked.lines ? 'suggest.selectedLines' : 'suggest.selectedText'), fence(parts.now));
-    if (parts.suggested) out.push('', i18n.t('suggest.suggestion'), fence(parts.suggested));
-    if (parts.note) out.push('', parts.note);
+    if (!draft.parts.length) file(null);
+    draft.parts.forEach(function (part, i) {
+      if (i) out.push('');
+      file(part.lines);
+      if (part.diff) out.push('', i18n.t('suggest.suggestedChange'), fence(part.diff, 'diff'));
+      else if (part.now) out.push('', i18n.t(part.lines ? 'suggest.selectedLines' : 'suggest.selectedText'), fence(part.now));
+    });
+    if (draft.suggested) out.push('', i18n.t('suggest.suggestion'), fence(draft.suggested));
+    if (draft.note) out.push('', draft.note);
     return out.join('\n');
   }
 
@@ -205,25 +211,27 @@
     return chars.length < 20 ? '' : chars.slice(0, Math.floor(chars.length * 0.8)).join('') + '…';
   }
 
-  // Shortens the parts in order until the link fits: first the selected text,
-  // which the file link recovers, then the diff's context, the change itself last.
-  function fit(make, parts, max, tight) {
-    var url = make(parts);
+  // Shortens the draft in steps until the link fits: first the selected tab lines ("quote"), which the
+  // file link recovers, and other selected text, then the diffs' context, the changes themselves last.
+  function fit(make, draft, max) {
+    var url = make(draft);
     var cut = [];
-    ['now', 'context', 'note', 'diff', 'suggested'].forEach(function (key) {
-      if (key === 'context') {
-        if (url.length > max && parts.diff && tight) {
-          parts.diff = tight;
-          url = make(parts);
-        }
-        return;
+    function shrink(kind, object, key) {
+      while (url.length > max && object[key]) {
+        object[key] = shorten(object[key]);
+        if (cut.indexOf(kind) < 0) cut.push(kind);
+        url = make(draft);
       }
-      while (url.length > max && parts[key]) {
-        parts[key] = shorten(parts[key]);
-        if (cut.indexOf(key) < 0) cut.push(key);
-        url = make(parts);
-      }
+    }
+    draft.parts.forEach(function (part) { shrink(part.lines ? 'quote' : 'text', part, 'now'); });
+    draft.parts.forEach(function (part) {
+      if (url.length <= max || !part.diff) return;
+      part.diff = part.tight;
+      url = make(draft);
     });
+    shrink('note', draft, 'note');
+    draft.parts.forEach(function (part) { shrink('diff', part, 'diff'); });
+    shrink('suggested', draft, 'suggested');
     return { url: url, cut: cut };
   }
 
@@ -239,41 +247,42 @@
   pop.hidden = true;
   document.body.append(pop);
 
-  var dialog = document.createElement('dialog');
-  dialog.className = 'suggest';
-  dialog.setAttribute('aria-labelledby', 'suggest-title');
-  dialog.innerHTML =
-    '<form method="dialog">' +
-    '<h2 id="suggest-title" data-i18n="suggest.button"></h2>' +
-    '<p class="suggest-where"></p>' +
-    '<div class="suggest-was" hidden><h3 class="suggest-label" data-i18n="suggest.now"></h3>' +
-    '<pre class="suggest-now"></pre></div>' +
-    '<label for="suggest-text"></label>' +
-    '<textarea id="suggest-text" class="suggest-text" spellcheck="false" wrap="off"></textarea>' +
-    '<div class="suggest-changes" hidden><h3 class="suggest-label" data-i18n="suggest.changes"></h3>' +
-    '<pre class="suggest-diff"></pre></div>' +
-    '<label for="suggest-note" data-i18n="suggest.note"></label>' +
-    '<textarea id="suggest-note" rows="3"></textarea>' +
+  var ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  var CROSS = ICON + '<path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  var panel = document.createElement('aside');
+  panel.className = 'suggest';
+  panel.id = 'suggest';
+  panel.hidden = true;
+  panel.setAttribute('aria-labelledby', 'suggest-title');
+  panel.innerHTML =
+    '<div class="suggest-top"><h2 id="suggest-title" tabindex="-1" data-i18n="suggest.open"></h2>' +
+    '<button type="button" class="suggest-close" data-i18n-title="suggest.close" data-i18n-aria-label="suggest.close">' + CROSS + '</button></div>' +
+    '<p class="suggest-where suggest-intro"></p>' +
+    '<button type="button" class="suggest-pick" data-i18n="suggest.pick"></button>' +
+    '<div class="suggest-parts"></div>' +
+    '<label for="suggest-note"></label>' +
+    '<textarea id="suggest-note" rows="4"></textarea>' +
     '<p class="suggest-cut" role="status" hidden></p>' +
     '<p class="suggest-help" data-i18n="suggest.help"></p>' +
     '<div class="suggest-actions">' +
     '<a class="suggest-github" target="_blank" rel="noopener" data-i18n="suggest.github"></a>' +
     '<a class="suggest-email" data-i18n="suggest.email"></a>' +
-    '<button type="submit" value="cancel" data-i18n="suggest.cancel"></button>' +
-    '</div></form>';
-  i18n.translate(dialog);
-  document.body.append(dialog);
-  var where = dialog.querySelector('.suggest-where');
-  var label = dialog.querySelector('label[for="suggest-text"]');
-  var text = dialog.querySelector('#suggest-text');
-  var note = dialog.querySelector('#suggest-note');
-  var github = dialog.querySelector('.suggest-github');
-  var email = dialog.querySelector('.suggest-email');
-  var cut = dialog.querySelector('.suggest-cut');
-  var was = dialog.querySelector('.suggest-was');
-  var nowView = dialog.querySelector('.suggest-now');
-  var changes = dialog.querySelector('.suggest-changes');
-  var diffView = dialog.querySelector('.suggest-diff');
+    '<button type="button" class="suggest-discard" data-i18n="suggest.discard"></button>' +
+    '</div>';
+  i18n.translate(panel);
+  i18n.bind(panel.querySelector('.suggest-intro'), 'text', 'suggest.intro', { title: document.title });
+  document.body.append(panel);
+  var title = panel.querySelector('h2');
+  var list = panel.querySelector('.suggest-parts');
+  var label = panel.querySelector('label');
+  var note = panel.querySelector('#suggest-note');
+  var github = panel.querySelector('.suggest-github');
+  var email = panel.querySelector('.suggest-email');
+  var cut = panel.querySelector('.suggest-cut');
+  var parts = []; // {lines, now, box, text, changes, diffView}
+  var ids = 0;
+  var sent = false;
 
   // one line per span; the gutter number is CSS content, so copying skips it
   function showLines(view, lines, number) {
@@ -288,29 +297,36 @@
     });
   }
 
+  function edited(part) { return part.text.value !== part.now; }
+
   function links() {
-    var now = picked.lines ? picked.lines.text : picked.text;
-    var first = picked.lines ? picked.lines.from : null;
-    var ops = now ? diffLines(splitLines(now), splitLines(text.value)) : [];
-    var changed = ops.some(function (o) { return o.op !== ' '; });
-    var diff = changed ? unified(ops, first, 3) : '';
-    var tight = changed ? unified(ops, first, 0) : '';
-    showDiff(ops, first, changed);
+    i18n.bind(label, 'text', parts.length ? 'suggest.note' : 'suggest.what');
+    var diffs = parts.map(function (part) {
+      var first = part.lines ? part.lines.from : null;
+      var ops = diffLines(splitLines(part.now), splitLines(part.text.value));
+      var changed = ops.some(function (o) { return o.op !== ' '; });
+      showDiff(part, ops, first, changed);
+      return { now: changed ? '' : part.now, diff: changed ? unified(ops, first, 3) : '', tight: changed ? unified(ops, first, 0) : '' };
+    });
     var make = function () {
-      return { now: changed ? '' : now, diff: diff, suggested: now ? '' : text.value.trim(), note: note.value.trim() };
+      var written = note.value.trim();
+      return {
+        parts: diffs.map(function (d, i) { return { lines: parts[i].lines, now: d.now, diff: d.diff, tight: d.tight }; }),
+        suggested: parts.length ? '' : written,
+        note: parts.length ? written : ''
+      };
     };
-    var title = i18n.t('suggest.issueTitle', { title: document.title });
-    var issue = fit(function (parts) {
-      return REPO + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(message(picked, parts, true));
-    }, make(), GITHUB_MAX, tight);
-    var mail = fit(function (parts) {
-      var body = message(picked, parts, false).replace(/\n/g, '\r\n');
-      return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-    }, make(), MAIL_MAX, tight);
+    var subject = encodeURIComponent(i18n.t('suggest.issueTitle', { title: document.title }));
+    var issue = fit(function (draft) {
+      return REPO + '/issues/new?title=' + subject + '&body=' + encodeURIComponent(message(draft, true));
+    }, make(), GITHUB_MAX);
+    var mail = fit(function (draft) {
+      var body = message(draft, false).replace(/\n/g, '\r\n');
+      return 'mailto:' + EMAIL + '?subject=' + subject + '&body=' + encodeURIComponent(body);
+    }, make(), MAIL_MAX);
     github.href = issue.url;
     email.href = mail.url;
-    // only a tab's selection can be recovered from the file link
-    var lossy = function (cut) { return picked.lines && cut.indexOf('now') >= 0 ? cut.length > 1 : cut.length > 0; };
+    var lossy = function (cut) { return cut.some(function (kind) { return kind !== 'quote'; }); };
     var shortened = lossy(issue.cut) ? 'suggest.cutBoth' : lossy(mail.cut) ? 'suggest.cutEmail'
       : mail.cut.length ? 'suggest.cutQuote' : '';
     cut.textContent = shortened && i18n.t(shortened);
@@ -318,51 +334,145 @@
   }
 
   // the whole selection with its changes, numbered by the file line (new side for added lines)
-  function showDiff(ops, first, changed) {
-    changes.hidden = !changed;
+  function showDiff(part, ops, first, changed) {
+    part.changes.hidden = !changed;
     if (!changed) return;
     var oldLine = first || 1;
     var newLine = first || 1;
     var cls = { ' ': '', '-': 'del', '+': 'add' };
-    showLines(diffView, ops, function (o) {
+    showLines(part.diffView, ops, function (o) {
       var n = o.op === '+' ? newLine : oldLine;
       if (o.op !== '+') oldLine++;
       if (o.op !== '-') newLine++;
       return { cls: cls[o.op], label: first === null ? o.op : n + ' ' + o.op, text: o.text };
     });
     var digits = first === null ? 0 : String(Math.max(oldLine, newLine)).length + 1;
-    diffView.style.setProperty('--gutter', digits + 2 + 'ch');
+    part.diffView.style.setProperty('--gutter', digits + 2 + 'ch');
   }
 
-  function open(selection) {
-    picked = selection || { text: '', lines: null };
-    hide();
-    var now = picked.lines ? picked.lines.text : picked.text;
-    var args = { title: document.title };
-    if (picked.lines) {
-      var many = picked.lines.to > picked.lines.from;
-      where.textContent = i18n.t(many ? 'suggest.whereLines' : 'suggest.whereLine', picked.lines);
-    } else {
-      where.textContent = i18n.t(picked.text ? 'suggest.whereText' : 'suggest.whereNone', args);
-    }
-    label.textContent = i18n.t(now ? 'suggest.changeTo' : 'suggest.what');
-    was.hidden = !now;
-    var first = picked.lines ? picked.lines.from : null;
+  function addPart(selection) {
+    var lines = selection.lines;
+    var now = lines ? lines.text : selection.text;
+    // lines already in the panel are not added again; a part without edits gives way to an overlapping one
+    var known = parts.find(function (p) {
+      return lines && p.lines ? p.lines.from <= lines.from && p.lines.to >= lines.to : !lines && !p.lines && p.now === now;
+    });
+    if (known) return known;
+    parts.slice().forEach(function (p) {
+      if (lines && p.lines && p.lines.from <= lines.to && p.lines.to >= lines.from && !edited(p)) removePart(p);
+    });
+
+    var id = 'suggest-text-' + ++ids;
+    var box = document.createElement('section');
+    box.className = 'suggest-part';
+    box.innerHTML =
+      '<div class="suggest-top"><p class="suggest-where"></p>' +
+      '<button type="button" class="suggest-close" data-i18n-title="suggest.remove" data-i18n-aria-label="suggest.remove">' + CROSS + '</button></div>' +
+      '<h3 class="suggest-label" data-i18n="suggest.now"></h3><pre class="suggest-now"></pre>' +
+      '<label for="' + id + '" data-i18n="suggest.changeTo"></label>' +
+      '<textarea id="' + id + '" class="suggest-text" spellcheck="false" wrap="off"></textarea>' +
+      '<div class="suggest-changes" hidden><h3 class="suggest-label" data-i18n="suggest.changes"></h3>' +
+      '<pre class="suggest-diff"></pre></div>';
+    i18n.translate(box);
+    i18n.bind(box.querySelector('.suggest-where'), 'text',
+      !lines ? 'suggest.whereText' : lines.to > lines.from ? 'suggest.whereLines' : 'suggest.whereLine',
+      lines ? { from: lines.from, to: lines.to } : { title: document.title });
+    var part = {
+      lines: lines, now: now, box: box,
+      text: box.querySelector('textarea'),
+      changes: box.querySelector('.suggest-changes'),
+      diffView: box.querySelector('.suggest-diff')
+    };
+    var first = lines ? lines.from : null;
+    var nowView = box.querySelector('.suggest-now');
     showLines(nowView, splitLines(now), function (line, k) {
       return { label: first === null ? '' : String(first + k), text: line };
     });
     // the same gutter on the edit box keeps the chords in the same columns
-    var gutter = first === null ? '0ch' : String(first + splitLines(now).length).length + 1 + 'ch';
-    dialog.style.setProperty('--gutter', gutter);
-    text.value = now;
-    text.rows = Math.min(12, Math.max(3, now.split('\n').length + 1));
+    box.style.setProperty('--gutter', first === null ? '0ch' : String(first + splitLines(now).length).length + 1 + 'ch');
+    part.text.value = now;
+    part.text.rows = Math.min(12, Math.max(3, now.split('\n').length + 1));
+    part.text.addEventListener('input', links);
+    part.text.addEventListener('scroll', function () { nowView.scrollLeft = part.text.scrollLeft; });
+    box.querySelector('.suggest-close').addEventListener('click', function () {
+      removePart(part);
+      links();
+      note.focus();
+    });
+    parts.push(part);
+    // in the order of the file
+    parts.sort(function (a, b) { return (a.lines ? a.lines.from : Infinity) - (b.lines ? b.lines.from : Infinity) || 0; });
+    parts.forEach(function (p, i) { if (list.children[i] !== p.box) list.insertBefore(p.box, list.children[i] || null); });
+    return part;
+  }
+
+  function removePart(part) {
+    parts.splice(parts.indexOf(part), 1);
+    part.box.remove();
+  }
+
+  function clear() {
+    parts.slice().forEach(removePart);
     note.value = '';
+    sent = false;
+  }
+
+  // On narrow screens the panel covers the page and Back closes it, so it has a history entry
+  // (not in the frame of overlay.js, where Back closes the frame).
+  var root = document.documentElement;
+  var narrow = window.matchMedia('(max-width: 55.99rem)');
+  var embedded = root.classList.contains('embedded');
+
+  var entered = false; // the open panel has a history entry
+
+  function inHistory() { return !embedded && !!(history.state && history.state.suggest); }
+
+  function show(visible) {
+    var focused = panel.contains(document.activeElement);
+    panel.hidden = !visible;
+    entered = visible && inHistory();
+    root.classList.toggle('has-suggest', visible);
+    if (toggle) toggle.setAttribute('aria-expanded', String(visible));
+    cover();
+    if (!visible && focused && toggle) toggle.focus({ preventScroll: true });
+  }
+
+  // the page cannot be used below the panel that covers it
+  function cover() {
+    window.coverPage();
+    var covered = !panel.hidden && narrow.matches;
+    var bar = document.querySelector('.bar');
+    if (bar) bar.inert = covered;
+    if (!covered) return;
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el !== panel) el.inert = true;
+    });
+  }
+
+  function open(selection) {
+    hide();
+    if (sent) clear();
+    var part = selection && addPart(selection);
     links();
-    dialog.showModal();
-    text.focus();
-    text.setSelectionRange(0, 0);
-    text.scrollTop = 0;
-    text.scrollLeft = 0;
+    if (panel.hidden) {
+      if (narrow.matches && !embedded && !inHistory()) history.pushState({ suggest: true }, '');
+      show(true);
+    }
+    if (part) {
+      window.getSelection().removeAllRanges();
+      part.text.focus({ preventScroll: true });
+      part.text.setSelectionRange(0, 0);
+      panel.scrollTop = part.box.offsetTop - 8;
+    } else {
+      // on a phone the keyboard would hide the panel's text
+      (narrow.matches ? title : note).focus({ preventScroll: true });
+      panel.scrollTop = 0;
+    }
+  }
+
+  function close() {
+    if (inHistory()) history.back(); // popstate hides it
+    else show(false);
   }
 
   function hide() {
@@ -381,7 +491,6 @@
   }
 
   function update() {
-    if (dialog.open) return;
     var c = capture();
     if (c) {
       picked = c;
@@ -409,8 +518,16 @@
     if (e.target !== pop) pressing = false;
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') hide();
-  });
+    if (e.key !== 'Escape' || e.repeat) return;
+    if (!pop.hidden) {
+      hide();
+      return;
+    }
+    if (panel.hidden || panel.inert || !(panel.contains(e.target) || e.target === document.body) ||
+        document.querySelector('.menu-list:not([hidden])')) return;
+    e.stopImmediatePropagation(); // overlay.js would close the frame
+    close();
+  }, true);
   document.addEventListener('scroll', function (e) {
     if (e.target !== document) hide();
   }, true);
@@ -419,19 +536,58 @@
     if (!pop.hidden) update();
   });
 
-  text.addEventListener('input', links);
-  text.addEventListener('scroll', function () {
-    nowView.scrollLeft = text.scrollLeft;
-  });
   note.addEventListener('input', links);
+  document.addEventListener('langchange', links);
+  narrow.addEventListener('change', cover);
+  panel.querySelector('.suggest-top .suggest-close').addEventListener('click', close);
+  panel.querySelector('.suggest-pick').addEventListener('click', close);
+  panel.querySelector('.suggest-discard').addEventListener('click', function () {
+    clear();
+    close();
+  });
   // the email link stays open: without a mail app the click does nothing visible
   github.addEventListener('click', function () {
-    setTimeout(function () { dialog.close(); }, 0);
+    sent = true;
+    setTimeout(close, 0);
   });
-  dialog.addEventListener('close', function () {
-    var sel = window.getSelection();
-    if (sel) sel.removeAllRanges();
+  window.addEventListener('popstate', function () {
+    if (inHistory() && panel.hidden) open(null);
+    else if (!inHistory() && entered && !window.openOver()) show(false);
   });
+
+  // the button in the top bar
+  function press() {
+    if (panel.hidden) open(null);
+    else close();
+  }
+  window.toggleFeedback = press;
+  var toggle = null;
+  var tools = document.querySelector('.bar .tools');
+  if (tools) {
+    toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'suggest-toggle';
+    toggle.setAttribute('aria-controls', 'suggest');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = ICON + '<path d="M4 4h16v12H10l-5 4v-4H4zM8 8.5h8M8 12h5"/></svg>';
+    toggle.append(i18n.bind(document.createElement('span'), 'text', 'suggest.open'));
+    i18n.bind(toggle, 'aria-label', 'suggest.open');
+    i18n.bind(toggle, 'title', 'suggest.openTitle');
+    toggle.addEventListener('click', function () {
+      var over = window.openOver();
+      if (!over) {
+        press();
+      } else if (over === 'settings') {
+        window.addEventListener('popstate', function () { open(null); }, { once: true });
+        history.back();
+      } else {
+        // the page shown over the song (overlay.js) has its own panel
+        var frame = document.querySelector('.overlay iframe');
+        if (frame && frame.contentWindow.toggleFeedback) frame.contentWindow.toggleFeedback();
+      }
+    });
+    tools.prepend(toggle);
+  }
 
   var footer = document.querySelector('.source-links');
   if (footer) {
@@ -442,4 +598,5 @@
     button.addEventListener('click', function () { open(null); });
     footer.append(button);
   }
+  if (inHistory()) open(null);
 })();

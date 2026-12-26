@@ -4,7 +4,7 @@
   'use strict';
   document.addEventListener('keydown', function (event) {
     var target = event.target;
-    if (document.querySelector('dialog[open], .overlay')) return;
+    if (document.querySelector('.overlay')) return;
     if (target.isContentEditable || /^(TEXTAREA|SELECT)$/.test(target.tagName)) return;
     if (target.tagName === 'INPUT' && !/^(checkbox|radio)$/.test(target.type)) return;
     // AltGr reports Ctrl+Alt on Windows; it types [ ] on Czech and German layouts

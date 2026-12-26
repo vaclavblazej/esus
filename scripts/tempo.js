@@ -43,7 +43,7 @@
     var target = event.target;
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     if (/^(Tab|Escape|Shift|Control|Alt|Meta|AltGraph|CapsLock)$/.test(event.key)) return;
-    if (document.querySelector('dialog[open]') || target.closest('.bar, input, select, textarea')) return;
+    if (target.closest('.bar, .suggest, input, select, textarea')) return;
     // space and enter press a focused button, except the pad
     if (target !== pad && target.closest('button, a, summary') && /^( |Enter)$/.test(event.key)) return;
     event.preventDefault();

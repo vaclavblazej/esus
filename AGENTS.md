@@ -219,16 +219,22 @@ reference, is built by CI on every push to `main`. Python deps:
 - `bars.js` — under How to play on songs with a `time`: each section as bars
   with counted beats, every chord as wide as it lasts. Equal sections share
   one table, `[repeat X]` is left out and repeated rows get a count (`3×`).
-- `suggest.js` — "Suggest a change" on every page: selecting text shows a
-  button that opens a dialog with the selection (read-only, numbered), an
-  edit box below it in the same columns, and the changes as a diff; it
-  then opens a prefilled GitHub issue or email (to the owner) with that
-  unified diff (the selected text when nothing changed). In a tab it uses
-  the whole selected lines of the `.tab` file, with line numbers
-  (`data-line` on each `.tab-section` from `convert.py`, the file path in
-  `data-source` on `<main>`), as written before `transpose.js` changes the
-  chords, so it must load before that script. Song pages also have the button among the
-  source links, for a suggestion without a selection.
+- `suggest.js` — the feedback panel on every page, opened by the Feedback
+  button in the top bar (an icon on narrow screens), by "Suggest a change"
+  among a song's source links, or by the button shown beside selected text,
+  which adds the selection to the panel as a part. It takes the right third
+  of the window and the page below the top bar gets narrower (`has-suggest`
+  on `<html>`); under `56rem` it covers the whole screen, Back closes it and
+  "Select text on the page" hides it to pick a part. Closing keeps the
+  draft; Discard clears it. Each part has the selection (read-only,
+  numbered), an edit box below it in the same columns, and the changes as a
+  diff; the panel opens a prefilled GitHub issue or email (to the owner)
+  with those unified diffs (the selected text when nothing changed) and the
+  comment. In a tab a part is the whole selected lines of the `.tab` file,
+  with line numbers (`data-line` on each `.tab-section` from `convert.py`,
+  the file path in `data-source` on `<main>`), as written before
+  `transpose.js` changes the chords, so it must load before that script. A
+  page open over a song has its own panel, which the song's button opens.
 - `textsize.js` — Text size section (A−/A+ and an Auto switch) of the Settings menu on
   song pages; scales only the tab's font size, kept in the browser. With Auto
   (the default) the chosen size is the smallest one and `fit.js` may enlarge
