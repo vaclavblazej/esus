@@ -9,7 +9,8 @@ Some songs are symlinks to another file (e.g. a cover pointing to the
 original); edit the target, not the link.
 
 **`STATUS.md`** holds the current state and the plan for what to do next. Read
-it first; update it when the state or plan changes. Keep it very short.
+it first; update it when the state or plan changes. Keep it very short and
+don't name songs in it; what one song needs goes in its `todo`.
 
 Both files describe only what is true now — no history, no "used to be",
 nothing that is no longer the case. Remove statements that stop being true.

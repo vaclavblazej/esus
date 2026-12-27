@@ -3,86 +3,91 @@ title: Malování
 artist: Divokej Bill
 capo: 0
 pitch: 0
+time: 4/4
+tempo: 105
 tuning: standard
-key: Em
+key: Dm
 status:
-  state: review
-  todo:
-    - check capo, pitch and tuning against the recording (defaults)
-    - review the whole tab against the recording
-    - check key (guessed from the chords)
+  state: complete
 source:
   - url: https://pisnicky-akordy.cz/divokej-bill/malovani
 media:
   - url: https://www.youtube.com/watch?v=-g1BYYZAvjI
     type: video
-notes:
-  - "originally: played in Dm ('Dsus4) Dm B C, and B Gm Am"
 ---
 
-[Intro] Em C. D.
+[Intro]
+    Dm Bb. C.  [3x]
+    Dm Bb. Gm. Am
+[repeat Intro]
+    Dm Bb. C.  [3x]
+    Dm Bb. Gm. Am
 
 [Verse]
-    Em                    C.        D.
+    Dm                    Bb.       C.
       Nesnaž se, znáš se,  řekni mi co je jiný,
-    Em                  C. D.
-      jak v kleci máš se   pro nevinný
-    Em             C.        D.
+    Dm                  Bb. C.
+      jak v kleci máš se    pro nevinný
+    Dm             Bb.       C.
       noci dlouhý  jsou plný touhy
-      Em             C.  D.
+      Dm             Bb. C.
     a lásky nás dvou     Všechno hezký
-    Em            C.     D.
+    Dm            Bb.    C.
     za sebou mám,   můžu si za to
-    Em    C.       D.
+    Dm    Bb.      C.
     sám,   v hlavě hlavolam,
-    Em              C.    D.
+    Dm              Bb.   C.
     jen táta a máma  jsou s náma,
-    Em             C.  D.
+    Dm             Bb. C.
     napořád s náma  to je to tvoje
 
 [Chorus]
-    Em         C.          D.
+    Dm         Bb.         C.
     malování   vzdušnejch zámků,
-    Em          C.            D.
+    Dm          Bb.           C.
     malování po zdech holejma rukama
-       Em              C.       D.
+       Dm              Bb.      C.
     tě nezachrání, už máš na kahánku,
-    Em                 C.    D.
+    Dm                 Bb.   C.
     nezachrání, už seš na zádech,
-          Em               C.       D.
+          Dm               Bb.      C.
     je to za náma, ty čteš poslední stránku,
-    Em         C.    D.
+    Dm         Bb.   C.
       za náma,   na zádech,
-    Em           C.       D.
+    Dm           Bb.      C.
     za náma, už máš na kahánku,
-      Em        C'       Am'   Bm
+      Dm        Bb.      Gm.   Am
     mezi náma,   mi taky došel dech ...
 
-[violin Solo]
+[Violin Solo]
+    Dm Bb. C.  [3x]
+    Dm Bb. Gm. Am
+                 To je to tvoje
+
 [repeat Chorus]
-    Em         C.          D.
+    Dm         Bb.         C.
     malování   vzdušnejch zámků,
-    Em          C.            D.
+    Dm          Bb.           C.
     malování po zdech holejma rukama
-       Em              C.       D.
+       Dm              Bb.      C.
     tě nezachrání, už máš na kahánku,
-    Em                 C.    D.
+    Dm                 Bb.   C.
     nezachrání, už seš na zádech,
-          Em               C.       D.
+          Dm               Bb.      C.
     je to za náma, ty čteš poslední stránku,
-    Em         C.    D.
+    Dm         Bb.   C.
       za náma,   na zádech,
-    Em           C.       D.
+    Dm           Bb.      C.
     za náma, už máš na kahánku,
-      Em        C'       Am'   Bm
+      Dm        Bb.      Gm.   Am
     mezi náma,   mi taky došel dech ...
 
 [Outro]
-    Em                    C.        D.
-                 Znáš se,  řekni mi co je jiný,
-    Em                  C. D.
+    Dm         Bb.       C.
+      Znáš se,  řekni mi co je jiný,
+    Dm                  Bb.C.
       jak v kleci máš se   pro nevinný
-    Em             C.        D.
+    Dm             Bb.       C.
       noci dlouhý  jsou plný touhy
-      Em            -
+      Dm            -
     a lásky nás tří

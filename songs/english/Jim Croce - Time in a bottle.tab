@@ -10,6 +10,7 @@ status:
     - check capo, pitch and tuning against the recording (defaults)
     - review the whole tab against the recording
     - add chords above the lyrics of 1st [Verse], 1st [Chorus], 2nd [Verse], [repeat Chorus] (no chords written there; put "-" on the chord line where no chords play)
+    - find a notation for "once on the repeat"
 media:
   - url: https://www.youtube.com/watch?v=dO1rMeYnOmM
     type: video

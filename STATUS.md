@@ -13,15 +13,14 @@
   other pages opening over the open song, and
   `review.html` with every song's todos and warnings.
   Details of each feature are in `AGENTS.md`.
-- 191 tabs, all parse and use YAML headers; 9 are `complete`, 174
+- 191 tabs, all parse and use YAML headers; 15 are `complete`, 168
   `review`, 8 `incomplete`, so capo/pitch/tuning are mostly defaults.
-- Every tab with chords has a `key` except five complete tabs. Guessed keys
-  have a todo to check them.
-- Missing header data: `time` in 177 tabs, `tempo` in 178, `source` in 31,
+- Every tab with chords has a `key`. Guessed keys have a todo to check them.
+- Missing header data: `time` in 172 tabs, `tempo` in 173, `source` in 31,
   `artist` in 4 Czech folk-like tabs (owner to decide: real artist or
   `traditional`).
-- Format warnings: 204 sections in 72 songs have lyrics without chords;
-  Jim Croce - Time in a bottle needs a notation for "once on the repeat".
+- Format warnings: 198 sections in 69 songs have lyrics without chords;
+  one song needs a notation for "once on the repeat".
   42 tabs have a todo to check copied chords.
 
 ## Next
@@ -29,12 +28,8 @@
 - Owner reviews songs one by one with the `review-song` skill, driven by
   each song's `todo`, filling in `time` and `tempo`.
 - Site work: pick from To decide.
-- Add `key` to the 5 `complete` tabs without one (guesses: Zabili, zabili `C`,
-  Růže z papíru `Dm`, Píseň proti trudomyslnosti `D`, Mezi Horami `Em`, Proměny
-  `Am`); owner to confirm.
 - Add a media field for who uploaded a recording (an official recording
-  uploaded by a fan), e.g. `upload: official | unofficial`; set it in
-  Čechomor - Mezi Horami and Včelín.
+  uploaded by a fan), e.g. `upload: official | unofficial`.
 
 ## Later
 

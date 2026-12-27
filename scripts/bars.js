@@ -107,6 +107,15 @@
     return blocks;
   }
 
+  // a repeated row that is itself one half twice counts the halves: 4x -> 8x
+  function halve(block) {
+    var row = block.rows[0];
+    var half = row.length / 2;
+    if (block.times === 1 || block.rows.length > 1 || half < 2 || half % 1) return block;
+    if (JSON.stringify(row.slice(0, half)) !== JSON.stringify(row.slice(half))) return block;
+    return { rows: [row.slice(0, half)], times: block.times * 2 };
+  }
+
   function toBlocks(lines) {
     var all = 1;
     if (!lines[0].chords.length) all = lines.shift().times;
@@ -125,7 +134,7 @@
       blocks.push({ rows: toRows([line]), times: line.times });
     });
     flush();
-    blocks = blocks.reduce(function (joined, block) {
+    blocks = blocks.map(halve).reduce(function (joined, block) {
       var before = joined[joined.length - 1];
       if (before && JSON.stringify(before.rows) === JSON.stringify(block.rows)) before.times += block.times;
       else joined.push(block);
