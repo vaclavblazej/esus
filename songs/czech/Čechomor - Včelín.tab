@@ -8,12 +8,7 @@ key: Dm
 time: 4/4
 tempo: 180
 status:
-  state: review
-  todo:
-    - check capo, pitch and tuning against the recording (defaults)
-    - review the whole tab against the recording
-    - chords in [Verse 2], [Verse 3], [Verse 4] copied automatically from [Verse 1] (same number of lines, placed by word position); check them against the recording
-    - check key (guessed from the chords)
+  state: complete
 source:
   - url: https://pisnicky-akordy.cz/cechomor/vcelin
 media:
@@ -26,13 +21,14 @@ media:
     setting: live
 ---
 
-[pre-intro]  Dm Dm Dm Dm [2x]
-[Intro]  Dm C' Dm C' Dm C' Dm' Am' Dm.
+[Intro]  Dm Dm Dm Dm
+
+[Instrumental]  Dm; C' Dm; C' Dm; C' Dm' Am' Dm.  [2x]
 
 [Verse 1]
-    Dm              C'   Dm          C'
+    Dm;             C'   Dm;         C'
   [:Sousedovic Věra má  jako žádná jiná
-    Dm                  C'     Dm'  Am'  Dm.
+    Dm;                 C'     Dm'  Am'  Dm.
     Viděl jsem ji včera máchat dole u včelína :]
 
 [Chorus]
@@ -41,12 +37,12 @@ media:
     C                  C.        Dm.
     Hej dole dole dole dole u včelína :]
 
-[bridge]  Dm Dm Dm Dm
+[repeat Intro]  Dm Dm Dm Dm
 
 [Verse 2]
-    Dm         C'    Dm      C'
+    Dm;             C'   Dm;             C'
   [:Líčka jako růže máš, já tě musím dos-tat
-    Dm                    C'     Dm'   Am' Dm.
+    Dm;             C'    Dm'    Am'   Dm.
     Nic ti nepomůže spát, skočím třeba do sna :]
 
 [repeat Chorus]
@@ -55,13 +51,13 @@ media:
     C                  C.        Dm.
     Hej dole dole dole dole u včelína :]
 
-[bridge]  Dm Dm Dm Dm
-[repeat Intro]  Dm C' Dm C' Dm C' Dm' Am' Dm.
+[repeat Intro]  Dm Dm Dm Dm
+[repeat Instrumental]  Dm; C' Dm; C' Dm; C' Dm' Am' Dm.  [2x]
 
 [Verse 3]
-    Dm   C'        Dm          C'
+    Dm;                 C'  Dm;              C'
   [:Ať v poledne radost má, slunko hezky hře-je
-    Dm            C'      Dm' Am' Dm.
+    Dm;               C'  Dm'    Am'   Dm.
     Když se na mě podívá, dám jí co si pře-je :]
 
 [repeat Chorus]
@@ -70,20 +66,24 @@ media:
     C                  C.        Dm.
     Hej dole dole dole dole u včelína :]
 
-[bridge]  Dm Dm Dm Dm
+[repeat Intro]  Dm Dm Dm Dm
 
 [Verse 4]
-    Dm         C'    Dm        C'
+    Dm;             C'   Dm;              C'
   [:Líčka jako růže máš, zajdu k panu krá-li
-    Dm                    C'  Dm' Am' Dm.
+    Dm;               C'  Dm' Am'   Dm.
     Ať přikázat vašim dá, aby mi tě da-li :]
 
-[acapela repeat Chorus]
+[repeat Chorus]  (a cappella)
+    Dm                  F
+  [:Dole dole dole dole dole dole dó-le!
+    C                  C.        Dm.
+    Hej dole dole dole dole u včelína :]
 [repeat Chorus]
     Dm                  F
   [:Dole dole dole dole dole dole dó-le!
     C                  C.        Dm.
     Hej dole dole dole dole u včelína :]
 
-[Outro]  Dm [3x]
+[Outro]  Dm Dm Dm -' Dm'
     hej,  hej,  hej
