@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO_URL = 'https://github.com/vaclavblazej/tabs'
 RAW_URL = 'https://raw.githubusercontent.com/vaclavblazej/tabs/main'
 SCRIPTS = ROOT / 'scripts'
-SONG_SCRIPTS = ('chords.js', 'transpose.js', 'textsize.js', 'beats.js', 'bars.js', 'metronome.js', 'fit.js')
+SONG_SCRIPTS = ('chords.js', 'transpose.js', 'textsize.js', 'beats.js', 'bars.js', 'metronome.js', 'panels.js', 'fit.js')
 LIST_SCRIPTS = ('search.js',)
 REVIEW_SCRIPTS = ('review.js',)
 TEMPO_SCRIPTS = ('metronome.js', 'tempo.js')
@@ -140,26 +140,39 @@ def tags(src):
     return src.relative_to(ROOT).parts
 
 
+def song_state(path):
+    """The status.state of a song that read_song has read."""
+    data = SONG_CACHE[path][1][3]
+    status = data.get('status') if isinstance(data.get('status'), dict) else {}
+    return str(status.get('state', 'unknown'))
+
+
 def faceted_list(songs):
-    """All songs with their tags, extras in a second list; search.js filters them by the facet
+    """All songs with their tags and state, extras in a second list; search.js filters them by the facet
     controls and shows extras below the other songs only when few of those match."""
     everything = sorted(((slug, src, stem) for slug, src, _ in CATEGORIES for stem in songs[slug]),
                         key=lambda s: sort_key(s[2]))
 
     def lis(extras):
-        return '\n'.join(f'<li data-tags="{escape(" ".join(tags(src)))}">'
+        return '\n'.join(f'<li data-tags="{escape(" ".join(tags(src)))}" data-state="{escape(song_state(src / f"{stem}.tab"))}">'
                          f'<a href="{song_href(slug, stem)}">{escape(stem)}</a></li>'
                          for slug, src, stem in everything if (EXTRAS in tags(src)) == extras)
     main = sum(EXTRAS not in tags(src) for _, src, _ in everything)
     present = {tag for _, src, _ in everything for tag in tags(src)}
     languages = '\n'.join(f'<label><input type="radio" name="lang" value="{code}"> {i18n.tag("span", key)}</label>'
                           for code, (_, key) in LANGUAGES.items() if code in present)
+    states = '\n'.join(f'<label><input type="radio" name="state" value="{state}"> {i18n.tag("span", key)}</label>'
+                       for state, key in song_header.STATES.items())
     return f"""<form class="search" hidden>
 <div class="facets">
 <label class="toggle"><input type="checkbox" name="{EXTRAS}" data-tag="{EXTRAS}"> {i18n.tag('span', 'list.extras')}</label>
 <fieldset class="choice">{i18n.tag('legend', 'list.language', ' class="visually-hidden"')}
 <label><input type="radio" name="lang" value="" checked> {i18n.tag('span', 'list.all')}</label>
 {languages}
+</fieldset>
+<fieldset class="choice">{i18n.tag('legend', 'review.state', ' class="visually-hidden"')}
+<label><input type="radio" name="state" value="" checked> {i18n.tag('span', 'review.anyState')}</label>
+{states}
 </fieldset>
 </div>
 </form>
@@ -223,14 +236,9 @@ def report(name, fragment, lines, counts):
 
 def source_links(path):
     rel = quote(path.resolve().relative_to(ROOT).as_posix())
-
-    def icon(key, href, path):
-        return (f'<a href="{href}"{i18n.attrs(title=key, aria_label=key)}><svg viewBox="0 0 24 24" width="18" height="18" '
-                f'aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
-                f'stroke-linejoin="round"><path d="{path}"/></svg></a>')
-    edit = icon('song.edit', f'{REPO_URL}/edit/main/{rel}', 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4')
-    raw = icon('song.raw', f'{RAW_URL}/{rel}', 'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6')
-    return f'<div class="source-links">{edit}{raw}</div>'
+    edit = i18n.tag('a', 'song.edit', f' href="{REPO_URL}/edit/main/{rel}"')
+    raw = i18n.tag('a', 'song.raw', f' href="{RAW_URL}/{rel}"')
+    return f'<p class="source-links">{edit}{raw}</p>'
 
 
 def same_as(path, pages):

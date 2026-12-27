@@ -16,7 +16,7 @@ PLAYING = ('capo', 'pitch', 'tuning', 'key', 'time', 'tempo')
 # highlighted, hidden when 0
 SHIFTS = ('capo', 'pitch')
 SKIP = ('title', 'status') + PLAYING
-# shown under How to play; the rest goes to Resources
+# shown under How to play; the rest goes to Info
 HOW = ('notes',)
 # state: string key of its label
 STATES = {'complete': 'state.complete', 'review': 'state.review', 'incomplete': 'state.incomplete'}
@@ -105,7 +105,7 @@ def playing_value(key, value):
 
 def render(data, chords=False, links=''):
     """chords: the tab has chords; chords.js draws them and bars.js their beats, when time is known.
-    links: HTML put at the right end of the details row."""
+    links: HTML put at the end of Info."""
     status = data.get('status') if isinstance(data.get('status'), dict) else {}
     todo = [str(t) for t in status.get('todo') or []]
     unchecked = unchecked_fields(data, todo)
@@ -127,10 +127,8 @@ def render(data, chords=False, links=''):
                         + f' <b>{playing_value(k, data[k])}</b>{mark(k)}</span>')
         if k == 'key' and chords:
             play.append('<div class="transpose"></div>')  # filled by transpose.js
-    if play:
-        out.append('<div class="play">' + '\n'.join(play) + '</div>')
+    state = str(status.get('state', 'unknown'))
 
-    state_badge = badge(str(status.get('state', 'unknown')))
     def about(keys):
         rows = [f'{label(k)}<dd>{value_html(data[k])}</dd>' for k in keys]
         return ['<dl class="about">\n' + '\n'.join(rows) + '\n</dl>'] if rows else []
@@ -140,17 +138,21 @@ def render(data, chords=False, links=''):
     if chords and beats:
         how.append(f'<div class="song-bars" data-beats="{beats.group()}"></div>')
     how += about([k for k in HOW if k in data])
-    resources = []
+    info = [badge(state)]
     if todo:
-        resources.append('<ul class="todo" lang="en">' + ''.join(f'<li>{escape(t)}</li>' for t in todo) + '</ul>')
-    resources += about([k for k in data if k not in SKIP + HOW])
+        info.append('<ul class="todo" lang="en">' + ''.join(f'<li>{escape(t)}</li>' for t in todo) + '</ul>')
+    info += about([k for k in data if k not in SKIP + HOW])
+    info.append(links)
 
-    out.append('<div class="song-details">')
-    if how:
-        out += [f'<details><summary>{i18n.tag("span", "song.how")}</summary>', *how, '</details>']
-    if resources:
-        out += [f'<details><summary>{i18n.tag("span", "song.resources")} {state_badge}</summary>', *resources, '</details>']
-    else:
-        out.append(state_badge)
-    out += [links, '</div>', '</div>']
+    # panels.js opens the panels with the buttons
+    dot = f'<span class="state-dot state-{escape(state)}"><span class="visually-hidden">{badge(state)}</span></span>'
+    panels = [('how', how, ''), ('info', info, dot)]
+    buttons = ''.join(f'<button type="button" aria-expanded="false" aria-controls="song-{name}">'
+                      f'{i18n.tag("span", f"song.{name}")}{extra}</button>' for name, content, extra in panels if content)
+    play.append(f'<div class="song-buttons">{buttons}</div>')
+    out.append('<div class="play">' + '\n'.join(play) + '</div>')
+    for name, content, _ in panels:
+        if content:
+            out += [f'<div class="song-panel" id="song-{name}" hidden>', *content, '</div>']
+    out.append('</div>')
     return '\n'.join(out)

@@ -100,9 +100,11 @@ reference, is built by CI on every push to `main`. Python deps:
   per song via `code/convert.py` (tab on stdin → HTML fragment on stdout,
   `warning: LINE: msg` lines on stderr, exit 24 on a parse error) with the
   header block from `song_header.py` (playing fields with the transpose controls
-  and the tempo button among them, capo and pitch highlighted, or hidden when 0; How to play: chords,
-  beats, notes; Resources: state, todos, authors, source, media) and small icon links "Edit on GitHub"/"Raw .tab" at the right end of that row
-  (to the symlink target for covers),
+  and the tempo button among them, capo and pitch highlighted, or hidden when 0;
+  at the right end of the row the buttons How to play: chords, beats, notes;
+  and Info, with a dot in the color of the state: state, todos, authors,
+  source, media and "Edit on GitHub"/"Raw .tab" links, to the symlink target
+  for covers),
   the home page with every song, each tagged with the folders of its path
   (`data-tags="extras czech"`) for the search facets and extras in a second
   list below a line, pages that redirect old list links (one per category,
@@ -227,6 +229,8 @@ reference, is built by CI on every push to `main`. Python deps:
 - `beats.js` — hint bubble on song pages for chords and rests (hover with a
   mouse, tap on touch): the chord, what its duration mark means and its
   diagram (`chordHint()` in `chords.js`).
+- `panels.js` — the buttons How to play and Info on song pages: each opens its
+  panel below the row, one at a time.
 - `bars.js` — under How to play on songs with a `time`: each section as bars
   with counted beats, every chord as wide as it lasts. Equal sections share
   one table, `[repeat X]` is left out and repeated rows get a count (`3×`).
@@ -271,10 +275,11 @@ reference, is built by CI on every push to `main`. Python deps:
 - `search.js` — the song list, filtered by the search in the top bar; by title and artist,
   ignoring case and diacritics, and by the facets: an Extras toggle (with it
   off, extras are hidden, but when fewer than 10 other songs match, matching
-  extras are listed below them after a line) and a language choice
-  (All/Czech/English; a language hides songs without one, like melodies).
+  extras are listed below them after a line), a language choice
+  (All/Czech/English; a language hides songs without one, like melodies) and
+  a state choice (any or one `status.state`, from `data-state`).
   The search and the facets are kept in the address
-  (`?q=nohavica&extras=1&lang=czech`) and, for the `♪` of song pages, in
+  (`?q=nohavica&extras=1&lang=czech&state=complete`) and, for the `♪` of song pages, in
   `sessionStorage`. Focused on load where there is a mouse
   (not on touch screens, where the keyboard would cover the list).
 - `chord_difficulty.json` — hand-made rating 1–5 of how hard each chord

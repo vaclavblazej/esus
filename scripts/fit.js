@@ -33,9 +33,9 @@
     } catch (e) { /* storage unavailable */ }
   }
 
-  // the tab's place on the unscrolled page; opening the song's details does not change it
+  // the tab's place on the unscrolled page; opening How to play or Info does not change it
   function findTop() {
-    if (top === null || !toolbar || !toolbar.querySelector('details[open]')) {
+    if (top === null || !toolbar || !toolbar.querySelector('.song-panel:not([hidden])')) {
       top = pre.getBoundingClientRect().top + window.scrollY;
     }
     return top;

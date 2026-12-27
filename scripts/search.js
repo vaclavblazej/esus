@@ -1,5 +1,5 @@
 // The song list: filter by title and artist as you type in the top bar's search and by the facets
-// (the tags in data-tags); extras are listed below the other songs when few of those match.
+// (the tags in data-tags, the state in data-state); extras are listed below the other songs when few of those match.
 (function () {
   'use strict';
   var FEW = 10;
@@ -24,18 +24,21 @@
   // both lists in one, sorted by folded name
   var items = Array.prototype.map.call(document.querySelectorAll('ul.songs li'), function (li) {
     var tags = li.dataset.tags.split(' ');
-    return { li: li, text: fold(li.textContent), tags: tags, extra: tags.indexOf(extrasTag) >= 0 };
+    return { li: li, text: fold(li.textContent), tags: tags, state: li.dataset.state, extra: tags.indexOf(extrasTag) >= 0 };
   }).sort(function (a, b) { return a.text < b.text ? -1 : a.text > b.text ? 1 : 0; });
 
-  function language() {
-    return form.querySelector('input[name=lang]:checked').value;
+  var choices = ['lang', 'state']; // radio groups, named as in the address
+  function chosen(name) {
+    return form.querySelector('input[name=' + name + ']:checked').value;
   }
 
   function update() {
     var words = fold(input.value).split(/\s+/).filter(Boolean);
-    var lang = language();
+    var lang = chosen('lang');
+    var state = chosen('state');
     var matching = items.filter(function (item) {
       return (!lang || item.tags.indexOf(lang) >= 0) &&
+        (!state || item.state === state) &&
         words.every(function (word) { return item.text.indexOf(word) >= 0; });
     });
     var main = matching.filter(function (item) { return extras.checked || !item.extra; });
@@ -62,8 +65,10 @@
     else url.searchParams.delete('q');
     if (extras.checked) url.searchParams.set(extras.name, '1');
     else url.searchParams.delete(extras.name);
-    if (language()) url.searchParams.set('lang', language());
-    else url.searchParams.delete('lang');
+    choices.forEach(function (name) {
+      if (chosen(name)) url.searchParams.set(name, chosen(name));
+      else url.searchParams.delete(name);
+    });
     return url;
   }
 
@@ -75,9 +80,11 @@
     var params = new URLSearchParams(location.search);
     input.value = params.get('q') || '';
     extras.checked = params.get(extras.name) === '1';
-    var radio = form.querySelector('input[name=lang][value="' + CSS.escape(params.get('lang') || '') + '"]') ||
-      form.querySelector('input[name=lang][value=""]');
-    radio.checked = true;
+    choices.forEach(function (name) {
+      var radio = form.querySelector('input[name=' + name + '][value="' + CSS.escape(params.get(name) || '') + '"]') ||
+        form.querySelector('input[name=' + name + '][value=""]');
+      radio.checked = true;
+    });
   }
 
   input.addEventListener('input', function () {

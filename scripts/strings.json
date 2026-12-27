@@ -102,7 +102,7 @@
   "song.convertFailed": {"en": "Could not convert this tab; showing it raw.", "cs": "Tento tab nejde převést; zobrazuje se tak, jak je zapsaný."},
   "song.parseError": {"en": "Could not parse line {line}: {msg}; showing the raw tab.", "cs": "Řádek {line} nejde zpracovat ({msg}); tab se zobrazuje tak, jak je zapsaný."},
   "song.how": {"en": "How to play", "cs": "Jak hrát"},
-  "song.resources": {"en": "Resources", "cs": "Zdroje"},
+  "song.info": {"en": "Info", "cs": "Info"},
   "song.unchecked": {"en": "(unchecked)", "cs": "(neověřeno)"},
   "song.bpm": {"en": "{v} bpm", "cs": "{v} bpm"},
   "state.complete": {"en": "complete", "cs": "hotová"},

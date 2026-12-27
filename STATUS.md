@@ -6,7 +6,7 @@
   CI: song pages with transpose, English/German chord names,
   print and offline use, tabs fitted to the screen (automatic or chosen
   columns and text size), a song search in the top bar of every page, a song list with facets (extras,
-  language), settings opening over the page, the UI in English or Czech (switched live),
+  language, state), settings opening over the page, the UI in English or Czech (switched live),
   a feedback panel (suggested changes as diffs in a prefilled GitHub
   issue or email), a
   tap tempo page with a metronome (song pages play their `tempo`), the
@@ -43,7 +43,7 @@
 
 ## To decide
 
-- Status badges and a status filter on song lists (owner: talk later).
+- Status badges on song lists (owner: talk later).
 - Auto-scroll on song pages.
 - Search the lyrics too (needs a small index built with the site).
 - Browse by artist on the home page.
