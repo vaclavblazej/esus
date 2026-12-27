@@ -1,0 +1,146 @@
+# Websites with songs, shown at docs/other_sites.html (scripts/other_sites.py).
+# Each facet is yes, no or unknown; say no only when the site shows it, not when nothing was found.
+# checked: the day the facts of that site were last looked up; change it whenever they are.
+facets:
+  access:
+    free: {name: Free, about: every song can be read without paying}
+    no_account: {name: No account, about: songs can be read without signing in}
+    no_ads: {name: No ads, about: the pages have no advertising}
+    code: {name: Public code, about: anyone can read the source code of the website}
+    data: {name: Public songs, about: all songs can be downloaded as files at once}
+    licence: {name: Open licence, about: "a licence lets others reuse the code, the songs or both"}
+  playing:
+    checked_songs: {name: Chords rated, about: a song shows whether its chords were checked or how users rate them}
+    tabs: {name: Tabs, about: "has tablature, not only chords"}
+    transpose: {name: Transpose, about: changes the key of a song}
+    diagrams: {name: Diagrams, about: shows how to hold the chords}
+    names: {name: H or B, about: switches between German and English chord names}
+    easy: {name: Easy songs, about: lists songs that are easy to play}
+    autoscroll: {name: Autoscroll, about: the text moves by itself}
+    recording: {name: Play along, about: plays a recording with the text}
+    songbook: {name: Songbooks, about: keeps own collections of songs}
+    live: {name: Live sharing, about: shows the open song on the screens of others}
+    print: {name: Print, about: has a print version or a PDF}
+    offline: {name: Offline, about: works without internet}
+    contribute: {name: Contribute, about: anyone can send in a song}
+
+sites:
+  - name: Ešus (this website)
+    url: https://vaclavblazej.github.io/esus/
+    about: Hand-kept songs with chords, tablature and beats, fitted to the screen
+    songs: about 190
+    run_by: Václav Blažej
+    kind: individual
+    checked: 2026-12-27
+    yes: [free, no_account, no_ads, code, data, licence, checked_songs, tabs, transpose, diagrams, names, easy, print, offline, contribute]
+    no: [autoscroll, recording, songbook, live]
+  - name: pisnicky-akordy.cz
+    url: https://pisnicky-akordy.cz/
+    about: Mostly Czech songs by artist; the most common source of the tabs here. It blocks automatic checks, so these facts come from search results and old reviews
+    run_by: Vlastimil Vašek
+    kind: individual
+    checked: 2026-12-27
+    yes: [free, no_account, transpose, songbook, print]
+  - name: supermusic.cz
+    url: https://www.supermusic.cz/
+    about: Lyrics, chords and tabs of Czech, Slovak and foreign songs; in Slovak
+    songs: "328,000"
+    checked: 2026-12-27
+    yes: [free, no_account, tabs, diagrams, songbook]
+    no: [no_ads, licence]
+  - name: velkyzpevnik.cz
+    url: https://www.velkyzpevnik.cz/
+    about: Czech and foreign songs, with a section of tramp songs
+    songs: "17,600"
+    run_by: FOLK ŽIJE! s.r.o.
+    kind: company
+    checked: 2026-12-27
+    yes: [free, no_account, transpose, diagrams, print, contribute]
+    no: [no_ads, licence]
+  - name: akordy.kytary.cz
+    url: https://akordy.kytary.cz/
+    about: Songs for guitar, ukulele and piano, from a music shop; the text can follow the singing
+    run_by: Kytary.cz
+    kind: company
+    checked: 2026-12-27
+    yes: [free, no_account, transpose, diagrams, names, autoscroll, recording, songbook, print]
+  - name: zpevnik.wz.cz
+    url: https://zpevnik.wz.cz/
+    about: Songs by genre, from campfire to musicals; many entries of foreign artists
+    songs: "142,000"
+    checked: 2026-12-27
+    yes: [free, no_account, songbook, print, contribute]
+    no: [no_ads]
+  - name: akordy.net
+    url: https://akordy.net/
+    about: Songbook with nearly the same artists and song counts as zpevnik.wz.cz
+    songs: "134,000"
+    checked: 2026-12-27
+    yes: [free, no_account, checked_songs, songbook, print]
+  - name: brnkni.cz
+    url: https://www.brnkni.cz/
+    about: Czech and foreign songs with chords and tabs, and a chord catalog
+    run_by: Lamazen s.r.o.
+    kind: company
+    checked: 2026-12-27
+    yes: [free, no_account, checked_songs, tabs, transpose, diagrams, autoscroll, print, contribute]
+  - name: brnkani.cz
+    url: https://brnkani.cz/
+    about: Songbook and playlists for playing live with a band; not looked at after signing in
+    songs: thousands
+    run_by: Tomáš Suchánek
+    kind: individual
+    checked: 2026-12-27
+    yes: [free, transpose, diagrams, names, recording, songbook, live]
+    no: [no_account, offline]
+  - name: mangozpevnik.cz
+    url: https://mangozpevnik.cz/
+    about: Songbook app that takes songs from other websites; free up to 20 songs, then 80 Kč a month
+    songs: "50,000"
+    checked: 2026-12-27
+    yes: [transpose, songbook]
+    no: [free]
+  - name: kytaristka.cz
+    url: https://kytaristka.cz/
+    about: Songbook, guitar lessons and a community
+    checked: 2026-12-27
+    yes: [free, no_account, checked_songs, transpose, diagrams, print]
+  - name: pisnicky.cz
+    url: https://www.pisnicky.cz/
+    about: Songs with chords written by professional musicians, whom the site names
+    run_by: Deeplink s.r.o.
+    kind: company
+    checked: 2026-12-27
+    yes: [free, no_account, transpose, diagrams, songbook, print]
+  - name: spisnickou.cz
+    url: https://spisnickou.cz/
+    about: "A small choice of popular songs: for beginners, children, the campfire"
+    songs: over 100
+    run_by: Jiří Kynčl
+    kind: individual
+    checked: 2026-12-27
+    yes: [free, no_account, transpose, diagrams, easy]
+  - name: hudba.zoznam.sk
+    url: https://hudba.zoznam.sk/akordy/
+    about: Slovak and foreign songs, folk songs and carols, in a music magazine; in Slovak
+    run_by: MADWIRE, s. r. o.
+    kind: company
+    checked: 2026-12-27
+    yes: [free, no_account, tabs, transpose, print]
+    no: [no_ads]
+  - name: pesnicky.orava.sk
+    url: https://pesnicky.orava.sk/
+    about: Slovak, Moravian and Czech folk songs, mostly as sheet music; in Slovak
+    songs: thousands
+    checked: 2026-12-27
+    yes: [free, no_account, print]
+    no: [licence]
+  - name: ultimate-guitar.com
+    url: https://www.ultimate-guitar.com/
+    about: The largest source of the English songs here; transposing, autoscroll and the official tabs need the paid plan
+    songs: "800,000"
+    run_by: Ultimate Guitar
+    kind: company
+    checked: 2026-12-27
+    yes: [checked_songs, tabs, transpose, diagrams, autoscroll, recording, songbook, offline, contribute]
+    no: [free, licence]

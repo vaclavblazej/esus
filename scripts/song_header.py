@@ -15,7 +15,7 @@ import yaml
 PLAYING = ('capo', 'pitch', 'tuning', 'key', 'time', 'tempo')
 # highlighted, hidden when 0
 SHIFTS = ('capo', 'pitch')
-SKIP = ('title', 'status') + PLAYING
+SKIP = ('title', 'artist', 'status') + PLAYING
 # shown under How to play; the rest goes to Info
 HOW = ('notes',)
 # state: string key of its label
@@ -103,6 +103,9 @@ def playing_value(key, value):
     return translated(key, value)
 
 
+KEY_CLASS = ' class="key"'
+
+
 def render(data, chords=False, links='', tablature=''):
     """chords: the tab has chords; chords.js draws them and bars.js their beats, when time is known.
     links: HTML put at the end of Info. tablature: HTML of the [Tablature] block, for How to play."""
@@ -123,11 +126,12 @@ def render(data, chords=False, links='', tablature=''):
         if k in data and not (k in SHIFTS and data[k] == 0):
             classes = 'field' + (' is-unchecked' if k in unchecked else '') + (' is-shifted' if k in SHIFTS else '')
             play.append(f'<span class="{classes}" data-field="{k}">'
-                        + i18n.tag('span', f'play.{k}', ' class="key"')
-                        + f' <b>{playing_value(k, data[k])}</b>{mark(k)}</span>')
+                        + f'<span class="field-title">{i18n.tag("span", f"play.{k}", KEY_CLASS)}{mark(k)}</span>'
+                        + f' <b>{playing_value(k, data[k])}</b></span>')
         elif k == 'tempo' and k not in data:
             query = f'?time={quote(str(data["time"]))}' if 'time' in data else ''
-            play.append(i18n.tag('a', 'play.tapTempo', f' class="tap-tempo" href="../tempo.html{query}"'))
+            play.append(f'<span class="field"><span class="field-title">{i18n.tag("span", "play.tempo", KEY_CLASS)}</span> '
+                        + i18n.tag('a', 'play.tapTempo', f' class="tap-tempo" href="../tempo.html{query}"') + '</span>')
         if k == 'key' and chords:
             play.append('<div class="transpose"></div>')  # filled by transpose.js
     state = str(status.get('state', 'unknown'))

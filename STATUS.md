@@ -41,7 +41,7 @@
 - Auto-scroll on song pages.
 - Search the lyrics too (needs a small index built with the site).
 - Browse by artist on the home page.
-- Chord diagrams: owner to check the fingerings.
+- Chord diagrams: owner to check the fingerings and the difficulty ratings.
 - Chord sound: play a chord on click.
 - Play along with a video: the tab scrolls in time with the recording (needs
   timing data per song).

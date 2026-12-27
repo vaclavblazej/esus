@@ -12,6 +12,9 @@ PLAYED = re.compile(r'<span class="(?:[^"]* )?chord(?: [^"]*)?"[^>]*>([^<]*)</sp
 ENHARMONIC = {'C#': 'Db', 'D#': 'Eb', 'F#': 'Gb', 'G#': 'Ab', 'A#': 'Bb'}
 ENHARMONIC |= {flat: sharp for sharp, flat in ENHARMONIC.items()}
 
+# the lowest scores of levels 2 to 5: most songs score about 3, so equal steps would leave some levels nearly empty
+LIMITS = (2, 2.4, 3, 3.4)
+
 
 def lookup(root, rest, bass=None):
     for r in (root, ENHARMONIC.get(root)):
@@ -40,6 +43,6 @@ def score(fragment):
 
 
 def group(fragment):
-    """easy (hardly any barre chords), medium, hard, or None without chords."""
+    """The level of a song, 1 to 5, or None without chords."""
     s = score(fragment)
-    return s and ('easy' if s < 2.4 else 'medium' if s < 3.2 else 'hard')
+    return s and 1 + sum(s >= limit for limit in LIMITS)

@@ -30,9 +30,7 @@
     return { li: li, text: fold(li.querySelector('a').textContent), tags: tags, lang: tags.filter(function (tag) { return langs.indexOf(tag) >= 0; })[0], state: li.dataset.state, level: li.dataset.level, extra: tags.indexOf(extrasTag) >= 0 };
   }).sort(function (a, b) { return a.text < b.text ? -1 : a.text > b.text ? 1 : 0; });
 
-  function chosen(name) {
-    return form.querySelector('input[name=' + name + ']:checked').value;
-  }
+  function chosen(name) { return window.facets.get(form, name); }
 
   var ANY = 'all'; // any state, in the address
   // the state chosen at first, left out of the address
@@ -41,14 +39,14 @@
   function update() {
     var words = fold(input.value).split(/\s+/).filter(Boolean);
     var lang = chosen('lang');
-    var state = chosen('state');
+    var states = chosen('state');
     var level = chosen('level');
     var matching = items.filter(function (item) {
-      return (!lang || item.tags.indexOf(lang) >= 0) &&
-        (!level || item.level === level) &&
+      return (!lang.length || lang.indexOf(item.lang) >= 0) &&
+        (!level.length || level.indexOf(item.level) >= 0) &&
         words.every(function (word) { return item.text.indexOf(word) >= 0; });
     });
-    function inState(item) { return !state || item.state === state; }
+    function inState(item) { return !states.length || states.indexOf(item.state) >= 0; }
     function allowed(item) { return extras.checked || !item.extra; }
     var main = matching.filter(function (item) { return inState(item) && allowed(item); });
     var below = [];
@@ -56,7 +54,7 @@
     function add(test) {
       if (main.length + below.length >= FEW) return;
       below = below.concat(matching.filter(function (item) {
-        return main.indexOf(item) < 0 && below.indexOf(item) < 0 && (state === usual || inState(item)) && test(item);
+        return main.indexOf(item) < 0 && below.indexOf(item) < 0 && (states.join() === usual || inState(item)) && test(item);
       }));
     }
     add(allowed);
@@ -69,9 +67,9 @@
     var oneLang = shown.every(function (item) { return item.lang === shown[0].lang; });
     [[list, main], [more, below]].forEach(function (part) {
       part[0].classList.toggle('one-lang', oneLang);
-      part[0].classList.toggle('chosen-level', !!level);
+      part[0].classList.toggle('chosen-level', level.length === 1);
       part[0].classList.toggle('no-extras', !part[1].some(function (item) { return item.extra; }));
-      part[0].classList.toggle('chosen-state', !!state && part[1].every(inState));
+      part[0].classList.toggle('chosen-state', states.length === 1 && part[1].every(inState));
     });
     rule.hidden = more.hidden = below.length === 0;
     count.textContent = '';
@@ -93,10 +91,10 @@
     if (extras.checked) url.searchParams.set(extras.name, '1');
     else url.searchParams.delete(extras.name);
     ['lang', 'level'].forEach(function (name) {
-      if (chosen(name)) url.searchParams.set(name, chosen(name));
+      if (chosen(name).length) url.searchParams.set(name, chosen(name).join());
       else url.searchParams.delete(name);
     });
-    if (chosen('state') !== usual) url.searchParams.set('state', chosen('state') || ANY);
+    if (chosen('state').join() !== usual) url.searchParams.set('state', chosen('state').join() || ANY);
     else url.searchParams.delete('state');
     return url;
   }
@@ -106,8 +104,7 @@
   }
 
   function pick(name, value) {
-    var radios = Array.from(form.querySelectorAll('input[name=' + name + ']'));
-    (radios.find(function (r) { return r.value === value; }) || radios.find(function (r) { return r.defaultChecked; })).checked = true;
+    window.facets.set(form, name, value.split(','));
   }
 
   function load() {

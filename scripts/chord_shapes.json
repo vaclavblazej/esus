@@ -1,9 +1,5 @@
 {
-  "about": "strings from low E to high e: frets, then fingers (1 index to 4 little); x = muted, 0 = open; the first shape is the usual one, the others are easier; each chord once, so C# also stands for Db; levels: a chord in neither list is advanced",
-  "levels": {
-    "beginner": ["C", "D", "Dm", "D7", "E", "Em", "E7", "F", "G", "G7", "A", "Am", "A7", "Bm", "B7"],
-    "intermediate": ["Cm", "C7", "Cm7", "Cmaj7", "Cadd9", "C5", "C/D", "C/E", "C/B", "C#", "C#m", "C#7", "C#m7", "C#5", "Dm7", "Dmaj7", "Dsus2", "Dsus4", "D7sus4", "D5", "D/F#", "Eb", "Ebm", "Eb7", "Ebm7", "Eb5", "Em7", "Emaj7", "Esus4", "E7sus4", "E5", "Em/B", "Fm", "F7", "Fm7", "Fmaj7", "F5", "F#", "F#m", "F#7", "F#m7", "F#5", "Gm", "Gm7", "Gmaj7", "Gadd9", "Gsus4", "G5", "G/B", "G/Gb", "Ab", "G#m", "Ab7", "G#m7", "Ab5", "Am7", "Amaj7", "Asus2", "Asus4", "A7sus4", "A5", "A/C#", "Am/G", "Am/C", "Bb", "Bbm", "Bb7", "Bbm7", "Bb5", "B", "Bm7", "B5"]
-  },
+  "about": "strings from low E to high e: frets, then fingers (1 index to 4 little); x = muted, 0 = open; the first shape is the usual one, the others are easier; each chord once, so C# also stands for Db",
   "chords": {
     "C": ["x32010 x32010"],
     "Cm": ["x35543 x13421"],

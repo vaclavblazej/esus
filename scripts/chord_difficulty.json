@@ -15,6 +15,7 @@
     "Em": 1, "Em7": 1, "Am7": 1, "E7": 1, "A7": 1, "E5": 1, "D5": 1,
     "Asus2": 1, "E7sus4": 1, "Cmaj7": 1, "Dmaj7": 1, "G6": 1, "Em/B": 1,
     "Em9": 1, "D6/9": 1, "C/D": 1, "A7sus4": 1,
+    "D6": 1, "Dm6": 1, "Dsus2": 1, "A5": 1,
 
     "G": 2, "C": 2, "D": 2, "Am": 2, "A": 2, "E": 2, "Dm": 2, "D7": 2,
     "G7": 2, "C7": 2, "B7": 2, "Bm7": 2, "Asus4": 2, "Dsus4": 2,
@@ -24,18 +25,40 @@
     "Am/C": 2, "Am/B": 2, "Am/D": 2, "Dm/A": 2, "Dm/C": 2, "D7/A": 2,
     "A7/G": 2, "D/E": 2, "G/Gb": 2, "G/F#": 2, "G7/F": 2, "G7/Bb": 2, "A/F#": 2,
     "Asus2/C": 2, "F#5": 2,
+    "C6": 2, "C5": 2, "Caug": 2, "C#5": 2, "D7sus4": 2, "Daug": 2, "Ddim7": 2,
+    "Dm7b5": 2, "Eb5": 2, "E6": 2, "Em6": 2, "E9": 2, "Esus4": 2, "Eaug": 2,
+    "Edim": 2, "F5": 2, "Gadd9": 2, "G9": 2, "G5": 2, "Ab5": 2, "A6": 2,
+    "Aadd9": 2, "Adim": 2, "Am7b5": 2, "Bb5": 2, "B5": 2, "Baug": 2,
 
     "D/F#": 3, "A/G#": 3, "A/C#": 3, "A7/C#": 3, "E/G#": 3, "Bb/D": 3, "Gm/Bb": 3,
     "F/C": 3, "F/G": 3, "Fadd9": 3, "Db/F": 3, "Ab/Eb": 3, "C#m7": 3,
     "Bm6": 3, "Em6/C#": 3, "Cm/A": 3, "Ebaug": 3, "D-dim": 3, "B-dim": 3,
     "Ebdim": 3, "G#dim": 3, "F#dim": 3, "C#dim": 3, "Cdim7": 3,
+    "C9": 3, "Csus4": 3, "Cdim": 3, "Cm7b5": 3, "C#9": 3, "C#aug": 3,
+    "C#dim7": 3, "C#m7b5": 3, "D9": 3, "Ddim": 3, "Ebmaj7": 3, "Eb6": 3,
+    "Ebm6": 3, "Eb9": 3, "Ebdim7": 3, "Ebm7b5": 3, "Eadd9": 3, "Esus2": 3,
+    "Edim7": 3, "Em7b5": 3, "Fm6": 3, "Fsus2": 3, "Faug": 3, "Fdim": 3,
+    "Fdim7": 3, "Fm7b5": 3, "F#maj7": 3, "F#add9": 3, "F#sus2": 3, "F#aug": 3,
+    "F#dim7": 3, "F#m7b5": 3, "Gsus2": 3, "Gaug": 3, "Gdim": 3, "Gdim7": 3,
+    "Gm7b5": 3, "Abmaj7": 3, "Abadd9": 3, "Absus2": 3, "Abaug": 3,
+    "G#dim7": 3, "G#m7b5": 3, "A9": 3, "Aaug": 3, "Adim7": 3, "Bbadd9": 3,
+    "Bb9": 3, "Bbaug": 3, "Bbdim": 3, "Bbdim7": 3, "Bbm7b5": 3, "Badd9": 3,
+    "B9": 3, "Bdim": 3, "Bdim7": 3, "Bm7b5": 3,
 
     "F": 4, "Bm": 4, "Gm": 4, "F#m": 4, "Cm": 4, "Bb": 4, "A#": 4, "B": 4,
     "Eb": 4, "D#": 4, "Ab": 4, "G#": 4, "Fm": 4, "C#m": 4, "F#m7": 4,
     "Cm7": 4, "Bb7": 4, "F7": 4, "F#": 4, "Gb": 4, "G#m": 4, "C#7": 4,
     "F#7": 4, "Db": 4, "Bbm": 4, "A#m": 4, "Abm": 4, "Fm7": 4, "Eb7": 4,
     "Bsus4": 4, "Bsus2": 4, "F#6": 4,
+    "Cm6": 4, "Csus2": 4, "C7sus4": 4, "C#maj7": 4, "C#6": 4, "C#m6": 4,
+    "C#add9": 4, "C#sus2": 4, "C#sus4": 4, "C#7sus4": 4, "Ebm7": 4,
+    "Ebsus2": 4, "Ebsus4": 4, "Eb7sus4": 4, "Fsus4": 4, "F7sus4": 4,
+    "F#m6": 4, "F#sus4": 4, "F#7sus4": 4, "Gm7": 4, "Gm6": 4, "Ab7": 4,
+    "G#m7": 4, "Ab6": 4, "G#m6": 4, "Absus4": 4, "Ab7sus4": 4, "Bbm7": 4,
+    "Bbmaj7": 4, "Bb6": 4, "Bbm6": 4, "Bbsus2": 4, "Bbsus4": 4, "Bb7sus4": 4,
+    "Bmaj7": 4, "B6": 4, "B7sus4": 4,
 
-    "D#m": 5, "Eb/F": 5, "B/D#": 5, "G#/D": 5
+    "D#m": 5, "Eb/F": 5, "B/D#": 5, "G#/D": 5,
+    "Dadd9": 5, "Ebadd9": 5, "F9": 5, "F#9": 5, "Ab9": 5
   }
 }

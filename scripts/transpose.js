@@ -221,6 +221,8 @@
   reset.setAttribute('aria-keyshortcuts', '0');
   // shows the shift, joined to the key menu's button
   reset.className = 'key-reset';
+  down.className = 'key-down';
+  up.className = 'key-up';
 
   // the key menu: every key from a fifth down to a fifth up, lowest first like the −1 and +1 around it
   var menu = document.createElement('div');
@@ -270,7 +272,7 @@
   menu.append(toggle, list);
   var split = document.createElement('span');
   split.className = 'key-split';
-  split.append(reset, menu);
+  split.append(down, reset, menu, up);
 
   // below the buttons, moved left where it would stick out of the page's column
   function place() {
@@ -315,7 +317,9 @@
   var status = document.createElement('span');
   status.className = 'visually-hidden';
   status.setAttribute('aria-live', 'polite');
-  box.append(i18n.bind(document.createElement('span'), 'text', 'transpose.label'), ' ', down, ' ', split, ' ', up, status);
+  var title = i18n.bind(document.createElement('span'), 'text', 'transpose.label');
+  title.className = 'field-title';
+  box.append(title, split, status);
 
   // the text over invisible copies of all it can be, so its width never changes
   function steady(className, text, all) {

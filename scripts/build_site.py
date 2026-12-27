@@ -20,6 +20,7 @@ from urllib.parse import quote
 
 import i18n
 import markdown
+import other_sites
 import schema_docs
 import difficulty
 import song_header
@@ -33,9 +34,9 @@ REPO_URL = 'https://github.com/vaclavblazej/esus'
 RAW_URL = 'https://raw.githubusercontent.com/vaclavblazej/esus/main'
 SCRIPTS = ROOT / 'scripts'
 SONG_SCRIPTS = ('chords.js', 'transpose.js', 'textsize.js', 'beats.js', 'bars.js', 'metronome.js', 'panels.js', 'fit.js')
-LIST_SCRIPTS = ('search.js',)
+LIST_SCRIPTS = ('facets.js', 'search.js')
 TEMPO_SCRIPTS = ('metronome.js', 'tempo.js')
-CHORD_SCRIPTS = ('chords.js',)
+CHORD_SCRIPTS = ('facets.js', 'chords.js')
 ASSETS = ('style.css', 'theme.js', 'notation.js', 'keys.js', 'offline.js', 'suggest.js', 'overlay.js', 'sw.js', 'manifest.webmanifest', 'favicon.svg')
 SITE_URL = 'https://vaclavblazej.github.io/esus/'
 MARKER = '.build_site'
@@ -56,12 +57,13 @@ EXTRAS = 'extras'
 # folder: (lang attribute of its songs, string key of the search choice)
 LANGUAGES = {'czech': ('cs', 'list.czech'), 'english': ('en', 'list.english')}
 # how hard the chords are (difficulty.py): string key
-LEVELS = {'easy': 'level.easy', 'medium': 'level.medium', 'hard': 'level.hard'}
+LEVELS = {level: f'level.{level}' for level in range(1, 6)}
 HIDDEN = ' class="visually-hidden"'
 DESCRIPTIONS = {'melodies': 'song.descriptionMelody'}
 DOCS = [
     ('tab_format', 'docs.tabFormat', lambda: (ROOT / 'docs' / 'tab_format.md').read_text(encoding='utf-8')),
     ('tab-header', 'docs.header', lambda: schema_docs.generate(schema_docs.load_schema())),
+    ('other_sites', 'docs.otherSites', lambda: other_sites.generate(other_sites.PATH.read_text(encoding='utf-8'))),
 ]
 
 
@@ -150,6 +152,24 @@ def song_state(path):
     return str(status.get('state', 'unknown'))
 
 
+def facet(key, name, options, checked=True, ordered=False):
+    """A choice of one option or all: a bar with the name of the field (string key) that chooses all, the options joined below it.
+    ordered: an option also chooses those before it."""
+    return f"""<fieldset class="choice"{' data-ordered' * ordered}>{i18n.tag('legend', key, HIDDEN)}
+<label class="all"><input type="radio" name="{name}" value=""{' checked' * checked}>{i18n.tag('span', key)} {i18n.tag('span', 'list.all')}</label>
+<div class="options">
+{options}
+</div>
+</fieldset>"""
+
+
+def level_options(name, default=None):
+    """The options of a facet for how hard the chords are."""
+    return '\n'.join(f'<label{i18n.attrs(title=key)}><input type="radio" name="{name}" value="{level}"{" checked" * (level == default)}>'
+                     f'<span class="level level-{level}"></span>{i18n.tag("span", key, HIDDEN)}</label>'
+                     for level, key in LEVELS.items())
+
+
 def song_item(href, stem, folders, state, level):
     """A song in the list: its state, language code (a note for melodies), how hard its chords are,
     a plus for extras, name and artist; search.js hides the state and the difficulty when chosen and the code when all songs shown have the same."""
@@ -184,24 +204,12 @@ def faceted_list(songs):
     states = '\n'.join(f'<label{i18n.attrs(title=key)}><input type="radio" name="state" value="{state}"{" checked" * (state == "complete")}>'
                        f'<span class="state-dot state-{state}"></span>{i18n.tag("span", key, " class=\'visually-hidden\'")}</label>'
                        for state, key in song_header.STATES.items())
-    levels = '\n'.join(f'<label{i18n.attrs(title=key)}><input type="radio" name="level" value="{level}">'
-                       f'<span class="level level-{level}"></span>{i18n.tag("span", key, HIDDEN)}</label>'
-                       for level, key in LEVELS.items())
     return f"""<form class="search" hidden>
 <div class="facets">
 <label class="toggle"><input type="checkbox" name="{EXTRAS}" data-tag="{EXTRAS}"> <span class="extra-mark" aria-hidden="true">+</span>{i18n.tag('span', 'list.extras')}</label>
-<fieldset class="choice">{i18n.tag('legend', 'list.language', ' class="visually-hidden"')}
-<label><input type="radio" name="lang" value="" checked> {i18n.tag('span', 'list.all')}</label>
-{languages}
-</fieldset>
-<fieldset class="choice">{i18n.tag('legend', 'list.state', ' class="visually-hidden"')}
-<label{i18n.attrs(title='list.anyState')}><input type="radio" name="state" value=""> {i18n.tag('span', 'list.all')}</label>
-{states}
-</fieldset>
-<fieldset class="choice">{i18n.tag('legend', 'level.heading', HIDDEN)}
-<label{i18n.attrs(title='level.any')}><input type="radio" name="level" value="" checked> {i18n.tag('span', 'list.all')}</label>
-{levels}
-</fieldset>
+{facet('list.language', 'lang', languages)}
+{facet('list.state', 'state', states, checked=False)}
+{facet('level.heading', 'level', level_options('level'), ordered=True)}
 </div>
 </form>
 <p class="count" aria-live="polite">{i18n.tag('span', 'list.count', n=main)}</p>
@@ -357,8 +365,6 @@ def build_lists(out, songs):
     all_songs = faceted_list(songs)
     body = f"""<h1 class="visually-hidden">{SITE_NAME}</h1>
 {all_songs}
-{i18n.tag('h2', 'home.docsHeading')}
-<p>{i18n.tag('a', 'home.docsLink', ' href="docs/index.html"')}</p>
 """
     (out / 'index.html').write_text(
         page(SITE_NAME, body, 0, LIST_SCRIPTS, description=('site.description', None)), encoding='utf-8')
@@ -403,6 +409,7 @@ def build_tempo(out):
 {subs}
 </section>
 </div>
+{i18n.markup('p', 'tempo.credit', ' class="muted"')}
 """
     (out / 'tempo.html').write_text(page(None, body, 0, TEMPO_SCRIPTS, title_key='tempo.title',
                                          description=('tempo.description', None)), encoding='utf-8')
@@ -410,23 +417,16 @@ def build_tempo(out):
 
 def build_chords(out):
     """chords.html: diagrams of the chords of one level or all, with a search (chords.js)."""
-    search = i18n.attrs(placeholder='diagrams.search', aria_label='diagrams.search')
+    search = i18n.attrs(placeholder='diagrams.example', aria_label='diagrams.search')
     tag_choices = '\n'.join(f'<label><input type="radio" name="tag" value="{tag}"> {i18n.tag("span", f"diagrams.{tag}")}</label>'
                             for tag in ('open', 'barre', 'power', 'jazz'))
+    level_choices = level_options('show', default=2)
     body = f"""{i18n.tag('h1', 'diagrams.title')}
 <form class="search chord-search" role="search" autocomplete="off" hidden>
 <input type="search" name="q"{search} aria-keyshortcuts="/" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div class="facets">
-<fieldset class="choice">{i18n.tag('legend', 'diagrams.show', ' class="visually-hidden"')}
-<label><input type="radio" name="show" value="beginner" checked> {i18n.tag('span', 'diagrams.beginner')}</label>
-<label><input type="radio" name="show" value="intermediate"> {i18n.tag('span', 'diagrams.intermediate')}</label>
-<label><input type="radio" name="show" value="advanced"> {i18n.tag('span', 'diagrams.advanced')}</label>
-<label><input type="radio" name="show" value="all"> {i18n.tag('span', 'diagrams.all')}</label>
-</fieldset>
-<fieldset class="choice">{i18n.tag('legend', 'diagrams.tag', ' class="visually-hidden"')}
-<label><input type="radio" name="tag" value="" checked> {i18n.tag('span', 'diagrams.anyTag')}</label>
-{tag_choices}
-</fieldset>
+{facet('level.heading', 'show', level_choices, checked=False, ordered=True)}
+{facet('diagrams.tag', 'tag', tag_choices)}
 </div>
 </form>
 {i18n.tag('p', 'diagrams.intro')}
@@ -494,7 +494,9 @@ def main(argv):
     ratings = json.dumps(json.loads((SCRIPTS / 'chord_difficulty.json').read_text(encoding='utf-8')), ensure_ascii=False)
     (out / 'transpose.js').write_text(transpose.replace('null /* chord_difficulty.json */', ratings), encoding='utf-8')
     chords = (SCRIPTS / 'chords.js').read_text(encoding='utf-8')
-    shapes = json.dumps(json.loads((SCRIPTS / 'chord_shapes.json').read_text(encoding='utf-8')), ensure_ascii=False)
+    shapes = json.loads((SCRIPTS / 'chord_shapes.json').read_text(encoding='utf-8'))
+    shapes['levels'] = {chord: difficulty.level(chord) for chord in shapes['chords']}
+    shapes = json.dumps(shapes, ensure_ascii=False)
     (out / 'chords.js').write_text(chords.replace('null /* chord_shapes.json */', shapes), encoding='utf-8')
     (out / 'i18n.js').write_text(i18n.script((SCRIPTS / 'i18n.js').read_text(encoding='utf-8')), encoding='utf-8')
     build_lists(out, songs)

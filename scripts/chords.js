@@ -195,8 +195,12 @@
   }
   document.addEventListener('songchords', function (e) { songChords(e.detail); });
 
-  function level(name) {
-    return Object.keys(SHAPES.levels).filter(function (l) { return SHAPES.levels[l].indexOf(name) >= 0; })[0] || 'advanced';
+  function levelIcon(name) {
+    var icon = document.createElement('span');
+    icon.className = 'level level-' + SHAPES.levels[name];
+    icon.setAttribute('role', 'img');
+    i18n.bind(icon, 'aria-label', 'level.' + SHAPES.levels[name]);
+    return i18n.bind(icon, 'title', 'level.' + SHAPES.levels[name]);
   }
 
   // tags of a chord, from its usual shape and its type
@@ -209,14 +213,19 @@
 
   function tagged(name, tag) {
     var type = name.replace(/^[A-G][#b]?/, '').replace(/\/[A-G][#b]?$/, '');
-    return !tag || TAGS[tag](SHAPES.chords[name][0], type);
+    return TAGS[tag](SHAPES.chords[name][0], type);
   }
 
-  // the diagrams in the order of chord_shapes.json; titles: chord -> the spelling to show
-  function diagrams(names, titles) {
+  // the diagrams in the order of chord_shapes.json; titles: chord -> the spelling to show;
+  // icons: show the level of each chord
+  function diagrams(names, titles, icons) {
     var list = document.createElement('ul');
     names.forEach(function (name) {
-      SHAPES.chords[name].forEach(function (shape, i) { list.append(item(titles[name], shape, i > 0)); });
+      SHAPES.chords[name].forEach(function (shape, i) {
+        var li = item(titles[name], shape, i > 0);
+        if (icons) li.prepend(levelIcon(name), ' ');
+        list.append(li);
+      });
     });
     return list;
   }
@@ -230,21 +239,22 @@
 
     function render() {
       var query = fold(input.value);
+      var tags = window.facets.get(form, 'tag');
       var titles = {};
       var names = Object.keys(SHAPES.chords).filter(function (n) {
         titles[n] = spellings(n).filter(function (name) { return !query || matches(name, query); })[0];
-        return titles[n] && tagged(n, form.elements.tag.value);
+        return titles[n] && (!tags.length || tags.some(function (tag) { return tagged(n, tag); }));
       });
-      var show = form.elements.show.value;
-      var main = names.filter(function (n) { return show === 'all' || level(n) === show; });
+      var show = window.facets.get(form, 'show');
+      var main = names.filter(function (n) { return !show.length || show.indexOf(String(SHAPES.levels[n])) >= 0; });
       // the chords of other levels go below a label, for a search or when the level has none
       var below = query || !main.length ? names.filter(function (n) { return main.indexOf(n) < 0; }) : [];
       sheet.textContent = '';
-      if (main.length) sheet.append(diagrams(main, titles));
+      if (main.length) sheet.append(diagrams(main, titles, show.length !== 1));
       if (below.length) {
         var label = document.createElement('p');
         label.className = 'more';
-        sheet.append(i18n.bind(label, 'text', 'diagrams.others'), diagrams(below, titles));
+        sheet.append(i18n.bind(label, 'text', 'diagrams.others'), diagrams(below, titles, true));
       }
       empty.hidden = names.length > 0;
     }
@@ -261,6 +271,7 @@
       }
     });
     document.addEventListener('notationchange', render);
+    window.facets.set(form, 'show', []);
     render();
     form.hidden = false;
   });

@@ -25,6 +25,7 @@ nothing that is no longer the case. Remove statements that stop being true.
 | `extras/english/` | English songs the owner likes that few others would look for |
 | `extras/melodies/` | Melody/solo-only arrangements (no full song), for practicing; any song fits |
 | `docs/tab_format.md` | Full `.tab` format specification — read this before editing tabs |
+| `docs/other_sites.yaml` | Other websites with songs compared with this one: facets (yes, no, unknown) with the date they were checked; `scripts/other_sites.py` renders it under Docs and stops the build on a missing date |
 | `README.md` | Contributor-facing intro, ASCII-tab symbols, guitar theory notes |
 | `scripts/` | Site generator, header tools (see below) |
 | `.claude/skills/review-song/` | Skill for reviewing a song with the owner: researches suggestions for its todos, applies the confirmed ones |
@@ -100,7 +101,8 @@ reference, is built by CI on every push to `main`. Python deps:
 - `build_site.py [OUT]` — builds the site into `_site/` (gitignored): one page
   per song via `code/convert.py` (tab on stdin → HTML fragment on stdout,
   `warning: LINE: msg` lines on stderr, exit 24 on a parse error) with the
-  header block from `song_header.py` (playing fields with the transpose controls
+  header block from `song_header.py` (playing fields, each a box with a small
+  title over the value, with the transpose controls
   and the tempo button among them, capo and pitch highlighted, or hidden when 0;
   at the right end of the row the buttons How to play: chords, beats, the
   `[Tablature]` block (shown only here, not in the tab, nor in print), notes;
@@ -203,7 +205,7 @@ reference, is built by CI on every push to `main`. Python deps:
   `0` transpose; `[`, `]` text size; `m` song tempo; `/` song search (on
   `chords.html` the page's own search).
 - `transpose.js` — transpose controls on song pages, after the key in
-  the header block (`.transpose` in `.play`): −1/+1 and a key menu
+  the header block (`.transpose` in `.play`): −1/+1 and a key menu, joined in one box
   (−5 to +6 from left to right, in one row or two on narrow screens; the
   button that opens it shows the key, and the one joined to its left shows
   the shift and resets it to 0; both keep their width in every key; named from the header's `key`, which
@@ -296,24 +298,29 @@ reference, is built by CI on every push to `main`. Python deps:
   languages of the songs shown differ (`♪` for melodies, which have none),
   bars for how hard its chords are, unless a difficulty is chosen, and `+`
   for extras, as on the Extras toggle.
-  The difficulty choice (all or one level, `?level=easy`) also hides songs
-  without chords. The search and the facets are kept in the address
+  The difficulty choice (all or levels 1–5; a level also chooses the lower ones,
+  tapped again only itself; `?level=1,2`) also hides songs
+  without chords. Each choice has a bar with its name that chooses all, which
+  tints every option joined below it (`facet()` in `build_site.py`).
+  The search and the facets are kept in the address
   (`?q=nohavica&extras=1&lang=czech&state=review`; `state=all` for all, none
   for complete) and, for the `♪` of song pages, in
   `sessionStorage`. Focused on load where there is a mouse
   (not on touch screens, where the keyboard would cover the list).
-- `difficulty.py` — sorts a song into easy (hardly any barre chords), medium or hard
+- `difficulty.py` — sorts a song into levels 1 (very easy) to 5 (very hard)
   for the song list, by the score of its chords as written; the formula is
   the one in `transpose.js`, so change both.
 - `chord_difficulty.json` — hand-made rating 1–5 of how hard each chord
-  used in the songs is to play (no capo, usual hold), with easier holds
-  for some barre chords (not used yet). Rate a new chord when a song adds
-  one.
+  of the songs and of `chord_shapes.json` is to play (no capo, usual hold),
+  with easier holds for some barre chords (not used yet). Rate a new chord
+  when a song or a shape adds one.
 - `chords.js`, `chord_shapes.json` — `chords.html` (in the top bar's nav): a
   diagram of each common chord type on all 12 roots plus the slash chords of
-  the songs, with finger numbers in the dots. Two switches: the level
-  (`levels`: hand-made lists of beginner and intermediate chords, the rest is
-  advanced) and the tag, worked out by `chords.js` from the shape (open:
+  the songs, with finger numbers in the dots. Two choices, built like the
+  facets of the song list (`facet()`): the level
+  (1–5 from `chord_difficulty.json`, at first 1 and 2; shown as the
+  difficulty bars of the song list, also beside each chord when levels are
+  mixed) and the tag, worked out by `chords.js` from the shape (open:
   has an open string; barre: one finger on more strings) or the chord type
   (power, jazz). A search also finds chords of the other levels, listed
   below a label. `chordDiagram()` draws one as an SVG from its shape
