@@ -112,3 +112,9 @@ E|*--*-----5-----*-----*--1-----*-----*--4-----5-|
 * dim - tercie-1, kvinta-1
 * 7 - ++septima
 * 7maj - ++septima+1
+
+## License
+
+The code in `scripts/` is under the [MIT license](scripts/LICENSE). It does not cover the songs.
+
+The lyrics and music of each song belong to the people who wrote them: its lyricists and composers. Whatever rights I have in the transcriptions, arrangements and notes, I give up under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them freely, without asking or naming me. The sources used to create them are listed under `source` at the top of each song's file, where known.
