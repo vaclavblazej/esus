@@ -100,8 +100,8 @@ reference, is built by CI on every push to `main`. Python deps:
   per song via `code/convert.py` (tab on stdin → HTML fragment on stdout,
   `warning: LINE: msg` lines on stderr, exit 24 on a parse error) with the
   header block from `song_header.py` (playing fields with the transpose controls
-  and the tempo button among them; How to play: chords,
-  beats, notes; Resources: state, todos, authors, source, media) and "Edit on GitHub"/"Raw .tab" links
+  and the tempo button among them, capo and pitch highlighted, or hidden when 0; How to play: chords,
+  beats, notes; Resources: state, todos, authors, source, media) and small icon links "Edit on GitHub"/"Raw .tab" at the right end of that row
   (to the symlink target for covers),
   the home page with every song, each tagged with the folders of its path
   (`data-tags="extras czech"`) for the search facets and extras in a second
@@ -121,7 +121,11 @@ reference, is built by CI on every push to `main`. Python deps:
   whose content (`.bar-in`) is at most `60rem` wide, however wide the page
   is (on song pages everything but the tab lines up with it; only the tab
   uses the whole width): `♪ Tabs`, on the right the links Chords, Tempo and Docs (`.pages`) and
-  a `.tools` box that the scripts fill with their buttons. When the bar is
+  a `.tools` box that the scripts fill with their buttons. Between them is
+  the song search (`.site-search`), on every page: a field with a magnifying
+  glass button, on song pages only the button until the search opens in
+  place of the song name (`.searching`). Without scripts it leads to the
+  home page (`?q=`). When the bar is
   too narrow for the links beside the song name on one line, `theme.js`
   moves them into the first section of the Settings menu. On song pages the `♪` leads back to the
   song list, the song name and the artist (which moves below it or is cut
@@ -175,9 +179,15 @@ reference, is built by CI on every push to `main`. Python deps:
   version changed; Delete drops the saved copy; beside them a line tells the space the saved copy takes or
   the download size, with a progress bar while saving (files and MB); a dot on the gear shows that, a running save or a
   failure.
-- `overlay.js` — on song pages: opens the links Chords, Tempo and Docs over the song in an
-  `<iframe name="overlay">` below the bar, with the song shaded behind it.
-  The song name, the shade, Escape and Back close it, and opening
+- `overlay.js` — on every page but the home page and `404.html`: opens
+  pages over the current one in an `<iframe name="overlay">` below the bar,
+  with the page shaded behind it. The search in the top bar opens the song
+  list (`index.html`) this way: on typing, by the magnifying glass and on
+  song pages by the song name; what is typed is passed to the list in the
+  frame, and Back from a found song shows the search again. On song pages
+  the links Chords, Tempo and Docs open the same way; the same link again
+  closes the page.
+  The song name (the cross beside an open search), the shade, Escape and Back close it, and opening
   the settings replaces it; a link in it to any other page replaces the
   song. In the frame `theme.js` sets `class="embedded"` on `<html>`, which
   hides the page's own bar, and the page follows the settings changed in
@@ -185,7 +195,8 @@ reference, is built by CI on every push to `main`. Python deps:
   was left.
 - `keys.js` — keyboard shortcuts on every page: a key clicks the button (or
   focuses the input) whose `aria-keyshortcuts` lists it. Keys: `+`/`=`, `-`,
-  `0` transpose; `[`, `]` text size; `m` song tempo; `/` search.
+  `0` transpose; `[`, `]` text size; `m` song tempo; `/` song search (on
+  `chords.html` and `review.html` the page's own search).
 - `transpose.js` — transpose controls on song pages, after the key in
   the header block (`.transpose` in `.play`): −1/+1 and a key menu
   (−5 to +6 from left to right, in one row or two on narrow screens; the
@@ -220,8 +231,7 @@ reference, is built by CI on every push to `main`. Python deps:
   with counted beats, every chord as wide as it lasts. Equal sections share
   one table, `[repeat X]` is left out and repeated rows get a count (`3×`).
 - `suggest.js` — the feedback panel on every page, opened by the Feedback
-  button in the top bar (an icon on narrow screens), by "Suggest a change"
-  among a song's source links, or by the button shown beside selected text,
+  button in the top bar (an icon on narrow screens) or by the button shown beside selected text,
   which adds the selection to the panel as a part. It takes the right third
   of the window and the page below the top bar gets narrower (`has-suggest`
   on `<html>`); under `56rem` it covers the whole screen, Back closes it and
@@ -258,7 +268,7 @@ reference, is built by CI on every push to `main`. Python deps:
   metronome (−5/−1/+1/+5 or typed bpm, time signature, subdivision) that
   the tapped tempo can be sent to; `?bpm=120&time=3/4` presets it.
 - `review.js` — sorting and filters on `review.html`.
-- `search.js` — search box on the song list; filters by title and artist,
+- `search.js` — the song list, filtered by the search in the top bar; by title and artist,
   ignoring case and diacritics, and by the facets: an Extras toggle (with it
   off, extras are hidden, but when fewer than 10 other songs match, matching
   extras are listed below them after a line) and a language choice

@@ -32,12 +32,12 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO_URL = 'https://github.com/vaclavblazej/tabs'
 RAW_URL = 'https://raw.githubusercontent.com/vaclavblazej/tabs/main'
 SCRIPTS = ROOT / 'scripts'
-SONG_SCRIPTS = ('chords.js', 'transpose.js', 'textsize.js', 'beats.js', 'bars.js', 'metronome.js', 'overlay.js', 'fit.js')
+SONG_SCRIPTS = ('chords.js', 'transpose.js', 'textsize.js', 'beats.js', 'bars.js', 'metronome.js', 'fit.js')
 LIST_SCRIPTS = ('search.js',)
 REVIEW_SCRIPTS = ('review.js',)
 TEMPO_SCRIPTS = ('metronome.js', 'tempo.js')
 CHORD_SCRIPTS = ('chords.js',)
-ASSETS = ('style.css', 'theme.js', 'notation.js', 'keys.js', 'offline.js', 'suggest.js', 'sw.js', 'manifest.webmanifest', 'favicon.svg')
+ASSETS = ('style.css', 'theme.js', 'notation.js', 'keys.js', 'offline.js', 'suggest.js', 'overlay.js', 'sw.js', 'manifest.webmanifest', 'favicon.svg')
 SITE_URL = 'https://vaclavblazej.github.io/tabs/'
 MARKER = '.build_site'
 SONG_CACHE = {}
@@ -71,13 +71,27 @@ def page(title, body, depth, scripts=(), *, title_key=None, song=False, wide=Fal
     if description:
         key, args = description
         description_tag = f'<meta name="description"{i18n.attrs(args=args, content=key)}>\n'
+    # on the pages with the song list, search.js uses the search in the top bar itself
+    if scripts != LIST_SCRIPTS:
+        scripts = (*scripts, 'overlay.js')
     script_tag = ''.join(f'<script src="{up}{name}" defer></script>\n' for name in scripts)
     # with a song open, its name stands in the place of the site's
     note = ('<svg class="note" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">'
             '<ellipse cx="9" cy="18" rx="4.5" ry="3.5" transform="rotate(-20 9 18)"/>'
             '<path d="M11.5 2h2c.3 3.5 6 4.5 5 11-.8-3-2.8-4.3-5-4.8V18h-2z"/></svg>')
     home = (f'<a class="site-title" href="{up}index.html"{i18n.attrs(title="nav.songs", aria_label="nav.songs")}>{note}</a>' if song
-            else f'<a class="site-title" href="{up}index.html">{note}Tabs</a>')
+            else f'<a class="site-title" href="{up}index.html">{note}<span>Tabs</span></a>')
+    # "/" goes to the page's own search if it has one; on song pages the button opens the field
+    shortcut = '' if 'aria-keyshortcuts="/"' in body else ' aria-keyshortcuts="/"'
+    search_text = i18n.attrs(placeholder='list.searchPlaceholder', aria_label='list.searchLabel')
+    icon = ('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linecap="round"><path d="{}"/></svg>')
+    search = (f'<form class="site-search" role="search" action="{up}index.html">'
+              f'<input type="search" name="q"{search_text}{"" if song else shortcut} autocomplete="off" spellcheck="false" enterkeyhint="search">'
+              f'<button{i18n.attrs(title="nav.search", aria_label="nav.search")}{shortcut if song else ""}>'
+              f'{icon.format("M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM15 15l6 6")}</button>'
+              f'<button type="button" class="search-close"{i18n.attrs(title="nav.searchClose", aria_label="nav.searchClose")} hidden>'
+              f'{icon.format("M6 6l12 12M18 6L6 18")}</button></form>')
     body_attr = ' class="song-page"' if song else ' class="wide"' if wide else ''
     return f"""<!doctype html>
 <html lang="{i18n.LANGS['en']}">
@@ -101,6 +115,7 @@ def page(title, body, depth, scripts=(), *, title_key=None, song=False, wide=Fal
 <body{body_attr}>
 <header class="bar"><div class="bar-in">
 <nav{i18n.attrs(aria_label='nav.label')}>{home}</nav>{heading}
+{search}
 <nav class="pages"{i18n.attrs(aria_label='nav.pages')}>{i18n.tag('a', 'nav.chords', f' href="{up}chords.html"')}{i18n.tag('a', 'nav.tempo', f' href="{up}tempo.html"')}{i18n.tag('a', 'nav.docs', f' href="{up}docs/index.html"')}</nav>
 <div class="tools"></div>
 </div></header>
@@ -139,9 +154,7 @@ def faceted_list(songs):
     present = {tag for _, src, _ in everything for tag in tags(src)}
     languages = '\n'.join(f'<label><input type="radio" name="lang" value="{code}"> {i18n.tag("span", key)}</label>'
                           for code, (_, key) in LANGUAGES.items() if code in present)
-    search = i18n.attrs(placeholder='list.searchPlaceholder', aria_label='list.searchLabel')
-    return f"""<form class="search" role="search" hidden>
-<input type="search" name="q"{search} aria-keyshortcuts="/" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    return f"""<form class="search" hidden>
 <div class="facets">
 <label class="toggle"><input type="checkbox" name="{EXTRAS}" data-tag="{EXTRAS}"> {i18n.tag('span', 'list.extras')}</label>
 <fieldset class="choice">{i18n.tag('legend', 'list.language', ' class="visually-hidden"')}
@@ -210,9 +223,14 @@ def report(name, fragment, lines, counts):
 
 def source_links(path):
     rel = quote(path.resolve().relative_to(ROOT).as_posix())
-    edit = i18n.tag('a', 'song.edit', f' href="{REPO_URL}/edit/main/{rel}"')
-    raw = i18n.tag('a', 'song.raw', f' href="{RAW_URL}/{rel}"')
-    return f'<p class="source-links">{edit}{raw}</p>\n'
+
+    def icon(key, href, path):
+        return (f'<a href="{href}"{i18n.attrs(title=key, aria_label=key)}><svg viewBox="0 0 24 24" width="18" height="18" '
+                f'aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                f'stroke-linejoin="round"><path d="{path}"/></svg></a>')
+    edit = icon('song.edit', f'{REPO_URL}/edit/main/{rel}', 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4')
+    raw = icon('song.raw', f'{RAW_URL}/{rel}', 'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6')
+    return f'<div class="source-links">{edit}{raw}</div>'
 
 
 def same_as(path, pages):
@@ -285,9 +303,9 @@ def build_songs(out):
             warnings = report(f'{src.name}/{stem}.tab', fragment, messages, counts)
             if not path.is_symlink():
                 records.append(review_record(slug, stem, path, data, warnings, header_problems))
-            header = ''
+            header = links = source_links(path)
             if fragment is not None:
-                header = song_header.render(data, chords='<span class="chord' in fragment)
+                header = song_header.render(data, chords='<span class="chord' in fragment, links=links)
             else:
                 fragment = f'{i18n.tag("p", "song.convertFailed")}\n<pre>\n{escape(text)}</pre>'
             rel = path.resolve().relative_to(ROOT).as_posix()
@@ -298,7 +316,7 @@ def build_songs(out):
 {same_as(path, pages)}<div class="song-toolbar">
 {header}
 </div>
-{fit_tabs(fragment, lang)}{source_links(path)}</main>'''
+{fit_tabs(fragment, lang)}</main>'''
             description = (DESCRIPTIONS.get(slug, 'song.description'), {'title': stem})
             (out / slug / f'{stem}.html').write_text(
                 page(stem, body, 1, SONG_SCRIPTS, song=True, description=description, heading=song_heading(stem, lang_attr)), encoding='utf-8')

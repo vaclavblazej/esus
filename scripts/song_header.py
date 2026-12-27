@@ -13,6 +13,8 @@ import i18n
 import yaml
 
 PLAYING = ('capo', 'pitch', 'tuning', 'key', 'time', 'tempo')
+# highlighted, hidden when 0
+SHIFTS = ('capo', 'pitch')
 SKIP = ('title', 'status') + PLAYING
 # shown under How to play; the rest goes to Resources
 HOW = ('notes',)
@@ -101,8 +103,9 @@ def playing_value(key, value):
     return translated(key, value)
 
 
-def render(data, chords=False):
-    """chords: the tab has chords; chords.js draws them and bars.js their beats, when time is known."""
+def render(data, chords=False, links=''):
+    """chords: the tab has chords; chords.js draws them and bars.js their beats, when time is known.
+    links: HTML put at the right end of the details row."""
     status = data.get('status') if isinstance(data.get('status'), dict) else {}
     todo = [str(t) for t in status.get('todo') or []]
     unchecked = unchecked_fields(data, todo)
@@ -117,8 +120,9 @@ def render(data, chords=False):
     out = ['<div class="song-head">']
     play = []
     for k in PLAYING:
-        if k in data:
-            play.append(f'<span class="field{" is-unchecked" if k in unchecked else ""}" data-field="{k}">'
+        if k in data and not (k in SHIFTS and data[k] == 0):
+            classes = 'field' + (' is-unchecked' if k in unchecked else '') + (' is-shifted' if k in SHIFTS else '')
+            play.append(f'<span class="{classes}" data-field="{k}">'
                         + i18n.tag('span', f'play.{k}', ' class="key"')
                         + f' <b>{playing_value(k, data[k])}</b>{mark(k)}</span>')
         if k == 'key' and chords:
@@ -148,5 +152,5 @@ def render(data, chords=False):
         out += [f'<details><summary>{i18n.tag("span", "song.resources")} {state_badge}</summary>', *resources, '</details>']
     else:
         out.append(state_badge)
-    out += ['</div>', '</div>']
+    out += [links, '</div>', '</div>']
     return '\n'.join(out)

@@ -589,14 +589,5 @@
     tools.prepend(toggle);
   }
 
-  var footer = document.querySelector('.source-links');
-  if (footer) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'suggest-link';
-    i18n.bind(button, 'text', 'suggest.button');
-    button.addEventListener('click', function () { open(null); });
-    footer.append(button);
-  }
   if (inHistory()) open(null);
 })();

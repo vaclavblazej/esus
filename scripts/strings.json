@@ -6,6 +6,8 @@
   "nav.tempo": {"en": "Tempo", "cs": "Tempo"},
   "nav.songs": {"en": "Back to the song list", "cs": "Zpět na seznam písní"},
   "song.byArtist": {"en": "Songs by {artist}", "cs": "Písně: {artist}"},
+  "nav.search": {"en": "Search songs", "cs": "Hledat písně"},
+  "nav.searchClose": {"en": "Close the search", "cs": "Zavřít hledání"},
   "nav.pages": {"en": "Pages", "cs": "Stránky"},
 
   "settings.title": {"en": "Settings", "cs": "Nastavení"},

@@ -1,4 +1,4 @@
-// Search on the song list: filter by title and artist as you type and by the facets
+// The song list: filter by title and artist as you type in the top bar's search and by the facets
 // (the tags in data-tags); extras are listed below the other songs when few of those match.
 (function () {
   'use strict';
@@ -7,7 +7,9 @@
   var list = document.querySelector('ul.songs:not(.more)');
   var more = document.querySelector('ul.songs.more');
   if (!form || !list || !more) return;
-  var input = form.elements.q;
+  // hidden when the list is open over another page; overlay.js then passes on what is typed there
+  var search = document.querySelector('.site-search');
+  var input = search.elements.q;
   var extras = form.querySelector('input[type=checkbox][data-tag]');
   var extrasTag = extras.dataset.tag;
   var rule = document.querySelector('hr.more');
@@ -78,17 +80,26 @@
     radio.checked = true;
   }
 
-  input.addEventListener('input', update);
-  form.addEventListener('change', function (event) {
-    save();
-    // the list already matches the text; rebuilding it would swallow the click that left the field
-    if (event.target !== input) update();
+  input.addEventListener('input', function () {
+    if (window.openOver()) history.back(); // the settings cover the list
+    update();
   });
-  form.addEventListener('submit', function (event) {
+  // the list already matches the text; rebuilding it would swallow the click that left the field
+  input.addEventListener('change', save);
+  form.addEventListener('change', function () {
+    save();
+    update();
+  });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  search.addEventListener('submit', function (event) {
     event.preventDefault();
+    if (!input.value.trim()) {
+      input.focus();
+      return;
+    }
     var shown = update();
     save();
-    if (shown.length === 1) location.href = shown[0].li.querySelector('a').href;
+    if (shown.length === 1) shown[0].li.querySelector('a').click();
     else input.blur();
   });
   input.addEventListener('keydown', function (event) {

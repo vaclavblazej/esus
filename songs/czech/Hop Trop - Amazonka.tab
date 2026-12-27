@@ -8,117 +8,102 @@ key: A
 time: 4/4
 tempo: 115
 status:
-  state: review
-  todo:
-    - owner review by playing through the chart with the Bestiální UF recording
-    - check capo, pitch, tuning, time and tempo against the recording
-    - verify chord changes against the sung syllables
-    - check the intro and the placement of the descending C#m to Cm to Bm change
-    - check key (guessed from the chords)
+  state: complete
 source:
   - url: https://www.youtube.com/watch?v=plgFQPmf-DU
     used: [lyrics, structure]
-    note: Bestiální UF lyrics from the Supraphon video description, as supplied by the owner
   - url: https://akordy.kytary.cz/song/amazonka
     used: [chords, structure]
-    note: A major shapes and the closing verse
   - url: https://www.tkdelfin.cz/zpevniky/2019zpevn%C3%ADk/201902_amazonka.pdf#page=1
     used: [chords]
-    note: Intro transposed from G major to A major
-  - url: https://kytaristka.cz/zpevnik/hop-trop/amazonka
-    note: Time signature reference
-  - url: https://chordify.net/es/chords/hop-trop-songs/amazonka-chords
-    note: Tempo estimate for the official video
 media:
   - url: https://www.youtube.com/watch?v=plgFQPmf-DU
     type: video
     setting: studio
     performer: artist
     release: official
-notes:
-  - Basic guitar accompaniment in A major.
 ---
 
-[Intro] A D A
+[Intro] A. D. A' -;
 
 [Verse 1]
-                     A
+                     A      A
     Byly krásný naše plány,
-                       C#m   Cm
+                       C#m;"Cm" Bm
     byla jsi můj celej svět,
-    Bm                   A
+                         A     Bm
     čas je vzal a nechal rány,
-           Bm             E
+                          E    E' -;
     starší jsme jen o pár let.
 
 [Verse 2]
-                      A
+                      A     A
     Tenkrát byly děti malý,
-              C#m    Cm
+              C#m;"Cm" Bm
     ale život utíká,
-    Bm               A
+                     A      Bm
     už na táto slyší jinej,
-      Bm              E
+                      E   E' -;
     i když si tak neříká.
 
 [Chorus]
-                    A
+                    A      F#7
     Nebe modrý zrcadlí se
-      F#7                 Bm
+                          Bm   Bm
     v řece, která všechno ví,
-                        A
+                        A     Bm
     stejnou barvou jako měly
-    Bm             E
+                   E   E' -;
     tvoje oči džínový.
 
 [Verse 3]
-                         A
+                         A      A
     Kluci tenkrát, co tě znali,
-                            C#m  Cm
+                            C#m;"Cm" Bm
     všude, kde jsem s tebou byl,
-    Bm           A
+                 A     Bm
     Amazonka říkávali,
-      Bm             E
+                     E    E' -;
     a já hrdě přisvědčil.
 
 [Verse 4]
-                         A
+                         A      A
     Tvoje strachy, že ti mládí
-                  C#m Cm
+                  C#m;"Cm" Bm
     pod rukama utíká
-    Bm                  A
+                        A      Bm
     vedly k tomu, že ti nikdo
-       Bm        E
+                 E   E' -;
     Amazonka neříká.
 
 [repeat Chorus]
-                    A
+                    A      F#7
     Nebe modrý zrcadlí se
-      F#7                 Bm
+                          Bm   Bm
     v řece, která všechno ví,
-                        A
+                        A     Bm
     stejnou barvou jako měly
-    Bm             E
+                   E   E' -;
     tvoje oči džínový.
 
 [Verse 5]
-                     A
+                     A      A
     Zlatý kráse cingrlátek,
-                       C#m Cm
+                       C#m;"Cm" Bm
     jak sis časem myslela,
-    Bm                    A
+                          A      Bm
     vadil možná trampskej šátek,
-          Bm             E
+                         E   E' -;
     nosit dáls' ho nechtěla.
 
-[Verse 6]
-                       A
+[Chorus 2]
+                       A     F#7
     Teď jsi víla z paneláku,
-         F#7          Bm
+                      Bm    Bm 
     samá dečka, samej krám,
-                         A
+                         A    Bm
     já si přál jen, abys byla
-    Bm            E
+                  A         Bm 
     pořád stejná, přísahám,
-    Bm                 A
+                       A
     pořád stejná, přísaháááám.
