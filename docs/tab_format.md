@@ -1,7 +1,7 @@
 # .tab Format Specification
 
 This document describes the `.tab` plain-text format used in this repository.
-Files are rendered to the [website](https://vaclavblazej.github.io/tabs/) by `scripts/build_site.py`.
+Files are rendered to the [website](https://vaclavblazej.github.io/esus/) by `scripts/build_site.py`.
 
 ---
 

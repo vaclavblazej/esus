@@ -3,8 +3,8 @@
 // email with the diffs; in a tab a part is the selected lines of the .tab file.
 (function () {
   'use strict';
-  var REPO = 'https://github.com/vaclavblazej/tabs';
-  var SITE = 'https://vaclavblazej.github.io/tabs/';
+  var REPO = 'https://github.com/vaclavblazej/esus';
+  var SITE = 'https://vaclavblazej.github.io/esus/';
   var EMAIL = 'vaclavblazej@gmail.com';
   var GITHUB_MAX = 7000; // GitHub rejects new-issue links over about 8 KB
   var MAIL_MAX = 1800; // some mail apps cut longer mailto links

@@ -2,7 +2,7 @@
 
 ## Now
 
-- The site (https://vaclavblazej.github.io/tabs/) is built and deployed by
+- The site, Ešus (https://vaclavblazej.github.io/esus/) is built and deployed by
   CI: song pages with transpose, English/German chord names,
   print and offline use, tabs fitted to the screen (automatic or chosen
   columns and text size), a song search in the top bar of every page, a song list with facets (extras,

@@ -1,16 +1,16 @@
 This repository contains raw [ASCII-tab](https://en.wikipedia.org/wiki/ASCII_tab).
-The songs and the format documentation are published as a [website](https://vaclavblazej.github.io/tabs/), built automatically from this repository.
+The songs and the format documentation are published as the website [Ešus](https://vaclavblazej.github.io/esus/), built automatically from this repository.
 
-*To report problems please open a [new issue](https://github.com/vaclavblazej/tabs/issues/new). I welcome pull requests with new songs (see requirement below).*
+*To report problems please open a [new issue](https://github.com/vaclavblazej/esus/issues/new). I welcome pull requests with new songs (see requirement below).*
 
 ---
 
 ## New songs
 
-To add a new song or propose changes [create a fork](https://github.com/vaclavblazej/tabs/fork), edit your version, and then create a pull request.
+To add a new song or propose changes [create a fork](https://github.com/vaclavblazej/esus/fork), edit your version, and then create a pull request.
 
 Songs are `.tab` files.
-For consistency, follow the [tab format](docs/tab_format.md) and the [header reference](https://vaclavblazej.github.io/tabs/docs/tab-header.html) (schema: [docs/tab-header.schema.json](docs/tab-header.schema.json)).
+For consistency, follow the [tab format](docs/tab_format.md) and the [header reference](https://vaclavblazej.github.io/esus/docs/tab-header.html) (schema: [docs/tab-header.schema.json](docs/tab-header.schema.json)).
 An existing song in the same directory is a good model.
 
 * Full songs go in the directory for their language under *songs* (English songs in *songs/english*).

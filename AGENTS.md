@@ -2,7 +2,7 @@
 
 A personal collection of guitar songs (chords + lyrics) and melodies stored as
 plain-text `.tab` files, plus a few scripts that render them to a static
-website (https://vaclavblazej.github.io/tabs/, deployed by CI). The repo is
+website named Ešus (https://vaclavblazej.github.io/esus/, deployed by CI). The repo is
 mostly data, not code.
 
 Some songs are symlinks to another file (e.g. a cover pointing to the
@@ -123,7 +123,7 @@ reference, is built by CI on every push to `main`. Python deps:
   Every page starts with the same sticky top bar (`<header class="bar">`),
   whose content (`.bar-in`) is at most `60rem` wide, however wide the page
   is (on song pages everything but the tab lines up with it; only the tab
-  uses the whole width): `♪ Tabs`, on the right the links Chords, Tempo and Docs (`.pages`) and
+  uses the whole width): `♪ Ešus`, on the right the links Chords, Tempo and Docs (`.pages`) and
   a `.tools` box that the scripts fill with their buttons. Between them is
   the song search (`.site-search`), on every page: a field with a magnifying
   glass button, on song pages only the button until the search opens in
@@ -133,7 +133,7 @@ reference, is built by CI on every push to `main`. Python deps:
   moves them into the first section of the Settings menu. On song pages the `♪` leads back to the
   song list, the song name and the artist (which moves below it or is cut
   off first on narrow screens; it links to the list searched for the
-  artist, `?q=`) stand in place of `Tabs`.
+  artist, `?q=`) stand in place of `Ešus`.
   `style.css` ends with the print rules.
 - `strings.json`, `i18n.py`, `i18n.js` — the site in English (US) or
   Czech. `strings.json` holds every UI text under a key, in both languages

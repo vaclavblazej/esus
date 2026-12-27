@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE_URL = 'https://vaclavblazej.github.io/tabs/'
+SITE_URL = 'https://vaclavblazej.github.io/esus/'
 
 
 class Page(HTMLParser):
