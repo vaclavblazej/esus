@@ -103,18 +103,17 @@ reference, is built by CI on every push to `main`. Python deps:
   header block from `song_header.py` (playing fields with the transpose controls
   and the tempo button among them, capo and pitch highlighted, or hidden when 0;
   at the right end of the row the buttons How to play: chords, beats, notes;
-  and Info, with a dot in the color of the state: state, todos, authors,
+  and Info, with the symbol of the state (green check, yellow half circle for
+  review, gray ring for incomplete): state, todos, authors,
   source, media and "Edit on GitHub"/"Raw .tab" links, to the symlink target
   for covers),
   the home page with every song, each tagged with the folders of its path
   (`data-tags="extras czech"`) for the search facets and extras in a second
   list below a line, pages that redirect old list links (one per category,
   `extras/index.html`, `all.html`) to the home page with the facets of
-  their folders (`?extras=1&lang=czech`; melodies only get `?extras=1`), a `404.html` with the home page's song list
+  their folders (`?extras=1&lang=czech&state=all`; melodies only get `?extras=1&state=all`), a `404.html` with the home page's song list
   (its links resolve against `<base href>` = `SITE_URL`, so in a local
-  preview it loads the live site), `review.html` (every non-symlink song with state,
-  todos, build warnings, `check_headers.py` warnings and unchecked
-  capo/pitch/tuning; linked from the home page), `tempo.html` (tap tempo
+  preview it loads the live site), `tempo.html` (tap tempo
   and a metronome; in the top bar's nav), and `docs/` rendered from
   Markdown plus the schema reference. Marks each tab `<pre>` with its longest
   line (`--cols`) so CSS shrinks the font to fit narrow screens (tabs never
@@ -159,7 +158,8 @@ reference, is built by CI on every push to `main`. Python deps:
   page below inert.
   `settingItem()`, `settingChoices()`, `settingGroup()` add sections to
   it, each titled left of its options; `settingIcon()` draws the icon that
-  each option has. Has the theme section (Auto/Light/Dark); loaded
+  each option has. While Auto is chosen, the option it stands for now is
+  underlined (`inUse()`). Has the theme section (Auto/Light/Dark); loaded
   without `defer` so the saved choice (`data-theme` on `<html>`) applies
   before the first paint.
 - `notation.js` — Show and Chord names sections of the Settings menu, loaded without
@@ -188,8 +188,9 @@ reference, is built by CI on every push to `main`. Python deps:
   list (`index.html`) this way: on typing, by the magnifying glass and on
   song pages by the song name; what is typed is passed to the list in the
   frame, and Back from a found song shows the search again. On song pages
-  the links Chords, Tempo and Docs open the same way; the same link again
-  closes the page.
+  the links Chords, Tempo and Docs open the same way, as does the "Tap tempo"
+  link that `song_header.py` puts in the header block of a song without a
+  `tempo`; the same link again closes the page.
   The song name (the cross beside an open search), the shade, Escape and Back close it, and opening
   the settings replaces it; a link in it to any other page replaces the
   song. In the frame `theme.js` sets `class="embedded"` on `<html>`, which
@@ -199,7 +200,7 @@ reference, is built by CI on every push to `main`. Python deps:
 - `keys.js` — keyboard shortcuts on every page: a key clicks the button (or
   focuses the input) whose `aria-keyshortcuts` lists it. Keys: `+`/`=`, `-`,
   `0` transpose; `[`, `]` text size; `m` song tempo; `/` song search (on
-  `chords.html` and `review.html` the page's own search).
+  `chords.html` the page's own search).
 - `transpose.js` — transpose controls on song pages, after the key in
   the header block (`.transpose` in `.play`): −1/+1 and a key menu
   (−5 to +6 from left to right, in one row or two on narrow screens; the
@@ -229,7 +230,8 @@ reference, is built by CI on every push to `main`. Python deps:
   `"` = ½, and the marks of one chord add up (`E'"` = 1½).
 - `beats.js` — hint bubble on song pages for chords and rests (hover with a
   mouse, tap on touch): the chord, what its duration mark means and its
-  diagram (`chordHint()` in `chords.js`).
+  diagram (`chordHint()` in `chords.js`). It opens above the chord, else
+  below it, else beside it.
 - `panels.js` — the buttons How to play and Info on song pages: each opens its
   panel below the row, one at a time.
 - `bars.js` — under How to play on songs with a `time`: each section as bars
@@ -268,21 +270,40 @@ reference, is built by CI on every push to `main`. Python deps:
   in `6/8`-like times, each group). On song pages with an integer `tempo`
   (`data-tempo`, `data-time` on `<main>`) it turns the tempo
   in the header block into a button that plays two bars of that tempo, flashing on each beat, then stops.
-- `tempo.js` — `tempo.html`: tap any key or the pad (a pause over 2.5 s
-  starts over; bpm = taps − 1 over the time from the first tap), and a
-  metronome (−5/−1/+1/+5 or typed bpm, time signature, subdivision) that
-  the tapped tempo can be sent to; `?bpm=120&time=3/4` presets it.
-- `review.js` — sorting and filters on `review.html`.
+- `tempo.js` — `tempo.html`: tap any key or the pad. The bpm is the slope of
+  the least squares line through the taps, with its likely error, both to a
+  tenth (`96.3 ± 0.4`), and a note when it is steady. Outliers (hollow in the
+  plot: taps too soon after another or far from the median line) are left
+  out, a gap of two beats counts as a missed tap (a small gray dot), and four even gaps in another tempo start a new
+  measurement. After a pause over 2.5 s the result stays until the next tap,
+  which starts over. A plot behind the number on the pad shows how late or early each
+  tap was against the line. Buttons halve or double the tempo. The metronome has a typed bpm,
+  time signature and subdivision, with a circle for each beat and smaller
+  ones for the subdivision; `?bpm=120&time=3/4` presets the metronome.
 - `search.js` — the song list, filtered by the search in the top bar; by title and artist,
-  ignoring case and diacritics, and by the facets: an Extras toggle (with it
-  off, extras are hidden, but when fewer than 10 other songs match, matching
-  extras are listed below them after a line), a language choice
+  ignoring case and diacritics, and by the facets: an Extras toggle (off:
+  extras are hidden), a language choice
   (All/Czech/English; a language hides songs without one, like melodies) and
-  a state choice (any or one `status.state`, from `data-state`).
-  The search and the facets are kept in the address
-  (`?q=nohavica&extras=1&lang=czech&state=complete`) and, for the `♪` of song pages, in
+  a state choice (all or one `status.state`, from `data-state`; shown as the
+  symbols of the Info button, named in their tooltips), at first only complete songs. When fewer than 10 songs
+  match, more are listed below them after a line: first the other states
+  (unless review or incomplete is chosen), then, if still fewer than 10,
+  extras. The songs are sorted by name, the artist after it (a long name is cut
+  off so the artist stays visible). Before the name
+  stand the state symbol, unless all songs of that list (above or below the
+  line) are in the chosen state, and the language code (`CS`) when the
+  languages of the songs shown differ (`♪` for melodies, which have none),
+  bars for how hard its chords are, unless a difficulty is chosen, and `+`
+  for extras, as on the Extras toggle.
+  The difficulty choice (all or one level, `?level=easy`) also hides songs
+  without chords. The search and the facets are kept in the address
+  (`?q=nohavica&extras=1&lang=czech&state=review`; `state=all` for all, none
+  for complete) and, for the `♪` of song pages, in
   `sessionStorage`. Focused on load where there is a mouse
   (not on touch screens, where the keyboard would cover the list).
+- `difficulty.py` — sorts a song into easy (hardly any barre chords), medium or hard
+  for the song list, by the score of its chords as written; the formula is
+  the one in `transpose.js`, so change both.
 - `chord_difficulty.json` — hand-made rating 1–5 of how hard each chord
   used in the songs is to play (no capo, usual hold), with easier holds
   for some barre chords (not used yet). Rate a new chord when a song adds

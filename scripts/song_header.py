@@ -7,7 +7,7 @@ translated (i18n.py); free text, such as notes and todo items, stays as written.
 
 import re
 from html import escape
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import i18n
 import yaml
@@ -125,6 +125,9 @@ def render(data, chords=False, links=''):
             play.append(f'<span class="{classes}" data-field="{k}">'
                         + i18n.tag('span', f'play.{k}', ' class="key"')
                         + f' <b>{playing_value(k, data[k])}</b>{mark(k)}</span>')
+        elif k == 'tempo' and k not in data:
+            query = f'?time={quote(str(data["time"]))}' if 'time' in data else ''
+            play.append(i18n.tag('a', 'play.tapTempo', f' class="tap-tempo" href="../tempo.html{query}"'))
         if k == 'key' and chords:
             play.append('<div class="transpose"></div>')  # filled by transpose.js
     state = str(status.get('state', 'unknown'))

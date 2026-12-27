@@ -170,7 +170,8 @@
   };
 
   // Buttons for one choice; o: choices [{value, html, label, title}] (html as is, label and title
-  // string keys), value, pick(value).
+  // string keys), value, pick(value), inUse() (optional: the value that Auto, the first choice,
+  // stands for now; underlined while Auto is on).
   window.settingChoices = function (o) {
     var choices = document.createElement('div');
     choices.className = 'menu-row';
@@ -190,12 +191,22 @@
       choices.append(item);
       return item;
     });
+    var shown;
     function show(value) {
+      shown = value;
+      var used = o.inUse && value === o.choices[0].value ? o.inUse() : value;
       buttons.forEach(function (item, i) {
-        item.setAttribute('aria-pressed', String(o.choices[i].value === value));
+        var v = o.choices[i].value;
+        item.setAttribute('aria-pressed', String(v === value));
+        item.classList.toggle('in-use', v === used && v !== value);
       });
     }
     show(o.value);
+    if (o.inUse) {
+      ['langchange', 'notationchange', 'schemechange', 'fitchange'].forEach(function (name) {
+        document.addEventListener(name, function () { show(shown); });
+      });
+    }
     return choices;
   };
 
@@ -242,12 +253,16 @@
     fit();
   }
 
+  var darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+  darkScheme.addEventListener('change', function () { document.dispatchEvent(new Event('schemechange')); });
+
   document.addEventListener('DOMContentLoaded', function () {
     fitPages();
     root.classList.remove('fitting');
     window.settingGroup({
       title: 'theme.heading',
       value: mode,
+      inUse: function () { return darkScheme.matches ? 'dark' : 'light'; },
       choices: MODES.map(function (m) {
         return { value: m, html: ICONS[m], label: m === 'auto' ? 'settings.languageAuto' : 'theme.' + m, title: m === 'auto' ? 'theme.auto' : '' };
       }),

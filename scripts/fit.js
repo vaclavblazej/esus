@@ -16,6 +16,7 @@
   var chosen = load(); // 0: auto
   var top = null;
   var measured;
+  var used; // the columns shown now
 
   function load() {
     try {
@@ -88,6 +89,8 @@
     }
     measure(columns, size);
     pre.classList.remove('measuring-fit');
+    used = columns;
+    document.dispatchEvent(new Event('fitchange'));
   }
 
   function refit() {
@@ -98,6 +101,7 @@
   window.settingGroup({
     title: 'columns.group',
     value: chosen,
+    inUse: function () { return used; },
     choices: [{ value: 0, html: window.settingIcon('fitColumns'), label: 'columns.auto', title: 'columns.autoTitle' }].concat(COUNTS.map(function (n) {
       return { value: n, html: window.settingIcon(n) + '<span>' + n + '</span>' };
     })),

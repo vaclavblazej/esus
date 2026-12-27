@@ -139,6 +139,7 @@
     window.settingGroup({
       title: 'settings.language',
       value: mode,
+      inUse: browser,
       choices: [
         { value: 'auto', html: window.settingIcon('globe'), label: 'settings.languageAuto', title: 'settings.languageAutoTitle' },
         { value: 'en', html: window.settingIcon('EN') + '<span lang="en">English</span>' },

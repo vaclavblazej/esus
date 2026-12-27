@@ -90,7 +90,7 @@
       var beat = Math.floor(step / this.sub);
       var level = step % this.sub ? 0 : beat === 0 ? 3 : this.groups.indexOf(beat) >= 0 ? 2 : 1;
       this.click(this.next, level);
-      this.queue.push({ time: this.next, beat: beat, level: level, beats: this.beats });
+      this.queue.push({ time: this.next, step: step, beat: beat, level: level, beats: this.beats });
       this.next += 60 / this.bpm / this.sub;
       this.step = step + 1;
       this.left--;

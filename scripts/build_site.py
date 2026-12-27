@@ -18,10 +18,10 @@ from math import ceil
 from pathlib import Path
 from urllib.parse import quote
 
-import check_headers
 import i18n
 import markdown
 import schema_docs
+import difficulty
 import song_header
 import yaml
 
@@ -34,7 +34,6 @@ RAW_URL = 'https://raw.githubusercontent.com/vaclavblazej/tabs/main'
 SCRIPTS = ROOT / 'scripts'
 SONG_SCRIPTS = ('chords.js', 'transpose.js', 'textsize.js', 'beats.js', 'bars.js', 'metronome.js', 'panels.js', 'fit.js')
 LIST_SCRIPTS = ('search.js',)
-REVIEW_SCRIPTS = ('review.js',)
 TEMPO_SCRIPTS = ('metronome.js', 'tempo.js')
 CHORD_SCRIPTS = ('chords.js',)
 ASSETS = ('style.css', 'theme.js', 'notation.js', 'keys.js', 'offline.js', 'suggest.js', 'overlay.js', 'sw.js', 'manifest.webmanifest', 'favicon.svg')
@@ -55,6 +54,9 @@ CATEGORIES = [
 EXTRAS = 'extras'
 # folder: (lang attribute of its songs, string key of the search choice)
 LANGUAGES = {'czech': ('cs', 'list.czech'), 'english': ('en', 'list.english')}
+# how hard the chords are (difficulty.py): string key
+LEVELS = {'easy': 'level.easy', 'medium': 'level.medium', 'hard': 'level.hard'}
+HIDDEN = ' class="visually-hidden"'
 DESCRIPTIONS = {'melodies': 'song.descriptionMelody'}
 DOCS = [
     ('tab_format', 'docs.tabFormat', lambda: (ROOT / 'docs' / 'tab_format.md').read_text(encoding='utf-8')),
@@ -62,7 +64,7 @@ DOCS = [
 ]
 
 
-def page(title, body, depth, scripts=(), *, title_key=None, song=False, wide=False, description=None, base='', heading=''):
+def page(title, body, depth, scripts=(), *, title_key=None, song=False, description=None, base='', heading=''):
     """A whole page, with the heading in the top bar if given; title is the text, or title_key its string key. description: (key, args)."""
     up = '../' * depth
     base_tag = f'<base href="{base}">\n' if base else ''
@@ -92,7 +94,7 @@ def page(title, body, depth, scripts=(), *, title_key=None, song=False, wide=Fal
               f'{icon.format("M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM15 15l6 6")}</button>'
               f'<button type="button" class="search-close"{i18n.attrs(title="nav.searchClose", aria_label="nav.searchClose")} hidden>'
               f'{icon.format("M6 6l12 12M18 6L6 18")}</button></form>')
-    body_attr = ' class="song-page"' if song else ' class="wide"' if wide else ''
+    body_attr = ' class="song-page"' if song else ''
     return f"""<!doctype html>
 <html lang="{i18n.LANGS['en']}">
 <head>
@@ -147,32 +149,57 @@ def song_state(path):
     return str(status.get('state', 'unknown'))
 
 
+def song_item(href, stem, folders, state, level):
+    """A song in the list: its state, language code (a note for melodies), how hard its chords are,
+    a plus for extras, name and artist; search.js hides the state and the difficulty when chosen and the code when all songs shown have the same."""
+    artist, _, name = stem.rpartition(' - ')
+    by = f'<span class="by"><span class="dash"> - </span>{escape(artist)}</span>'
+    codes = ''.join(f'<abbr class="lang-code"{i18n.attrs(title=LANGUAGES[tag][1])}>{LANGUAGES[tag][0].upper()}</abbr>'
+                    for tag in folders if tag in LANGUAGES) or \
+        f'<abbr class="lang-code melody"{i18n.attrs(title="category.melodies")}>♪</abbr>'
+    extra = f'<abbr class="extra-mark"{i18n.attrs(title="list.extras")}>+</abbr>' if EXTRAS in folders else '<span class="extra-mark"></span>'
+    bars = f'<span class="level level-{level}"{i18n.attrs(title=LEVELS[level])}>{i18n.tag("span", LEVELS[level], HIDDEN)}</span>' if level else '<span class="level"></span>'
+    key = song_header.STATES.get(state)
+    label = i18n.tag('span', key, ' class="visually-hidden"') if key else ''
+    dot = f'<span class="state-dot state-{escape(state)}"{i18n.attrs(title=key) if key else ""}>{label}</span>'
+    return (f'<li data-tags="{escape(" ".join(folders))}" data-state="{escape(state)}" data-level="{level or ""}">{dot}{codes}{bars}{extra}'
+            f'<a href="{href}" title="{escape(stem)}"><span class="song-name">{escape(name)}</span>{by if artist else ""}</a></li>')
+
+
 def faceted_list(songs):
     """All songs with their tags and state, extras in a second list; search.js filters them by the facet
-    controls and shows extras below the other songs only when few of those match."""
+    controls (only complete songs at first) and shows the others below them only when few match."""
     everything = sorted(((slug, src, stem) for slug, src, _ in CATEGORIES for stem in songs[slug]),
-                        key=lambda s: sort_key(s[2]))
+                        key=lambda s: sort_key(' - '.join(reversed(s[2].rpartition(' - ')[::2]))))
 
     def lis(extras):
-        return '\n'.join(f'<li data-tags="{escape(" ".join(tags(src)))}" data-state="{escape(song_state(src / f"{stem}.tab"))}">'
-                         f'<a href="{song_href(slug, stem)}">{escape(stem)}</a></li>'
+        return '\n'.join(song_item(song_href(slug, stem), stem, tags(src), song_state(src / f'{stem}.tab'),
+                                   difficulty.group(SONG_CACHE[src / f'{stem}.tab'][1][1]))
                          for slug, src, stem in everything if (EXTRAS in tags(src)) == extras)
     main = sum(EXTRAS not in tags(src) for _, src, _ in everything)
     present = {tag for _, src, _ in everything for tag in tags(src)}
     languages = '\n'.join(f'<label><input type="radio" name="lang" value="{code}"> {i18n.tag("span", key)}</label>'
                           for code, (_, key) in LANGUAGES.items() if code in present)
-    states = '\n'.join(f'<label><input type="radio" name="state" value="{state}"> {i18n.tag("span", key)}</label>'
+    states = '\n'.join(f'<label{i18n.attrs(title=key)}><input type="radio" name="state" value="{state}"{" checked" * (state == "complete")}>'
+                       f'<span class="state-dot state-{state}"></span>{i18n.tag("span", key, " class=\'visually-hidden\'")}</label>'
                        for state, key in song_header.STATES.items())
+    levels = '\n'.join(f'<label{i18n.attrs(title=key)}><input type="radio" name="level" value="{level}">'
+                       f'<span class="level level-{level}"></span>{i18n.tag("span", key, HIDDEN)}</label>'
+                       for level, key in LEVELS.items())
     return f"""<form class="search" hidden>
 <div class="facets">
-<label class="toggle"><input type="checkbox" name="{EXTRAS}" data-tag="{EXTRAS}"> {i18n.tag('span', 'list.extras')}</label>
+<label class="toggle"><input type="checkbox" name="{EXTRAS}" data-tag="{EXTRAS}"> <span class="extra-mark" aria-hidden="true">+</span>{i18n.tag('span', 'list.extras')}</label>
 <fieldset class="choice">{i18n.tag('legend', 'list.language', ' class="visually-hidden"')}
 <label><input type="radio" name="lang" value="" checked> {i18n.tag('span', 'list.all')}</label>
 {languages}
 </fieldset>
-<fieldset class="choice">{i18n.tag('legend', 'review.state', ' class="visually-hidden"')}
-<label><input type="radio" name="state" value="" checked> {i18n.tag('span', 'review.anyState')}</label>
+<fieldset class="choice">{i18n.tag('legend', 'list.state', ' class="visually-hidden"')}
+<label{i18n.attrs(title='list.anyState')}><input type="radio" name="state" value=""> {i18n.tag('span', 'list.all')}</label>
 {states}
+</fieldset>
+<fieldset class="choice">{i18n.tag('legend', 'level.heading', HIDDEN)}
+<label{i18n.attrs(title='level.any')}><input type="radio" name="level" value="" checked> {i18n.tag('span', 'list.all')}</label>
+{levels}
 </fieldset>
 </div>
 </form>
@@ -181,7 +208,7 @@ def faceted_list(songs):
 {lis(False)}
 </ul>
 <hr class="more">
-<ul class="songs more"{i18n.attrs(aria_label='list.extras')}>
+<ul class="songs more"{i18n.attrs(aria_label='list.more')}>
 {lis(True)}
 </ul>
 {i18n.tag('p', 'list.empty', ' class="empty" hidden')}"""
@@ -217,7 +244,6 @@ def song_href(slug, stem, prefix=''):
 
 
 def report(name, fragment, lines, counts):
-    found = []
     if any(line.startswith('warning: ') for line in lines):
         counts['songs'] += 1
     for line in lines:
@@ -226,12 +252,9 @@ def report(name, fragment, lines, counts):
             kind, no, msg = m.groups()
             counts[kind] += 1
             print(f'warning: {name}:{no}: {msg}' + (' (rendered raw)' if kind == 'error' else ''))
-            found.append(f'line {no}: {msg}')
     if fragment is None:
         counts['error'] += 1
         print(f'warning: {name}: convert.py failed: {"".join(lines[-1:])}')
-        found.append(f'convert.py failed: {"".join(lines[-1:])}')
-    return found
 
 
 def source_links(path):
@@ -251,18 +274,6 @@ def same_as(path, pages):
     return i18n.markup('p', 'song.sameAs', ' class="same-as"', href=song_href(slug, stem, '../'), title=stem) + '\n'
 
 
-def review_record(slug, stem, path, data, build_warnings, header_problems):
-    status = data.get('status') if isinstance(data.get('status'), dict) else {}
-    todo = status.get('todo')
-    todo = [str(t) for t in todo] if isinstance(todo, list) else []
-    header_warnings = [f'{field}: {problem}' for field, problem, _, _ in header_problems]
-    return {
-        'slug': slug, 'stem': stem, 'state': str(status.get('state', 'unknown')), 'todo': todo,
-        'build': build_warnings, 'header': header_warnings,
-        'unchecked': [k for k in song_header.PLAYING if k in song_header.unchecked_fields(data, todo)],
-    }
-
-
 def song_heading(stem, attrs):
     """The song name, then the artist (a link to their songs), which gives way when the top bar is narrow."""
     artist, _, name = stem.rpartition(' - ')
@@ -271,8 +282,8 @@ def song_heading(stem, attrs):
     return f'\n<h1{attrs}><a class="name" href="{quote(stem)}.html" title="{escape(stem)}">{escape(name)}</a>{by}</h1>'
 
 
-def read_song(path, schema):
-    """(text, HTML fragment or None if convert.py failed, its messages, header data, header problems), kept until the file changes (for preview.py)"""
+def read_song(path):
+    """(text, HTML fragment or None if convert.py failed, its messages, header data), kept until the file changes (for preview.py)"""
     source = path.read_bytes()
     known = SONG_CACHE.get(path)
     if known and known[0] == source:
@@ -286,14 +297,12 @@ def read_song(path, schema):
         data = song_header.front_matter(text)
     except yaml.YAMLError:
         data = {}
-    song = text, fragment, messages, data, check_headers.check_file(path, schema)
+    song = text, fragment, messages, data
     SONG_CACHE[path] = source, song
     return song
 
 
 def build_songs(out):
-    schema = json.loads(check_headers.SCHEMA_PATH.read_text(encoding='utf-8'))
-    records = []
     songs = {}
     counts = {'warning': 0, 'error': 0, 'songs': 0}
     for slug, src, _ in CATEGORIES:
@@ -307,10 +316,8 @@ def build_songs(out):
         lang_attr = f' lang="{lang}"' if lang else ''
         for stem in songs[slug]:
             path = src / f'{stem}.tab'
-            text, fragment, messages, data, header_problems = read_song(path, schema)
-            warnings = report(f'{src.name}/{stem}.tab', fragment, messages, counts)
-            if not path.is_symlink():
-                records.append(review_record(slug, stem, path, data, warnings, header_problems))
+            text, fragment, messages, data = read_song(path)
+            report(f'{src.name}/{stem}.tab', fragment, messages, counts)
             header = links = source_links(path)
             if fragment is not None:
                 header = song_header.render(data, chords='<span class="chord' in fragment, links=links)
@@ -329,19 +336,19 @@ def build_songs(out):
             (out / slug / f'{stem}.html').write_text(
                 page(stem, body, 1, SONG_SCRIPTS, song=True, description=description, heading=song_heading(stem, lang_attr)), encoding='utf-8')
     print(f'{counts["error"]} songs rendered raw, {counts["warning"]} warnings in {counts["songs"]} songs')
-    return songs, records
+    return songs
 
 
 def build_lists(out, songs):
     # the song lists of old links, now home page searches
     for slug, src, label in CATEGORIES:
         query = '&'.join([f'{EXTRAS}=1'] * (EXTRAS in tags(src))
-                         + [f'lang={tag}' for tag in tags(src) if tag in LANGUAGES])
-        (out / slug / 'index.html').write_text(redirect(label, 'index.html' + '?' * bool(query) + query, 1),
+                         + [f'lang={tag}' for tag in tags(src) if tag in LANGUAGES] + ['state=all'])
+        (out / slug / 'index.html').write_text(redirect(label, f'index.html?{query}', 1),
                                                encoding='utf-8')
-    (out / 'all.html').write_text(redirect('category.all', 'index.html', 0), encoding='utf-8')
+    (out / 'all.html').write_text(redirect('category.all', 'index.html?state=all', 0), encoding='utf-8')
     (out / 'extras').mkdir()
-    (out / 'extras' / 'index.html').write_text(redirect('category.extras', f'index.html?{EXTRAS}=1', 1),
+    (out / 'extras' / 'index.html').write_text(redirect('category.extras', f'index.html?{EXTRAS}=1&state=all', 1),
                                                encoding='utf-8')
 
     all_songs = faceted_list(songs)
@@ -349,8 +356,6 @@ def build_lists(out, songs):
 {all_songs}
 {i18n.tag('h2', 'home.docsHeading')}
 <p>{i18n.tag('a', 'home.docsLink', ' href="docs/index.html"')}</p>
-{i18n.tag('h2', 'home.sourceHeading')}
-{i18n.markup('p', 'home.source', repo=REPO_URL)}
 """
     (out / 'index.html').write_text(
         page('Tabs', body, 0, LIST_SCRIPTS, description=('site.description', None)), encoding='utf-8')
@@ -364,68 +369,6 @@ def build_lists(out, songs):
                                   encoding='utf-8')
 
 
-def issue_cell(items, what):
-    """what: string key; the items are in English"""
-    if not items:
-        return '<td data-sort="0">0</td>'
-    lis = ''.join(f'<li>{escape(i)}</li>' for i in items)
-    summary = f'<span aria-hidden="true">{len(items)}</span>' + i18n.tag('span', what, ' class="visually-hidden"', n=len(items))
-    return f'<td data-sort="{len(items)}"><details><summary>{summary}</summary><ul lang="en">{lis}</ul></details></td>'
-
-
-def build_review(out, records):
-    states = sorted({r['state'] for r in records})
-    order = {state: i for i, state in enumerate(song_header.STATES)}
-    categories = {slug: key for slug, _, key in CATEGORIES}
-    rows = []
-    for r in sorted(records, key=lambda r: sort_key(r['stem'])):
-        state = r['state']
-        unchecked = ', '.join(i18n.tag('span', f'play.{k}') for k in r['unchecked'])
-        rows.append(
-            f'<tr data-state="{escape(state)}" data-build="{len(r["build"])}" data-header="{len(r["header"])}" '
-            f'data-todo="{len(r["todo"])}" data-unchecked="{len(r["unchecked"])}">'
-            f'<td><a href="{song_href(r["slug"], r["stem"])}">{escape(r["stem"])}</a></td>'
-            + i18n.tag('td', categories[r['slug']])
-            + f'<td data-sort="{order.get(state, len(order))}">{song_header.badge(state)}</td>'
-            + issue_cell(r['todo'], 'review.todoItems') + issue_cell(r['build'], 'review.buildWarnings')
-            + issue_cell(r['header'], 'review.headerWarnings')
-            + f'<td data-sort="{len(r["unchecked"])}">{unchecked}</td></tr>')
-
-    def option(value, key):
-        return i18n.tag('option', key, f' value="{escape(value)}"') if i18n.has(key) else \
-            f'<option value="{escape(value)}">{escape(value)}</option>'
-    options = ''.join(option(s, song_header.STATES.get(s, '')) for s in states)
-    issues = ''.join(option(value, key) for value, key in [
-        ('', 'review.anyIssue'), ('todo', 'review.withTodo'), ('build', 'review.withBuild'),
-        ('header', 'review.withHeader'), ('unchecked', 'review.withUnchecked')])
-    columns = [('review.song', False), ('review.category', False), ('review.state', True), ('review.todo', True),
-               ('review.build', True), ('review.header', True), ('review.unchecked', True)]
-    button = ' type="button"'
-    head = ''.join(f'<th{" data-numeric" if numeric else ""}>{i18n.tag("button", key, button)}</th>'
-                   for key, numeric in columns)
-    search = i18n.attrs(placeholder='list.searchPlaceholder', aria_label='list.searchLabel')
-    total = len(records)
-    body = f"""{i18n.tag('h1', 'review.title')}
-{i18n.tag('p', 'review.intro')}
-<form class="review-filter" role="search" hidden>
-<input type="search" name="q"{search} aria-keyshortcuts="/" autocomplete="off" spellcheck="false">
-<select name="state"{i18n.attrs(aria_label='review.state')}>{option('', 'review.anyState')}{options}</select>
-<select name="issue"{i18n.attrs(aria_label='review.issue')}>
-{issues}
-</select>
-</form>
-{i18n.tag('p', 'list.count', ' class="count" aria-live="polite"', n=total)}
-<table class="review">
-<thead><tr>{head}</tr></thead>
-<tbody>
-{chr(10).join(rows)}
-</tbody>
-</table>
-"""
-    (out / 'review.html').write_text(page(None, body, 0, REVIEW_SCRIPTS, title_key='review.title', wide=True),
-                                     encoding='utf-8')
-
-
 def build_tempo(out):
     """tempo.html: tap tempo and a metronome (tempo.js)."""
     def choice(cls, label, items):
@@ -434,10 +377,8 @@ def build_tempo(out):
         heading = i18n.tag('span', label, ' class="choice-label"')
         return f'<div class="{cls}" role="group"{i18n.attrs(aria_label=label)}>{heading}{buttons}</div>'
 
-    def step(value, text, key):
-        return f'<button type="button" class="bpm-step" value="{value}"{i18n.attrs(aria_label=key)}>{text}</button>'
-    minus = step(-5, '−5', 'tempo.minus5') + step(-1, '−', 'tempo.minus1')
-    plus = step(1, '+', 'tempo.plus1') + step(5, '+5', 'tempo.plus5')
+    def scale(value, text, key):
+        return f'<button type="button" class="tap-scale" value="{value}"{i18n.attrs(aria_label=key, title=key)}>{text}</button>'
     times = choice('time-choice', 'tempo.time', [(t, None) for t in ('2/4', '3/4', '4/4', '5/4', '6/8', '7/8')])
     subs = choice('sub-choice', 'tempo.subdivision', [('1', 'tempo.quarters'), ('2', 'tempo.eighths'),
                                                       ('4', 'tempo.sixteenths'), ('3', 'tempo.triplets')])
@@ -445,17 +386,18 @@ def build_tempo(out):
 {i18n.tag('p', 'tempo.intro', ' class="tempo-intro"')}
 <div class="tempo-page" hidden>
 <section class="tap"{i18n.attrs(aria_label='tempo.tapHeading')}>
-<button type="button" class="tap-pad"><span class="tap-bpm">0</span> <span class="tap-unit">BPM</span>
-<span class="tap-count"></span></button>
-<p class="tap-actions">{i18n.tag('button', 'tempo.reset', ' type="button" class="tap-reset"')}{i18n.tag('button', 'tempo.send', ' type="button" class="tap-send"')}</p>
+<button type="button" class="tap-pad"><svg class="tap-plot" viewBox="0 0 320 150" aria-hidden="true"></svg>
+<span class="tap-bpm">0</span> <span class="tap-unit">BPM <span class="tap-error"></span></span>
+<span class="tap-count"></span>
+{i18n.tag('span', 'tempo.steady', ' class="tap-steady"')}</button>
+<p class="tap-actions">{i18n.tag('button', 'tempo.reset', ' type="button" class="tap-reset"')}{scale('0.5', '½×', 'tempo.half')}{scale('2', '2×', 'tempo.double')}</p>
 </section>
 <section class="metronome">
 {i18n.tag('h2', 'tempo.metronome')}
-<p class="bpm-row">{minus}<label class="bpm-field"><input type="number" name="bpm" min="20" max="400" inputmode="numeric"{i18n.attrs(aria_label='tempo.bpmLabel')}> <span>BPM</span></label>{plus}</p>
+<p class="bpm-row"><label class="bpm-field"><input type="number" name="bpm" min="20" max="400" inputmode="numeric"{i18n.attrs(aria_label='tempo.bpmLabel')}> <span>BPM</span></label>{i18n.tag('button', 'tempo.start', ' type="button" class="metronome-start" aria-pressed="false"')}</p>
 <div class="beat-dots" aria-hidden="true"></div>
 {times}
 {subs}
-<p>{i18n.tag('button', 'tempo.start', ' type="button" class="metronome-start" aria-pressed="false"')}</p>
 </section>
 </div>
 """
@@ -506,6 +448,7 @@ def build_docs(out):
     body = i18n.tag('h1', 'docs.title') + '\n' + note + '\n' + link_list(
         [(f'{name}.html', title) for name, title, _ in DOCS]
         + [(schema_docs.SCHEMA_PATH.name, 'docs.schema')])
+    body += '\n' + i18n.tag('h2', 'docs.sourceHeading') + '\n' + i18n.markup('p', 'docs.source', repo=REPO_URL)
     (docs / 'index.html').write_text(page(None, body, 1, title_key='docs.title'), encoding='utf-8')
 
 
@@ -541,18 +484,17 @@ def prepare(out):
 def main(argv):
     out = Path(argv[0]).resolve() if argv else ROOT / '_site'
     prepare(out)
-    songs, records = build_songs(out)
-    for name in dict.fromkeys(SONG_SCRIPTS + LIST_SCRIPTS + REVIEW_SCRIPTS + TEMPO_SCRIPTS + CHORD_SCRIPTS + ASSETS):
+    songs = build_songs(out)
+    for name in dict.fromkeys(SONG_SCRIPTS + LIST_SCRIPTS + TEMPO_SCRIPTS + CHORD_SCRIPTS + ASSETS):
         shutil.copy(SCRIPTS / name, out / name)
     transpose = (SCRIPTS / 'transpose.js').read_text(encoding='utf-8')
-    difficulty = json.dumps(json.loads((SCRIPTS / 'chord_difficulty.json').read_text(encoding='utf-8')), ensure_ascii=False)
-    (out / 'transpose.js').write_text(transpose.replace('null /* chord_difficulty.json */', difficulty), encoding='utf-8')
+    ratings = json.dumps(json.loads((SCRIPTS / 'chord_difficulty.json').read_text(encoding='utf-8')), ensure_ascii=False)
+    (out / 'transpose.js').write_text(transpose.replace('null /* chord_difficulty.json */', ratings), encoding='utf-8')
     chords = (SCRIPTS / 'chords.js').read_text(encoding='utf-8')
     shapes = json.dumps(json.loads((SCRIPTS / 'chord_shapes.json').read_text(encoding='utf-8')), ensure_ascii=False)
     (out / 'chords.js').write_text(chords.replace('null /* chord_shapes.json */', shapes), encoding='utf-8')
     (out / 'i18n.js').write_text(i18n.script((SCRIPTS / 'i18n.js').read_text(encoding='utf-8')), encoding='utf-8')
     build_lists(out, songs)
-    build_review(out, records)
     build_chords(out)
     build_tempo(out)
     build_docs(out)

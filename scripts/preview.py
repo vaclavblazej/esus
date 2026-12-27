@@ -144,7 +144,7 @@ def watch(tmp, server, site):
         if known is None:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             count = sum(line.startswith('warning: ') for line in log.getvalue().splitlines())
-            print(f'Built in {took}, {count} warnings (see {url}review.html)')
+            print(f'Built in {took}, {count} warnings')
             print(f'Serving at {url} and watching for changes (Ctrl+C to stop)', flush=True)
             webbrowser.open(url)
         else:

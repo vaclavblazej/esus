@@ -369,6 +369,38 @@ This is the only spelling of a count. Do not write `[2x repeat Chorus]`,
 - **`(text)`** inline = performance notes, background vocals, or spoken cues.
 - **`...`** has no special meaning; it is plain text.
 
+### Punctuation
+
+Write lyrics as sentences broken into lines. Punctuation follows the grammar,
+not the singing: a pause is 2–3 spaces, never a comma.
+
+| | Czech/Slovak | English |
+|---|---|---|
+| Inside a line | normal punctuation | normal punctuation |
+| Comma or period at the end of a line | yes, where the sentence has one | no |
+| `?` and `!` | yes | yes |
+
+To punctuate a Czech verse, read it as prose, without the line breaks:
+
+- **Period** where the sentence ends, usually at the end of a verse or half of it.
+- **Comma** between clauses (each has its own verb), also before `že`, `aby`,
+  `když`, `který`, `kde`; between listed items; and around a name or person
+  spoken to (`Lásko, pojď sem`).
+- **Nothing** when the sentence just runs on to the next line, and usually
+  nothing before a plain `a`, `i`, `ani`, `nebo`.
+
+```
+    Em                      Bm
+    kdo si dívku pobledlou  vezme za paní,
+```
+
+There is no comma after `pobledlou`, as it is one clause; the two spaces show
+the pause.
+
+When unsure, leave the comma out. Keep one style within a song; older songs may
+differ and are fixed when touched. Removing a character shifts the rest of the
+line, so realign the chords above it.
+
 ### The `+` prefix
 
 A `+` marks a line that differs from the usual: an extra lyric line, or extra

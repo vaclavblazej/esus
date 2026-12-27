@@ -6,12 +6,11 @@
   CI: song pages with transpose, English/German chord names,
   print and offline use, tabs fitted to the screen (automatic or chosen
   columns and text size), a song search in the top bar of every page, a song list with facets (extras,
-  language, state), settings opening over the page, the UI in English or Czech (switched live),
+  language, state, difficulty), settings opening over the page, the UI in English or Czech (switched live),
   a feedback panel (suggested changes as diffs in a prefilled GitHub
   issue or email), a
-  tap tempo page with a metronome (song pages play their `tempo`), the
-  other pages opening over the open song, and
-  `review.html` with every song's todos and warnings.
+  tap tempo page with a metronome (song pages play their `tempo`), and the
+  other pages opening over the open song.
   Details of each feature are in `AGENTS.md`.
 - 191 tabs, all parse and use YAML headers; 15 are `complete`, 168
   `review`, 8 `incomplete`, so capo/pitch/tuning are mostly defaults.

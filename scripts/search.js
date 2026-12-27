@@ -1,5 +1,6 @@
 // The song list: filter by title and artist as you type in the top bar's search and by the facets
-// (the tags in data-tags, the state in data-state); extras are listed below the other songs when few of those match.
+// (the tags in data-tags, the state in data-state). Only complete songs are shown at first; when few songs match,
+// those in other states and then extras are listed below them.
 (function () {
   'use strict';
   var FEW = 10;
@@ -21,40 +22,66 @@
     return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   }
 
-  // both lists in one, sorted by folded name
+  var langs = Array.from(form.elements.lang, function (r) { return r.value; }).filter(Boolean);
+
+  // both lists in one, sorted by the folded song name, then the artist
   var items = Array.prototype.map.call(document.querySelectorAll('ul.songs li'), function (li) {
     var tags = li.dataset.tags.split(' ');
-    return { li: li, text: fold(li.textContent), tags: tags, state: li.dataset.state, extra: tags.indexOf(extrasTag) >= 0 };
+    return { li: li, text: fold(li.querySelector('a').textContent), tags: tags, lang: tags.filter(function (tag) { return langs.indexOf(tag) >= 0; })[0], state: li.dataset.state, level: li.dataset.level, extra: tags.indexOf(extrasTag) >= 0 };
   }).sort(function (a, b) { return a.text < b.text ? -1 : a.text > b.text ? 1 : 0; });
 
-  var choices = ['lang', 'state']; // radio groups, named as in the address
   function chosen(name) {
     return form.querySelector('input[name=' + name + ']:checked').value;
   }
+
+  var ANY = 'all'; // any state, in the address
+  // the state chosen at first, left out of the address
+  var usual = form.querySelector('input[name=state][checked]').value;
 
   function update() {
     var words = fold(input.value).split(/\s+/).filter(Boolean);
     var lang = chosen('lang');
     var state = chosen('state');
+    var level = chosen('level');
     var matching = items.filter(function (item) {
       return (!lang || item.tags.indexOf(lang) >= 0) &&
-        (!state || item.state === state) &&
+        (!level || item.level === level) &&
         words.every(function (word) { return item.text.indexOf(word) >= 0; });
     });
-    var main = matching.filter(function (item) { return extras.checked || !item.extra; });
-    var below = extras.checked || main.length >= FEW ? [] : matching.filter(function (item) { return item.extra; });
+    function inState(item) { return !state || item.state === state; }
+    function allowed(item) { return extras.checked || !item.extra; }
+    var main = matching.filter(function (item) { return inState(item) && allowed(item); });
+    var below = [];
+    // a state other than the usual one was chosen on purpose, so it stays
+    function add(test) {
+      if (main.length + below.length >= FEW) return;
+      below = below.concat(matching.filter(function (item) {
+        return main.indexOf(item) < 0 && below.indexOf(item) < 0 && (state === usual || inState(item)) && test(item);
+      }));
+    }
+    add(allowed);
+    add(function () { return true; });
     items.forEach(function (item) { item.li.hidden = true; });
     main.forEach(function (item) { item.li.hidden = false; list.append(item.li); });
     below.forEach(function (item) { item.li.hidden = false; more.append(item.li); });
+    var shown = main.concat(below);
+    // the language is shown when it differs among the songs, the state unless it is the chosen one
+    var oneLang = shown.every(function (item) { return item.lang === shown[0].lang; });
+    [[list, main], [more, below]].forEach(function (part) {
+      part[0].classList.toggle('one-lang', oneLang);
+      part[0].classList.toggle('chosen-level', !!level);
+      part[0].classList.toggle('no-extras', !part[1].some(function (item) { return item.extra; }));
+      part[0].classList.toggle('chosen-state', !!state && part[1].every(inState));
+    });
     rule.hidden = more.hidden = below.length === 0;
     count.textContent = '';
     count.append(i18n.bind(document.createElement('span'), 'text', 'list.count', { n: main.length }));
     if (below.length) {
-      count.append(', ', i18n.bind(document.createElement('span'), 'text', 'list.extraCount', { n: below.length }));
+      count.append(', ', i18n.bind(document.createElement('span'), 'text', 'list.moreCount', { n: below.length }));
     }
-    empty.hidden = main.length + below.length > 0;
+    empty.hidden = shown.length > 0;
     try { sessionStorage.setItem('list', address().search); } catch (e) { /* storage unavailable */ }
-    return main.concat(below);
+    return shown;
   }
 
   // the search and the facets live in the address, so a link, the back button or
@@ -65,10 +92,12 @@
     else url.searchParams.delete('q');
     if (extras.checked) url.searchParams.set(extras.name, '1');
     else url.searchParams.delete(extras.name);
-    choices.forEach(function (name) {
+    ['lang', 'level'].forEach(function (name) {
       if (chosen(name)) url.searchParams.set(name, chosen(name));
       else url.searchParams.delete(name);
     });
+    if (chosen('state') !== usual) url.searchParams.set('state', chosen('state') || ANY);
+    else url.searchParams.delete('state');
     return url;
   }
 
@@ -76,15 +105,18 @@
     history.replaceState(history.state, '', address().href);
   }
 
+  function pick(name, value) {
+    var radios = Array.from(form.querySelectorAll('input[name=' + name + ']'));
+    (radios.find(function (r) { return r.value === value; }) || radios.find(function (r) { return r.defaultChecked; })).checked = true;
+  }
+
   function load() {
     var params = new URLSearchParams(location.search);
     input.value = params.get('q') || '';
     extras.checked = params.get(extras.name) === '1';
-    choices.forEach(function (name) {
-      var radio = form.querySelector('input[name=' + name + '][value="' + CSS.escape(params.get(name) || '') + '"]') ||
-        form.querySelector('input[name=' + name + '][value=""]');
-      radio.checked = true;
-    });
+    pick('lang', params.get('lang') || '');
+    pick('level', params.get('level') || '');
+    pick('state', params.get('state') === ANY ? '' : params.get('state') || usual);
   }
 
   input.addEventListener('input', function () {

@@ -51,12 +51,20 @@
     document.body.append(tip);
     var r = el.getBoundingClientRect();
     var width = tip.offsetWidth;
-    var left = Math.min(Math.max(8, r.left + r.width / 2 - width / 2), document.documentElement.clientWidth - width - 8);
+    var height = tip.offsetHeight;
+    var right = document.documentElement.clientWidth - width - 8;
+    var highest = Math.max(0, document.querySelector('.bar').getBoundingClientRect().bottom);
+    var lowest = window.innerHeight - height;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - width / 2, right));
+    var top = r.top - height - 6;
+    if (top < highest) top = r.bottom + 6;
+    if (top > lowest) {
+      // no room above or below: beside the chord, or over it when the window is too narrow
+      top = Math.max(highest + 4, Math.min(r.top + r.height / 2 - height / 2, lowest - 4));
+      if (r.right + 6 <= right) left = r.right + 6;
+      else if (r.left - 6 - width >= 8) left = r.left - 6 - width;
+    }
     tip.style.left = left + window.scrollX + 'px';
-    // below the chord when the top bar or the window's edge is in the way
-    var bar = document.querySelector('.bar').getBoundingClientRect().bottom;
-    var top = r.top - tip.offsetHeight - 6;
-    if (top < Math.max(0, bar)) top = r.bottom + 6;
     tip.style.top = top + window.scrollY + 'px';
   }
 

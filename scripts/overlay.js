@@ -51,6 +51,10 @@
     if (href && isList(href)) history.replaceState({ overlay: href }, '');
   }
 
+  function samePage(a, b) {
+    return new URL(a).pathname === new URL(b).pathname;
+  }
+
   function plain(event) {
     return !event.defaultPrevented && event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
   }
@@ -133,7 +137,7 @@
     frame.addEventListener('load', onLoad);
     if (searching) i18n.bind(frame, 'title', 'nav.search');
     links.forEach(function (a) {
-      if (a.href !== href) return;
+      if (!samePage(a.href, href)) return;
       a.setAttribute('aria-current', 'page');
       i18n.bind(frame, 'title', a.getAttribute('data-i18n'));
     });
@@ -198,14 +202,17 @@
     }
   });
   cross.addEventListener('click', close);
-  // theme.js moves it between the bar and the settings
-  if (song) bar.querySelector('.pages').addEventListener('click', function (event) {
+  function openLink(event) {
     var link = event.target.closest('a');
     if (!link || !plain(event)) return;
     event.preventDefault();
-    if (window.openOver() === link.href) close();
+    if (opened() && samePage(opened(), link.href)) close();
     else window.setOver(link.href);
-  });
+  }
+  // theme.js moves it between the bar and the settings
+  if (song) bar.querySelector('.pages').addEventListener('click', openLink);
+  var tapTempo = document.querySelector('.tap-tempo');
+  if (tapTempo) tapTempo.addEventListener('click', openLink);
   if (song) song.addEventListener('click', function (event) {
     if (!plain(event)) return;
     event.preventDefault();

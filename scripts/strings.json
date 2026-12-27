@@ -59,6 +59,8 @@
   "list.searchLabel": {"en": "Search songs by title or artist", "cs": "Hledat písně podle názvu nebo interpreta"},
   "list.extras": {"en": "Extras", "cs": "Navíc"},
   "list.language": {"en": "Language", "cs": "Jazyk"},
+  "list.state": {"en": "State", "cs": "Stav"},
+  "list.anyState": {"en": "Any state", "cs": "Jakýkoli stav"},
   "list.all": {"en": "All", "cs": "Vše"},
   "list.czech": {"en": "Czech", "cs": "České"},
   "list.english": {"en": "English", "cs": "Anglické"},
@@ -66,19 +68,20 @@
     "en": {"one": "{n} song", "other": "{n} songs"},
     "cs": {"one": "{n} píseň", "few": "{n} písně", "many": "{n} písně", "other": "{n} písní"}
   },
-  "list.extraCount": {
-    "en": {"one": "{n} extra", "other": "{n} extras"},
-    "cs": {"one": "{n} navíc", "few": "{n} navíc", "many": "{n} navíc", "other": "{n} navíc"}
+  "list.more": {"en": "More songs", "cs": "Další písně"},
+  "list.moreCount": {
+    "en": {"one": "{n} more", "other": "{n} more"},
+    "cs": {"one": "{n} další", "few": "{n} další", "many": "{n} dalšího", "other": "{n} dalších"}
   },
+  "level.heading": {"en": "Difficulty", "cs": "Obtížnost"},
+  "level.any": {"en": "Any difficulty", "cs": "Jakákoli obtížnost"},
+  "level.easy": {"en": "easy chords", "cs": "lehké akordy"},
+  "level.medium": {"en": "medium chords", "cs": "středně těžké akordy"},
+  "level.hard": {"en": "hard chords", "cs": "těžké akordy"},
   "list.empty": {"en": "No song matches the search.", "cs": "Hledání neodpovídá žádná píseň."},
 
   "home.docsHeading": {"en": "Documentation", "cs": "Dokumentace"},
   "home.docsLink": {"en": "Tab format and header reference", "cs": "Formát tabů a přehled hlavičky"},
-  "home.sourceHeading": {"en": "Source", "cs": "Zdroj"},
-  "home.source": {
-    "en": "The tabs and this website are maintained in the <a href=\"{repo}\">GitHub repository</a>.\nThe <a href=\"review.html\">review page</a> lists what is left to check in each song.",
-    "cs": "Taby i tento web se spravují v <a href=\"{repo}\">repozitáři na GitHubu</a>.\n<a href=\"review.html\">Stránka kontroly</a> ukazuje, co je u každé písně ještě potřeba zkontrolovat."
-  },
   "notFound.title": {"en": "Page not found", "cs": "Stránka nenalezena"},
   "notFound.text": {
     "en": "This page does not exist. Find the song below or go to the <a href=\"index.html\">home page</a>.",
@@ -114,6 +117,7 @@
   "play.key": {"en": "key", "cs": "tónina"},
   "play.time": {"en": "time", "cs": "takt"},
   "play.tempo": {"en": "tempo", "cs": "tempo"},
+  "play.tapTempo": {"en": "Tap tempo", "cs": "Vyťukat tempo"},
   "field.artist": {"en": "Artist", "cs": "Interpret"},
   "field.composer": {"en": "Composer", "cs": "Skladatel"},
   "field.lyricist": {"en": "Lyricist", "cs": "Textař"},
@@ -152,20 +156,18 @@
   "metronome.songTitle": {"en": "Play two bars of the song's tempo, {v} bpm (m)", "cs": "Přehrát dva takty tempa písně, {v} bpm (m)"},
   "tempo.title": {"en": "Tap tempo", "cs": "Ťukání tempa"},
   "tempo.description": {"en": "Tap tempo and metronome: tap any key to measure the beats per minute.", "cs": "Ťukání tempa a metronom: ťukáním do libovolné klávesy změříte počet dob za minutu."},
-  "tempo.intro": {"en": "Tap any key or the pad below to the beat; a pause of a few seconds starts over.", "cs": "Ťukejte do rytmu libovolnou klávesou nebo na plochu níže; po pauze několika sekund se začne znovu."},
+  "tempo.intro": {"en": "Tap any key or the pad below to the beat; after a pause of a few seconds the next tap starts over.", "cs": "Ťukejte do rytmu libovolnou klávesou nebo na plochu níže; po pauze několika sekund začne další ťuknutí nové měření."},
   "tempo.tapHeading": {"en": "Tap tempo", "cs": "Ťukání tempa"},
   "tempo.taps": {
     "en": {"one": "{n} tap", "other": "{n} taps"},
     "cs": {"one": "{n} ťuknutí", "few": "{n} ťuknutí", "many": "{n} ťuknutí", "other": "{n} ťuknutí"}
   },
   "tempo.reset": {"en": "Reset", "cs": "Vynulovat"},
-  "tempo.send": {"en": "Send to metronome →", "cs": "Poslat do metronomu →"},
+  "tempo.steady": {"en": "steady, you can stop", "cs": "ustálené, můžete přestat"},
+  "tempo.half": {"en": "Half the tempo", "cs": "Poloviční tempo"},
+  "tempo.double": {"en": "Double the tempo", "cs": "Dvojnásobné tempo"},
   "tempo.metronome": {"en": "Metronome", "cs": "Metronom"},
   "tempo.bpmLabel": {"en": "Beats per minute", "cs": "Dob za minutu"},
-  "tempo.minus5": {"en": "5 bpm slower", "cs": "O 5 bpm pomaleji"},
-  "tempo.minus1": {"en": "1 bpm slower", "cs": "O 1 bpm pomaleji"},
-  "tempo.plus1": {"en": "1 bpm faster", "cs": "O 1 bpm rychleji"},
-  "tempo.plus5": {"en": "5 bpm faster", "cs": "O 5 bpm rychleji"},
   "tempo.time": {"en": "Time signature", "cs": "Takt"},
   "tempo.subdivision": {"en": "Subdivision", "cs": "Dělení doby"},
   "tempo.quarters": {"en": "1/4", "cs": "1/4"},
@@ -263,38 +265,14 @@
   "suggest.selectedText": {"en": "Selected text:", "cs": "Vybraný text:"},
   "suggest.suggestion": {"en": "Suggestion:", "cs": "Návrh:"},
 
-  "review.title": {"en": "Review", "cs": "Kontrola"},
-  "review.intro": {"en": "Every song with its status, todo items, build and header warnings, and the capo, pitch or tuning values still to check. Click a column heading to sort.", "cs": "Všechny písně se stavem, úkoly, varováními sestavení a hlavičky a s hodnotami kapodastru, posunu nebo ladění, které je ještě potřeba ověřit. Kliknutím na záhlaví sloupce se podle něj seřadí."},
-  "review.state": {"en": "State", "cs": "Stav"},
-  "review.anyState": {"en": "Any state", "cs": "Jakýkoli stav"},
-  "review.issue": {"en": "Issue", "cs": "Problém"},
-  "review.anyIssue": {"en": "Any issues", "cs": "Jakékoli problémy"},
-  "review.withTodo": {"en": "With todo", "cs": "S úkoly"},
-  "review.withBuild": {"en": "With build warnings", "cs": "S varováními sestavení"},
-  "review.withHeader": {"en": "With header warnings", "cs": "S varováními hlavičky"},
-  "review.withUnchecked": {"en": "With unchecked capo, pitch or tuning", "cs": "S neověřeným kapodastrem, posunem nebo laděním"},
-  "review.song": {"en": "Song", "cs": "Píseň"},
-  "review.category": {"en": "Category", "cs": "Kategorie"},
-  "review.todo": {"en": "Todo", "cs": "Úkoly"},
-  "review.build": {"en": "Build warnings", "cs": "Varování sestavení"},
-  "review.header": {"en": "Header warnings", "cs": "Varování hlavičky"},
-  "review.unchecked": {"en": "Unchecked", "cs": "Neověřeno"},
-  "review.todoItems": {
-    "en": {"one": "{n} todo item", "other": "{n} todo items"},
-    "cs": {"one": "{n} úkol", "few": "{n} úkoly", "many": "{n} úkolu", "other": "{n} úkolů"}
-  },
-  "review.buildWarnings": {
-    "en": {"one": "{n} build warning", "other": "{n} build warnings"},
-    "cs": {"one": "{n} varování sestavení", "few": "{n} varování sestavení", "many": "{n} varování sestavení", "other": "{n} varování sestavení"}
-  },
-  "review.headerWarnings": {
-    "en": {"one": "{n} header warning", "other": "{n} header warnings"},
-    "cs": {"one": "{n} varování hlavičky", "few": "{n} varování hlavičky", "many": "{n} varování hlavičky", "other": "{n} varování hlavičky"}
-  },
-
   "docs.title": {"en": "Documentation", "cs": "Dokumentace"},
   "docs.tabFormat": {"en": "Tab format", "cs": "Formát tabů"},
   "docs.header": {"en": "Header reference", "cs": "Přehled hlavičky"},
   "docs.schema": {"en": "Header JSON Schema", "cs": "JSON schéma hlavičky"},
+  "docs.sourceHeading": {"en": "Source", "cs": "Zdroj"},
+  "docs.source": {
+    "en": "The tabs and this website are maintained in the <a href=\"{repo}\">GitHub repository</a>.",
+    "cs": "Taby i tento web se spravují v <a href=\"{repo}\">repozitáři na GitHubu</a>."
+  },
   "docs.englishOnly": {"en": "The documentation is in English only.", "cs": "Dokumentace je jen v angličtině."}
 }

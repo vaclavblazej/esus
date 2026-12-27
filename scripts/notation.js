@@ -72,6 +72,7 @@
     window.settingGroup({
       title: 'chords.heading',
       value: mode,
+      inUse: function () { return effective('auto'); },
       choices: MODES.map(function (m) {
         return { value: m, html: window.settingIcon({ auto: 'globe', english: 'B', german: 'H' }[m]), label: 'chords.' + m, title: m === 'auto' ? 'chords.autoTitle' : '' };
       }),
