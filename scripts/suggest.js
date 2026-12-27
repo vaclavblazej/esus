@@ -41,6 +41,9 @@
   function fileLines(range) {
     var hit = Array.from(original.keys()).filter(function (s) { return range.intersectsNode(s); });
     if (!hit.length) return null;
+    // the [Tablature] block stands before the rest of the tab; a selection over both counts only in the last one
+    var block = hit[hit.length - 1].parentNode;
+    hit = hit.filter(function (s) { return s.parentNode === block; });
     var first = 0;
     var last = hit.length - 1;
     var from = hit[first].contains(range.startContainer) ? lineAt(hit[first], range.startContainer, range.startOffset) : 0;

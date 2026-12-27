@@ -36,7 +36,7 @@ A `.tab` file has three zones in order:
 
 1. **YAML header** — required, see below
 2. **Song body** — sections with chords and lyrics
-3. **`[Fingerstyle]` block** — optional detailed tab notation
+3. **`[Tablature]` block** — optional detailed tab notation
 
 ---
 
@@ -222,7 +222,7 @@ A chord line holds only chords and fillers: duration suffixes, `?`, `*`, `+`,
 a lone run of `|` or `-`, and notes in `()`, `[]` or `{}` such as `[2x]` or
 `(quietly)`. The website transposes the chords of chord lines and label lines;
 a line with any other word is not transposed. Chords above ASCII tab lines and
-in the `[Fingerstyle]` block are not transposed, as they name the frets below.
+in the `[Tablature]` block are not transposed, as they name the frets below.
 
 Use `[Am skipped]` to mark a chord omitted from the arrangement. The chord
 name follows transposition and the chord notation setting.
@@ -430,12 +430,13 @@ single part, or `[Intro]`, `[Part 1]`, `[Part 2]`.
 
 ---
 
-## The `[Fingerstyle]` Section
+## The `[Tablature]` Section
 
 Optional. Always placed at the bottom of the file. Contains standard ASCII guitar tablature.
+The site shows it, with everything after its label, only under the **How to play** button.
 
 ```
-[Fingerstyle]
+[Tablature]
 
 [Intro]
    Am          G
@@ -449,7 +450,7 @@ E|------------|-3----------|
 
 **String order** (high to low): `e B G D A E`
 
-Sub-sections within `[Fingerstyle]` mirror the song sections (`[Intro]`, `[Verse]`, `[Chorus]`, etc.); not every section needs to be present.
+Sub-sections within `[Tablature]` mirror the song sections (`[Intro]`, `[Verse]`, `[Chorus]`, etc.); not every section needs to be present.
 
 **`R|` strumming guide line:**
 

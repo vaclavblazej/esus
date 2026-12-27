@@ -10,7 +10,7 @@ status:
   todo:
     - check capo, pitch and tuning against the recording (defaults)
     - review the whole tab against the recording
-    - check C'/B' in the fingerstyle Chorus pattern (C then C/B, or one C/B chord?)
+    - check C'/B' in the tablature Chorus pattern (C then C/B, or one C/B chord?)
     - chords in [Verse 2], 1st [Verse 3], 2nd [Verse 3] copied automatically from [Verse 1] (same number of lines, placed by word position); check them against the recording
     - chords in 2nd [Bridge] copied automatically from 1st [Bridge] (same number of lines, placed by word position); check them against the recording
     - check key (guessed from the chords)
@@ -57,7 +57,7 @@ source:
     Oh, I believe in yesterday
 
 
-[Fingerstyle]
+[Tablature]
 riff: play bass and three higher strums: R|-B-v-v-v-|
 
 [Verse] G G F#m B7 Em Em.D C D G G.F# Em A7 C'.G'G'

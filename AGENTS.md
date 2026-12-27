@@ -61,7 +61,7 @@ a new language directory also goes in `LANGUAGES` there.
   `note: by ear from the studio recording`); its other fields are optional.
 - Body: each section label is `[Name]` at column 0 (any line starting with `[`
   starts a section) and its chord/lyric lines are indented with 4 spaces; ASCII
-  tab lines start at column 0. An optional `[Fingerstyle]` block with ASCII
+  tab lines start at column 0. An optional `[Tablature]` block with ASCII
   tablature goes at the very end.
 - Chords sit on their own line aligned above the syllable they change on, or on
   the label line as a pattern for the whole section (`[Verse] Am G C F  [2x]`),
@@ -102,7 +102,8 @@ reference, is built by CI on every push to `main`. Python deps:
   `warning: LINE: msg` lines on stderr, exit 24 on a parse error) with the
   header block from `song_header.py` (playing fields with the transpose controls
   and the tempo button among them, capo and pitch highlighted, or hidden when 0;
-  at the right end of the row the buttons How to play: chords, beats, notes;
+  at the right end of the row the buttons How to play: chords, beats, the
+  `[Tablature]` block (shown only here, not in the tab, nor in print), notes;
   and Info, with the symbol of the state (green check, yellow half circle for
   review, gray ring for incomplete): state, todos, authors,
   source, media and "Edit on GitHub"/"Raw .tab" links, to the symlink target
@@ -213,7 +214,7 @@ reference, is built by CI on every push to `main`. Python deps:
   weighted by the fourth root of its uses, + 0.4 × the hardest chord; a
   chord missing from the table counts as its plain triad). Rewrites the
   `<span class="chord">` that `convert.py` puts around the chords of chord
-  lines and label patterns (not above ASCII tab or in `[Fingerstyle]`).
+  lines and label patterns (not above ASCII tab or in `[Tablature]`).
 - ASCII tab lines are drawn like a typeset staff: `convert.py` wraps their
   dashes (`.st`) and bars (`.bl`, with `top`/`bottom` on the outer strings)
   in spans, and `style.css` hides those characters and draws lines instead;

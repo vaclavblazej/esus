@@ -103,9 +103,9 @@ def playing_value(key, value):
     return translated(key, value)
 
 
-def render(data, chords=False, links=''):
+def render(data, chords=False, links='', tablature=''):
     """chords: the tab has chords; chords.js draws them and bars.js their beats, when time is known.
-    links: HTML put at the end of Info."""
+    links: HTML put at the end of Info. tablature: HTML of the [Tablature] block, for How to play."""
     status = data.get('status') if isinstance(data.get('status'), dict) else {}
     todo = [str(t) for t in status.get('todo') or []]
     unchecked = unchecked_fields(data, todo)
@@ -140,6 +140,8 @@ def render(data, chords=False, links=''):
     beats = re.match(r'\d+', str(data.get('time', '')))
     if chords and beats:
         how.append(f'<div class="song-bars" data-beats="{beats.group()}"></div>')
+    if tablature:
+        how.append(tablature)
     how += about([k for k in HOW if k in data])
     info = [badge(state)]
     if todo:

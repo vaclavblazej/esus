@@ -24,7 +24,7 @@
           if (!frame.isConnected) document.body.append(frame);
         });
         const page = frame.contentDocument;
-        const tab = page?.querySelector('pre.tab');
+        const tab = page?.querySelector('main > pre.tab');
         if (!tab) {
           throw new Error(`No tab at ${url} (${width}x${height}, loaded ${page?.URL ?? 'no page'})`);
         }

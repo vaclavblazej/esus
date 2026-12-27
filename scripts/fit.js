@@ -9,7 +9,7 @@
   var STEP = 0.25;
   var MARGIN = 8; // px left free below the tab
   var root = document.documentElement;
-  var pre = document.querySelector('pre.tab');
+  var pre = document.querySelector('main > pre.tab');
   if (!pre || !window.settingGroup) return;
   var toolbar = document.querySelector('.song-toolbar');
   var sections = Math.max(1, pre.querySelectorAll('.tab-section').length);

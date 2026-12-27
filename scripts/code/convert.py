@@ -27,7 +27,7 @@ CHORD_ITEM = re.compile(rf"(?P<chord>{CHORD_NAME})(?![\w#])|[.;'\"*?+]|(?<!\S)\|
 SKIPPED_CHORD = re.compile(rf"\[({CHORD_NAME}) skipped\]")
 GROUPS = {'(': ')', '[': ']', '{': '}'}
 TAB_LINE = re.compile(r'\|-|-\||^\s*\S?\s?\|\S')
-FINGERSTYLE = '[Fingerstyle]'
+TABLATURE = '[Tablature]'
 GROUP = re.compile(r'\([^)]*\)|\[[^\]]*\]|\{[^}]*\}')
 # a word that starts like a chord, e.g. "Fm#", "Cad2", "g"; not "verse:", "day" or picking "g14,12"
 NEAR_CHORD = re.compile(r"(?!.*[a-z]{3})(?![a-z]{2,}$)(?![a-g]\d)[A-Ga-g][\w#/'.;\"+-]*")
@@ -181,12 +181,12 @@ def print_parse_error(song, lines):
 
 def body_lines(song):
     """(section, line number, text, transposable) of each label line rest and body line."""
-    fingerstyle = False
+    tablature = False
     for section in song.sections:
-        fingerstyle = fingerstyle or section.label == FINGERSTYLE
-        yield section, section.line_no, section.rest, not fingerstyle
+        tablature = tablature or section.label == TABLATURE
+        yield section, section.line_no, section.rest, not tablature
         for i, line in enumerate(section.lines):
-            plain = fingerstyle or TAB_LINE.search(line) or above_tab(section.lines, i)
+            plain = tablature or TAB_LINE.search(line) or above_tab(section.lines, i)
             yield section, section.line_no + 1 + i, line, not plain
 
 STAFF_PART = re.compile(r'(-+)|(\|)')
@@ -211,6 +211,9 @@ def song_to_html(song, lines):
         return print_parse_error(song, lines)
     parts = ['<pre>']
     for section, rows in groupby(body_lines(song), key=lambda row: row[0]):
+        if section.label == TABLATURE and section is not song.sections[0]:
+            # a block of its own, which build_site.py puts under How to play
+            parts.append('</pre>\n<pre class="tablature">')
         parts.append(f'<span class="tab-section" data-line="{section.line_no}">')
         rows = list(rows)
         staff = [no != section.line_no and bool(TAB_LINE.search(text)) for _, no, text, _ in rows]
@@ -252,7 +255,7 @@ def is_chord_line(text):
 
 def check_lyrics(song):
     for section in song.sections:
-        if section.label == FINGERSTYLE:
+        if section.label == TABLATURE:
             return
         if is_chord_line(section.rest):
             continue

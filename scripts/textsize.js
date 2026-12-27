@@ -5,7 +5,7 @@
   var SIZES = [0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
   var STORE = 'textsize';
   var AUTO_STORE = 'autosize';
-  var pre = document.querySelector('pre.tab');
+  var pre = document.querySelector('main > pre.tab');
   if (!pre || !window.settingItem) return;
 
   function load() {

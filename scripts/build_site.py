@@ -229,14 +229,14 @@ def fit_tabs(fragment, lang=None):
     lang = f' lang="{lang}"' if lang else ''
 
     def mark(m):
-        content = m.group(1)
+        kind, content = m.groups()
         lines = unescape(re.sub(r'<[^>]*>', '', content)).splitlines()
         width = max(map(len, lines), default=0)
         sections = content.count('<span class="tab-section"')
         columns = max(1, min(sections, ceil(len(lines) / 24)))
-        return (f'<pre class="tab" tabindex="0" role="region"{i18n.attrs(aria_label="song.tab")}{lang} '
+        return (f'<pre class="{f"tab {kind}" if kind else "tab"}" tabindex="0" role="region"{i18n.attrs(aria_label="song.tab")}{lang} '
                 f'style="--cols:{width};--columns:{columns}">{content}</pre>')
-    return re.sub(r'<pre>(.*?)</pre>', mark, fragment, flags=re.DOTALL)
+    return re.sub(r'<pre(?: class="(\w+)")?>(.*?)</pre>', mark, fragment, flags=re.DOTALL)
 
 
 def song_href(slug, stem, prefix=''):
@@ -320,7 +320,9 @@ def build_songs(out):
             report(f'{src.name}/{stem}.tab', fragment, messages, counts)
             header = links = source_links(path)
             if fragment is not None:
-                header = song_header.render(data, chords='<span class="chord' in fragment, links=links)
+                chords = '<span class="chord' in fragment
+                fragment, tag, rest = fragment.partition('<pre class="tablature">')
+                header = song_header.render(data, chords=chords, links=links, tablature=fit_tabs(tag + rest, lang))
             else:
                 fragment = f'{i18n.tag("p", "song.convertFailed")}\n<pre>\n{escape(text)}</pre>'
             rel = path.resolve().relative_to(ROOT).as_posix()

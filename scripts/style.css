@@ -359,8 +359,9 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .level-hard { --three: var(--on); }
 .facets :checked + .level { --on: var(--on-accent); }
 .facets :checked + .state-dot { --state: var(--on-accent); --check: var(--accent); }
-.song-panel { margin: .5rem 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border); }
+.song-panel { container-type: inline-size; margin: .5rem 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border); }
 .song-panel > ul { margin-top: .5rem; }
+.song-panel > pre.tab { margin: 1.25rem 0; }
 @media (max-width: 40rem) { .song-buttons { margin-left: 0; } }
 @media (scripting: none) {
   .song-buttons { display: none; }
