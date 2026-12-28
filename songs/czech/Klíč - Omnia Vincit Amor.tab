@@ -3,8 +3,12 @@ title: Omnia Vincit Amor
 artist: Klíč
 capo: 0
 pitch: 0
+time: 4/4
+tempo: 145
 tuning: standard
 key: Dm
+status:
+  checked: [tempo, tuning, pitch, capo, key, time, tab]
 source:
   - url: https://pisnicky-akordy.cz/klic/omnia-vincit-amor
 media:
@@ -43,7 +47,7 @@ media:
     Zlaťák pálí, nesleví nic,
              F.    C.      F
     štěstí v lásce znamená víc,
-            Gm''  F'''     C. A7.
+            Gm.*2 F.*3     C.*2 A7' -'
     všechny pány  ať vezme ďas!
     Dm.   C.     Dm      Dm
     Omnia vincit Amor.
@@ -73,7 +77,7 @@ media:
     Zlaťák pálí, nesleví nic,
              F.    C.      F
     štěstí v lásce znamená víc,
-            Gm''  F'''     C. A7.
+            Gm.*2 F.*3     C.*2 A7' -'
     všechny pány  ať vezme ďas!
     Dm.   C.     Dm      Dm
     Omnia vincit Amor.
@@ -85,9 +89,9 @@ media:
     všude se ptal,  co značí ta zvěst,
     Gm               F.       C.
     až řekl moudrý: "Pochopíš sám..."
-             Dm.     C.      Dm
-             omnia   vincit  Amor
-    [V2] "...všechno přemáhá láska."
+         Dm.     C.      Dm
+         omnia   vincit  Amor.
+    ("...všechno přemáhá láska.")
 
 [Interplay]  F. C. Dm. Am. Bb. C. Dm  [2x]
 
@@ -96,7 +100,7 @@ media:
     Zlaťák pálí, nesleví nic,
              F.    C.      F
     štěstí v lásce znamená víc,
-            Gm''  F'''     C. A7.
+            Gm.*2 F.*3     C.*2 A7' -'
     všechny pány  ať vezme ďas!
     Dm.   C.     Dm      Dm
     Omnia vincit Amor.
@@ -111,6 +115,6 @@ media:
     Dm.   C.     Dm
     omnia vincit Amor,
 
-[Outro]
+[Outro]  (slow)
     Dm      C        Dm
     o-mnia  vin-cit  A-mor ...

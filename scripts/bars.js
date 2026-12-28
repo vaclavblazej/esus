@@ -9,7 +9,7 @@
   var BAR = BEATS * 2; // in half beats, like all lengths here
   var ROW = BEATS > 4 ? 2 : 4; // bars in a row
 
-  // the lines of a section: { chords: [{ name, rest, size }], times }
+  // the lines of a section: { chords: [{ name, rest, size, strums }], times }
   function readLines(section) {
     var lines = [{ chords: [], times: 1 }];
     var last = null;
@@ -19,10 +19,12 @@
       var kind = walker.currentNode.parentNode.classList;
       if (walker.currentNode.parentNode.closest('b')) continue;
       if (kind.contains('chord') || kind.contains('rest')) {
-        last = { name: text, rest: kind.contains('rest'), size: BAR };
+        last = { name: text, rest: kind.contains('rest'), size: BAR, strums: 0 };
         lines[lines.length - 1].chords.push(last);
       } else if (kind.contains('dur')) {
         if (last) last.size = Array.from(text).reduce(function (sum, c) { return sum + HALF_BEATS[c]; }, 0);
+      } else if (kind.contains('strums')) {
+        if (last) last.strums = +text.slice(1);
       } else if (kind.contains('skipped-chord')) {
         last = null;
       } else {
@@ -54,7 +56,7 @@
           room = BAR;
         }
         var size = Math.min(left, room);
-        bars[bars.length - 1].push({ name: c.name, rest: c.rest, size: size, tied: tied });
+        bars[bars.length - 1].push({ name: c.name, rest: c.rest, size: size, tied: tied, strums: c.strums * size / c.size });
         left -= size;
         room -= size;
       }
@@ -172,6 +174,14 @@
     bar.forEach(function (c) {
       var chord = el('span', 'bar-chord' + (c.rest ? ' silent' : '') + (c.tied ? ' tied' : ''), c.rest ? '–' : c.tied ? '(' + c.name + ')' : c.name);
       chord.style.gridColumn = 'span ' + c.size;
+      // a mark for each strum, spread evenly over the chord
+      if (c.strums >= 1 && c.strums % 1 === 0) {
+        var strums = el('span', 'bar-strums');
+        strums.setAttribute('role', 'img');
+        strums.setAttribute('aria-label', i18n.t('beats.strums', { n: c.strums, s: c.strums }));
+        for (var n = 0; n < c.strums; n++) strums.append(el('span'));
+        chord.append(strums);
+      }
       node.append(chord);
     });
     for (var beat = 1; beat <= Math.ceil(size / 2); beat++) {

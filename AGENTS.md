@@ -251,6 +251,7 @@ reference, is built by CI on every push to `main`. Python deps:
   neighbours within one bar (the first number of `time`; 4 if unset).
   A plain chord lasts a whole bar; `.` = 2 beats, `;` = 3, `'` = 1,
   `"` = ½, and the marks of one chord add up (`E'"` = 1½).
+  `*N` after them (`F.*3`, in `.strums`) = N even strums in that length.
 - `beats.js` — hint bubble on song pages for chords and rests (hover with a
   mouse, tap on touch): the chord, what its duration mark means and its
   diagram (`chordHint()` in `chords.js`). It opens above the chord, else
@@ -259,7 +260,7 @@ reference, is built by CI on every push to `main`. Python deps:
   panel below the row, one at a time. The open one is kept in the address
   (`#how`, `#info`).
 - `bars.js` — under How to play on songs with a `time`: each section as bars
-  with counted beats, every chord as wide as it lasts. Equal sections share
+  with counted beats, every chord as wide as it lasts, with a mark for each strum of `*N`. Equal sections share
   one table, styled like the sections of the tab (gray when a verse and a
   chorus share it), `[repeat X]` is left out and repeated rows get a count (`3×`).
 - `suggest.js` — the feedback panel on every page, opened by the Feedback

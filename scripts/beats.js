@@ -11,8 +11,8 @@
   var mouse = false;
 
   function target(node) {
-    var el = node && node.closest && node.closest('pre .chord, pre .rest, pre .dur');
-    if (el && el.classList.contains('dur')) {
+    var el = node && node.closest && node.closest('pre .chord, pre .rest, pre .dur, pre .strums');
+    while (el && el.matches('.dur, .strums')) {
       el = el.parentNode.classList.contains('gap') ? el.parentNode : el;
       el = el.previousElementSibling;
     }
@@ -25,10 +25,13 @@
     if (next && next.classList.contains('gap')) next = next.firstElementChild;
     var mark = next && next.classList.contains('dur') ? next.textContent : '';
     var rest = el.classList.contains('rest');
-    if (!mark) return { shown: el.textContent, text: i18n.t(rest ? 'beats.restWhole' : 'beats.whole') };
+    var last = mark ? next.nextElementSibling : next;
+    var count = last && last.classList.contains('strums') ? last.textContent : '';
+    var strums = count ? ', ' + i18n.t('beats.strums', { n: +count.slice(1), s: count.slice(1) }) : '';
+    if (!mark) return { shown: el.textContent + count, text: i18n.t(rest ? 'beats.restWhole' : 'beats.whole') + strums };
     var halves = Array.from(mark).reduce(function (sum, c) { return sum + HALF_BEATS[c]; }, 0);
     var args = { chord: el.textContent, beats: beats(halves) };
-    return { shown: el.textContent + mark, text: i18n.t(rest ? 'beats.rest' : 'beats.chord', args) };
+    return { shown: el.textContent + mark + count, text: i18n.t(rest ? 'beats.rest' : 'beats.chord', args) + strums };
   }
 
   function hide() {

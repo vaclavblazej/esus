@@ -203,17 +203,17 @@ pre .chord { font-weight: 700; }
 /* a chord line sits close to the lyric below it, with the space above it instead */
 .above { display: inline-block; margin-top: .4em; }
 .above.lyric { position: relative; top: .15em; }
-/* duration suffixes stay as a small gray mark in their cell; beats.js explains them */
-.dur { display: inline-block; color: var(--muted); transform: translateY(.04em) scale(.8); }
+/* duration suffixes and strum counts stay as small gray marks in their cells; beats.js explains them */
+:is(.dur, .strums) { display: inline-block; color: var(--muted); transform: translateY(.04em) scale(.8); }
 .rest { color: var(--chord); }
-pre .chord, pre .rest, pre .dur { cursor: help; }
+pre .chord, pre .rest, pre .dur, pre .strums { cursor: help; }
 /* beams above chords and rests, as over notes: one from 2 beats, two from 1 beat, three below;
    neighbours within a bar share them through the gap between (convert.py) */
 [data-beams] { --beam: 1px; --beam-gap: max(1.5px, .1em); --beam-drop: -.02em; position: relative; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 [data-beams]::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - var(--beam-drop)); height: var(--beam); background: currentColor; }
 .gap[data-beams] { color: var(--chord); }
 [data-display] [data-beams]::before { content: none; }
-[data-display="text"] pre :is(.chord-line, .chord, .skipped-chord, .rest, .dur, .gap) { display: none; }
+[data-display="text"] pre :is(.chord-line, .chord, .skipped-chord, .rest, .dur, .strums, .gap) { display: none; }
 .bs::before { left: .1em; }
 .be::before { right: .1em; }
 [data-beams="2"]::before { height: calc(2 * var(--beam) + var(--beam-gap)); background: linear-gradient(currentColor, currentColor) top / 100% var(--beam) no-repeat, linear-gradient(currentColor, currentColor) bottom / 100% var(--beam) no-repeat; }
@@ -497,6 +497,8 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .song-bars .chorus .bar-chord:not(.silent) { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
 .bar-chord.silent { background: none; color: var(--muted); }
 .bar-chord.tied { color: var(--muted); font-weight: 400; }
+.bar-strums { display: flex; margin-top: .2rem; }
+.bar-strums span { flex: 1; height: .5rem; border-left: 2px solid currentColor; }
 .bar-beat { grid-column: span 2; padding-left: .35rem; font-size: .7rem; line-height: 1.3; color: var(--muted); }
 @container (max-width: 40rem) {
   .song-bar { width: calc(200% / var(--row) * var(--size) / var(--bar)); }

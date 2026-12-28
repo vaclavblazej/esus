@@ -204,6 +204,7 @@ commas, is shown in small italics beside the section name, translated in the Cze
 
 - voice: `male`, `female`, `both`
 - dynamics: `quiet`, `loud`, `calm`, `intense`, `fading`
+- tempo: `slow`
 - way of playing: `a cappella`, `whistling`, `chords only`
 
 ```
@@ -266,7 +267,7 @@ Chord names sit on their own line, horizontally aligned above the syllable where
     Darkness creeping in from the side
 ```
 
-A chord line holds only chords and fillers: duration suffixes, `?`, `*`, `+`,
+A chord line holds only chords and fillers: duration suffixes, strum counts (`*3`), `?`, `*`, `+`,
 a lone run of `|` or `-`, and notes in `()`, `[]` or `{}` such as `[2x]` or
 `(quietly)`. The website transposes the chords of chord lines and label lines;
 a line with any other word is not transposed. Chords above ASCII tab lines and
@@ -379,6 +380,19 @@ E'"         ← E for 1½ beats
 G.G'        ← G for 2 beats, then G for 1 beat
 Am.C.       ← Am for 2 beats, C for 2 beats (one bar of 4/4)
 Am;C'       ← Am for 3 beats, then C for 1 beat
+```
+
+### Strum counts
+
+`*N` (2 to 19) after a chord and its duration suffix means N even strums within
+that length. Write it only where the strums matter for how the song is played;
+without it, the strumming is up to the player.
+
+```
+F.*3        ← F for 2 beats, 3 even strums (a triplet)
+Gm.*2       ← Gm for 2 beats, 2 strums
+F*4         ← F for a whole bar, 4 strums
+F'F"F"      ← uneven strums: write each one as a chord of its own
 ```
 
 ---

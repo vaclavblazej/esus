@@ -23,19 +23,21 @@ COUNT_IN_LABEL = re.compile(r'(?<!\w)(\d+\s*[xX×]|[xX×]\s*\d+)(?!\w)')
 COUNT_IN_PARENS = re.compile(r'\(\s*(\d+\s*[xX×]|[xX×]\s*\d+)\s*\)')
 # a chord name: root, quality, optional bass ("C#m7", "Am(maj7)", "D6/9", "F#/C#")
 CHORD_NAME = r"[A-G][#b]?(?:maj|min|dim|aug|sus|add|-dim|[mM]|[#b]?\d+)*(?:\((?:maj|add|sus|[#b]|\d)+\))?(?:/(?:[A-G][#b]?|\d+))?"
-CHORD_ITEM = re.compile(rf"(?P<chord>{CHORD_NAME})(?![\w#])|[.;'\"*?+]|(?<!\S)\|+(?!\S)|(?<![^\s.;'\"])-+[.;'\"]*(?!\S)|\s+")
+# how many even strums a chord has ("F.*3")
+STRUMS = r"\*(?:[2-9]|1\d)(?!\d)"
+CHORD_ITEM = re.compile(rf"(?P<chord>{CHORD_NAME})(?![\w#])|(?<=\S){STRUMS}|[.;'\"*?+]|(?<!\S)\|+(?!\S)|(?<![^\s.;'\"])-+[.;'\"]*(?!\S)|\s+")
 SKIPPED_CHORD = re.compile(rf"\[({CHORD_NAME}) skipped\]")
 GROUPS = {'(': ')', '[': ']', '{': '}'}
 TAB_LINE = re.compile(r'\|-|-\||^\s*\S?\s?\|\S')
 TABLATURE = '[Tablature]'
 GROUP = re.compile(r'\([^)]*\)|\[[^\]]*\]|\{[^}]*\}')
 # a word that starts like a chord, e.g. "Fm#", "Cad2", "g"; not "verse:", "day" or picking "g14,12"
-NEAR_CHORD = re.compile(r"(?!.*[a-z]{3})(?![a-z]{2,}$)(?![a-g]\d)[A-Ga-g][\w#/'.;\"+-]*")
+NEAR_CHORD = re.compile(r"(?!.*[a-z]{3})(?![a-z]{2,}$)(?![a-g]\d)[A-Ga-g][\w#/'.;\"+*-]*")
 
 def chord_spans(text):
     """Spans of the chord names if text is only chords and fillers, else None.
 
-    Fillers: duration suffixes (. ; ' "), ?, *, +, standalone | and -, and
+    Fillers: duration suffixes (. ; ' "), strum counts (*3), ?, *, +, standalone | and -, and
     notes in (), [] or {} such as (quietly) or [2x]; a group holding only
     chords, like (Am B7), is scanned as chords.
     """
@@ -56,16 +58,20 @@ def chord_spans(text):
     return spans
 
 SUFFIX = re.compile(r"[.;'\"]+")
+STRUM_COUNT = re.compile(STRUMS)
 HALF_BEATS = {'.': 4, ';': 6, "'": 2, '"': 1}
 REST = re.compile(r"(?<![^\s.;'\"])-+(?=[.;'\"]*(?!\S))")
 
 class Item:
-    """A chord or rest of a chord line with its duration suffix, if any."""
+    """A chord or rest of a chord line with its duration suffix and strum count, if any."""
     def __init__(self, text, a, b, kind):
         self.a, self.b, self.kind = a, b, kind
         m = SUFFIX.match(text, b)
         self.suffix = m.group() if m else ''
         self.end = m.end() if m else b
+        m = STRUM_COUNT.match(text, self.end) if kind == 'chord' else None
+        self.strums = m.group() if m else ''
+        self.end += len(self.strums)
         # the marks add up, in half beats; 1 beam from 2 beats, 2 from 1 beat, 3 below
         self.units = sum(HALF_BEATS[c] for c in self.suffix)
         self.beams = 0 if not self.units else 1 if self.units >= 4 else 2 if self.units >= 2 else 3
@@ -93,8 +99,8 @@ def beam_groups(text, items, size=4):
 
 def mark_chords(text, beam_size=8):
     """Escaped text of a chord line: chord names in <span class="chord">, rests
-    ("-") in <span class="rest">, duration suffixes in <span class="dur">, and
-    beams (data-beams) on the chords and rests with a duration and on the
+    ("-") in <span class="rest">, duration suffixes in <span class="dur">,
+    strum counts in <span class="strums">, and beams (data-beams) on the chords and rests with a duration and on the
     <span class="gap"> after each, which holds its suffix and joins it to the
     next one in the beam group."""
     spans = chord_spans(text)
@@ -116,6 +122,7 @@ def mark_chords(text, beam_size=8):
         beams = f' data-beams="{item.beams}"' if item.units else ''
         start = ' bs' if id(item) in first else ''
         dur = f'<span class="dur">{escape(item.suffix)}</span>' if item.suffix else ''
+        dur += f'<span class="strums">{item.strums}</span>' if item.strums else ''
         out += [escape(text[pos:item.a]),
                 f'<span class="{item.kind}{start}"{beams}>', escape(text[item.a:item.b]), '</span>']
         nxt = following.get(id(item))
