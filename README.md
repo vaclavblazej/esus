@@ -1,120 +1,54 @@
-This repository contains raw [ASCII-tab](https://en.wikipedia.org/wiki/ASCII_tab).
-The songs and the format documentation are published as the website [Ešus](https://vaclavblazej.github.io/esus/), built automatically from this repository.
+# Ešus
 
-*To report problems please open a [new issue](https://github.com/vaclavblazej/esus/issues/new). I welcome pull requests with new songs (see requirement below).*
+Songs with chords as plain text files, and the scripts that turn them into the website
+[Ešus](https://vaclavblazej.github.io/esus/).
 
----
+**Found a mistake?** Press Feedback on the website or open an
+[issue](https://github.com/vaclavblazej/esus/issues/new).
 
-## New songs
-
-To add a new song or propose changes [create a fork](https://github.com/vaclavblazej/esus/fork), edit your version, and then create a pull request.
-
-Songs are `.tab` files.
-For consistency, follow the [tab format](docs/tab_format.md) and the [header reference](https://vaclavblazej.github.io/esus/docs/tab-header.html) (schema: [docs/tab-header.schema.json](docs/tab-header.schema.json)).
-An existing song in the same directory is a good model.
-
-* Full songs go in the directory for their language under *songs* (English songs in *songs/english*).
-* Songs I like that few others would look for go in *extras* under their language (*extras/czech*, *extras/english*).
-* Melodies / solos (without the rest of the song) go in *extras/melodies*.
-
-## Preview the website
-
-Run `./run` with [`uv`](https://docs.astral.sh/uv/) installed. It opens the site in your browser and updates it whenever you save a file.
-
-## Measure song layout
-
-Run `python3 scripts/measure_layout.py` with `uv` and `agent-browser` installed.
-Set up Chrome once with `agent-browser install`. The script builds a temporary
-site and counts tabs fully visible on load. It also counts horizontal scrolling
-in the tab and on the page.
-
-| Device | Default browser viewports in CSS pixels |
+| Path | Contents |
 |---|---|
-| Phone | 360×680, 390×740, 414×800 |
-| Tablet | 800×1180 portrait, 1280×700 landscape |
-| Laptop | 1366×650, 1536×750, 3024×1964 |
-| Desktop | 1920×920, 2560×1280, 3840×2160 (4K) |
+| `songs/czech/`, `songs/english/` | Songs well known in Czechia; Slovak ones are in `czech` |
+| `extras/czech/`, `extras/english/` | Songs I like that few others would look for |
+| `extras/melodies/` | Melodies and solos without the rest of the song |
+| `docs/` | The format of the songs, its header schema, a comparison with other websites |
+| `docs/dev/site.md` | How the website works |
+| `scripts/` | The website and the tools |
 
-The phone, tablet, and first two laptop presets use widths common in Czechia.
-Their heights allow space for browser and system controls. The first two desktop
-sizes are observed browser viewports. [Phone screens](https://gs.statcounter.com/screen-resolution-stats/mobile/czech-republic),
-[tablet screens](https://gs.statcounter.com/screen-resolution-stats/tablet/czech-republic),
-[desktop and laptop screens](https://gs.statcounter.com/screen-resolution-stats/desktop/czech-republic),
-[browser viewport observations](https://screensize.net/reports/viewport-stats).
+## Use the format and the parser
 
-The 3024×1964 and 3840×2160 presets use the requested dimensions in CSS pixels.
+Songs are `.tab` files: a YAML header, then chords above lyrics. [Write a song](docs/new_song.md)
+goes through the format step by step. The exact rules are in the
+[tab format](docs/tab_format.md), every header field in the
+[header reference](https://vaclavblazej.github.io/esus/docs/tab-header.html)
+([JSON Schema](docs/tab-header.schema.json)).
 
-Repeat `--viewport WIDTHxHEIGHT` to choose sizes, pass `--site DIR` to check
-an existing build, or use `--json` to save results for comparison.
-
-## Symbols
-
-Symbols for ASCII-tab from Wikipedia
+The parser is one file, [`scripts/code/tab_parser.py`](scripts/code/tab_parser.py). Copy it anywhere;
+it needs Python 3.10 or newer and PyYAML. It prints a song as JSON and warns about common mistakes:
 
 ```
-Symbol 	Technique
-h 	hammer on
-p 	pull off
-b 	bend string up
-r 	release bend
-/ 	slide up
-\ 	slide down
-v 	vibrato (sometimes written as ~)
-t 	right hand tap
-s 	legato slide
-S 	shift slide
-* 	natural harmonic
-[n] 	artificial harmonic
-n(n) 	tapped harmonic
-tr 	trill
-T 	tap
-TP 	tremolo picking
-PM 	palm muting (also written as _)
-\n/ 	tremolo arm dip; n = amount to dip
-\n 	tremolo arm down
-n/ 	tremolo arm up
-/n\ 	tremolo arm inverted dip
-= 	hold bend; also acts as connecting device for hammers/pulls
-<> 	volume swell (louder/softer)
-x 	on rhythm slash represents muted slash
-o 	on rhythm slash represents single note slash
-·/. 	pick slide
+python3 tab_parser.py "Artist - Song.tab"
 ```
 
-## Guitar theory
+From Python, `tab_parser.parse(text)` returns the same data. The top of the file describes the output.
+To check headers against the schema, run `scripts/check_headers.py PATH...`.
 
-* [Neck patterns](https://www.youtube.com/watch?v=uZg1p2GkUg0)
-* [Chord names](https://www.pianochord.org/)
+## Add or fix a song
 
-Given the main note of the major scale (1M) or of the minor scale (1m) the following pattern gives which chords are major, minor, or diminished.
+1. [Fork](https://github.com/vaclavblazej/esus/fork) the repository.
+2. Write the song step by step with the [guide](docs/new_song.md) ([česky](docs/new_song.cs.md)) and put it in its folder.
+3. Say in `source` where the tab came from.
+4. Open a pull request.
 
-```
-A|-*m----*m-*M----*M---|
-E|-1m----*d-1M---------|
-```
+## Work on the website
 
-C maj
-```
-  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
-e|*--*-----5-----*-----*--1-----*-----*--4-----5-|
-B|*--1-----*-----*--4-----5-----*-----*--1-----*-|
-G|5-----*-----*--1-----*-----*--4-----5-----*----|
-D|*-----*--4-----5-----*-----*--1-----*-----*--4-|
-A|*-----*--1-----*-----*--4-----5-----*-----*--1-|
-E|*--*-----5-----*-----*--1-----*-----*--4-----5-|
-```
-
-* maj - prima, tercie, kvinta
-* min - tercie-1
-* sus2 - tercie-2
-* sus4 - tercie+1
-* aug - kvinta+1
-* dim - tercie-1, kvinta-1
-* 7 - ++septima
-* 7maj - ++septima+1
+Run `./run` with [`uv`](https://docs.astral.sh/uv/) installed. It opens the site in your browser and
+updates it whenever you save a file. [How the website works](docs/dev/site.md) describes each script.
 
 ## License
 
-The code in `scripts/` is under the [MIT license](scripts/LICENSE). It does not cover the songs.
+The code in `scripts/` and the tab format (`docs/tab_format.md`, `docs/tab-header.schema.json`) are under the [MIT license](scripts/LICENSE). It does not cover the songs.
+
+By sending a change you agree to the same: code and format under MIT, transcriptions and notes under CC0 1.0.
 
 The lyrics and music of each song belong to the people who wrote them: its lyricists and composers. Whatever rights I have in the transcriptions, arrangements and notes, I give up under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them freely, without asking or naming me. The sources used to create them are listed under `source` at the top of each song's file, where known.

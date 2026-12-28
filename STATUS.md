@@ -2,16 +2,8 @@
 
 ## Now
 
-- The site, Ešus (https://vaclavblazej.github.io/esus/) is built and deployed by
-  CI: song pages with transpose, English/German chord names,
-  print and offline use, tabs fitted to the screen (automatic or chosen
-  columns and text size), a song search in the top bar of every page, a song list with facets (extras,
-  language, state, difficulty), settings opening over the page, the UI in English or Czech (switched live),
-  a feedback panel (suggested changes as diffs in a prefilled GitHub
-  issue or email), a
-  tap tempo page with a metronome (song pages play their `tempo`), and the
-  other pages opening over the open song.
-  Details of each feature are in `AGENTS.md`.
+- The site (https://vaclavblazej.github.io/esus/) is built and deployed by CI;
+  `docs/dev/site.md` describes each part.
 - All tabs parse and use YAML headers. `python3 scripts/progress.py` counts
   the songs by level and rank, and what is left in them.
 - Most `capo`/`pitch`/`tuning` values are unchecked defaults, and most keys are
@@ -27,11 +19,14 @@
 - Site work: pick from To decide.
 - Add a media field for who uploaded a recording (an official recording
   uploaded by a fan), e.g. `upload: official | unofficial`.
+- Songs: split lines over 70 characters, add the missing chords and fix the
+  indents that the build warns about.
 
 ## Later
 
 - Maybe the songbook again; restore it with
   `git checkout b04c20d -- scripts/latex.py scripts/latex.sh scripts/latex`.
+- Better print; until then `style.css` keeps it only basic.
 
 ## To decide
 
@@ -45,4 +40,11 @@
 - Play along with a video: the tab scrolls in time with the recording (needs
   timing data per song).
 - Guitar tuner that uses the microphone.
-- Print options: columns, margin, font size, with or without chords.
+- What a capo makes the key sound like, shown beside it.
+- Beams: one line means 2 beats, unlike in sheet music.
+- Larger automatic text when there is room.
+- The owner's email address written out in the feedback panel.
+- Warn when a repeat leaves out the `+` lines of the original, and about nested tuplets.
+- A hold for `C#7#9`.
+- Column names that stay in view in the table of other websites on narrow screens.
+- A shorter `docs/dev/site.md`.
