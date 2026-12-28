@@ -21,6 +21,7 @@ from urllib.parse import quote
 import i18n
 import markdown
 import other_sites
+import progress
 import schema_docs
 import difficulty
 import song_header
@@ -146,10 +147,8 @@ def tags(src):
 
 
 def song_state(path):
-    """The status.state of a song that read_song has read."""
-    data = SONG_CACHE[path][1][3]
-    status = data.get('status') if isinstance(data.get('status'), dict) else {}
-    return str(status.get('state', 'unknown'))
+    """The level (progress.py) of a song that read_song has read."""
+    return SONG_CACHE[path][1][4].level
 
 
 def facet(key, name, options, checked=True, ordered=False):
@@ -180,16 +179,15 @@ def song_item(href, stem, folders, state, level):
         f'<abbr class="lang-code melody"{i18n.attrs(title="category.melodies")}>♪</abbr>'
     extra = f'<abbr class="extra-mark"{i18n.attrs(title="list.extras")}>+</abbr>' if EXTRAS in folders else '<span class="extra-mark"></span>'
     bars = f'<span class="level level-{level}"{i18n.attrs(title=LEVELS[level])}>{i18n.tag("span", LEVELS[level], HIDDEN)}</span>' if level else '<span class="level"></span>'
-    key = song_header.STATES.get(state)
-    label = i18n.tag('span', key, ' class="visually-hidden"') if key else ''
-    dot = f'<span class="state-dot state-{escape(state)}"{i18n.attrs(title=key) if key else ""}>{label}</span>'
-    return (f'<li data-tags="{escape(" ".join(folders))}" data-state="{escape(state)}" data-level="{level or ""}">{dot}{codes}{bars}{extra}'
+    key = f'state.{state}'
+    dot = f'<span class="state-dot state-{state}"{i18n.attrs(title=key)}>{i18n.tag("span", key, HIDDEN)}</span>'
+    return (f'<li data-tags="{escape(" ".join(folders))}" data-state="{state}" data-level="{level or ""}">{dot}{codes}{bars}{extra}'
             f'<a href="{href}" title="{escape(stem)}"><span class="song-name">{escape(name)}</span>{by if artist else ""}</a></li>')
 
 
 def faceted_list(songs):
     """All songs with their tags and state, extras in a second list; search.js filters them by the facet
-    controls (only complete songs at first) and shows the others below them only when few match."""
+    controls (only done songs at first) and shows the others below them only when few match."""
     everything = sorted(((slug, src, stem) for slug, src, _ in CATEGORIES for stem in songs[slug]),
                         key=lambda s: sort_key(' - '.join(reversed(s[2].rpartition(' - ')[::2]))))
 
@@ -201,9 +199,9 @@ def faceted_list(songs):
     present = {tag for _, src, _ in everything for tag in tags(src)}
     languages = '\n'.join(f'<label><input type="radio" name="lang" value="{code}"> {i18n.tag("span", key)}</label>'
                           for code, (_, key) in LANGUAGES.items() if code in present)
-    states = '\n'.join(f'<label{i18n.attrs(title=key)}><input type="radio" name="state" value="{state}"{" checked" * (state == "complete")}>'
+    states = '\n'.join(f'<label{i18n.attrs(title=key)}><input type="radio" name="state" value="{state}"{" checked" * (state == progress.LEVELS[-1])}>'
                        f'<span class="state-dot state-{state}"></span>{i18n.tag("span", key, " class=\'visually-hidden\'")}</label>'
-                       for state, key in song_header.STATES.items())
+                       for state, key in ((level, f'state.{level}') for level in progress.LEVELS))
     return f"""<form class="search" hidden>
 <div class="facets">
 <label class="toggle"><input type="checkbox" name="{EXTRAS}" data-tag="{EXTRAS}"> <span class="extra-mark" aria-hidden="true">+</span>{i18n.tag('span', 'list.extras')}</label>
@@ -292,7 +290,7 @@ def song_heading(stem, attrs):
 
 
 def read_song(path):
-    """(text, HTML fragment or None if convert.py failed, its messages, header data), kept until the file changes (for preview.py)"""
+    """(text, HTML fragment or None if convert.py failed, its messages, header data, Progress), kept until the file changes (for preview.py)"""
     source = path.read_bytes()
     known = SONG_CACHE.get(path)
     if known and known[0] == source:
@@ -306,7 +304,7 @@ def read_song(path):
         data = song_header.front_matter(text)
     except yaml.YAMLError:
         data = {}
-    song = text, fragment, messages, data
+    song = text, fragment, messages, data, progress.assess(data, fragment, messages)
     SONG_CACHE[path] = source, song
     return song
 
@@ -325,13 +323,13 @@ def build_songs(out):
         lang_attr = f' lang="{lang}"' if lang else ''
         for stem in songs[slug]:
             path = src / f'{stem}.tab'
-            text, fragment, messages, data = read_song(path)
+            text, fragment, messages, data, how_far = read_song(path)
             report(f'{src.name}/{stem}.tab', fragment, messages, counts)
             header = links = source_links(path)
             if fragment is not None:
                 chords = '<span class="chord' in fragment
                 fragment, tag, rest = fragment.partition('<pre class="tablature">')
-                header = song_header.render(data, chords=chords, links=links, tablature=fit_tabs(tag + rest, lang))
+                header = song_header.render(data, how_far, chords=chords, links=links, tablature=fit_tabs(tag + rest, lang))
             else:
                 fragment = f'{i18n.tag("p", "song.convertFailed")}\n<pre>\n{escape(text)}</pre>'
             rel = path.resolve().relative_to(ROOT).as_posix()

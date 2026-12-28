@@ -8,14 +8,11 @@ key: G
 time: 4/4
 tempo: 70
 status:
-  state: review
-  todo:
+  notes:
     - owner review by playing through the chart with the Staré pecky recording
-    - check capo, pitch, tuning, time and tempo against the recording
     - verify chord changes against the sung syllables
     - check the simplified verse voicings and the outro bass notes
     - check the first word of verse 3 against the recording (the artist's lyrics page differs from the chord chart)
-    - check key (guessed from the chords)
 source:
   - url: https://www.redl.cz/desky/vlasta-redl-stare-pecky/text/vecer-krupavych-srdicek
     used: [lyrics, structure]

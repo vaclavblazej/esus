@@ -6,13 +6,9 @@ pitch: 0
 tuning: standard
 key: D
 status:
-  state: review
-  todo:
-    - check capo, pitch and tuning against the recording (defaults)
-    - review the whole tab against the recording
+  notes:
     - "last [repeat Chorus]: the chords end D D7 instead of D D D D; check (maybe only the last time, leading into the extra line)"
     - "[repeat Chorus]: its label line replaced the chords \"G D F# Bm  G A7 D D D D\" of [Chorus] with \"G D F# Bm  G A7 D D7  [4x]\"; check it"
-    - check key (guessed from the chords)
 source:
   - url: https://pisnicky-akordy.cz/pokac/horkosladka-komedie
 media:

@@ -10,7 +10,7 @@ original); edit the target, not the link.
 
 **`STATUS.md`** holds the current state and the plan for what to do next. Read
 it first; update it when the state or plan changes. Keep it very short and
-don't name songs in it; what one song needs goes in its `todo`.
+don't name songs in it; what one song needs goes in its `status`.
 
 Both files describe only what is true now — no history, no "used to be",
 nothing that is no longer the case. Remove statements that stop being true.
@@ -28,7 +28,7 @@ nothing that is no longer the case. Remove statements that stop being true.
 | `docs/other_sites.yaml` | Other websites with songs compared with this one: facets (yes, no, unknown) with the date they were checked; `scripts/other_sites.py` renders it under Docs and stops the build on a missing date |
 | `README.md` | Contributor-facing intro, ASCII-tab symbols, guitar theory notes |
 | `scripts/` | Site generator, header tools (see below) |
-| `.claude/skills/review-song/` | Skill for reviewing a song with the owner: researches suggestions for its todos, applies the confirmed ones |
+| `.claude/skills/review-song/` | Skill for reviewing a song with the owner: researches suggestions for what is left, applies the confirmed ones |
 | `.github/workflows/pages.yml` | CI: checks headers and links, builds and deploys the site, fails on new warnings |
 
 `songs/` holds only songs well known in Czechia (Czech/Slovak songs, and
@@ -49,15 +49,18 @@ a new language directory also goes in `LANGUAGES` there.
   `docs/tab-header.schema.json` (field reference: `scripts/schema_docs.py`).
   `title`/`artist` must equal the filename. Required: `title`, `artist`,
   `capo`, `pitch`, `tuning`, `time` (time signature, `4/4`), `tempo`
-  (beats per minute), `status`, `source`. Optional `key`: the key the
+  (beats per minute), `source`. Optional `key`: the key the
   chords are written in (`G`, `Em`). Never guess a value; if a
   field is unknown, leave it out so the checker flags it. Only exceptions:
   the defaults `capo: 0`, `pitch: 0`, `tuning: standard`, and a `key`
-  guessed from the chords, are allowed while `status.state` is `review` or
-  `incomplete` and a `todo` item says to check that field.
-- `status.state`: `review` = filled with defaults or not yet checked by a
-  human; `incomplete` = parts missing; both need a non-empty `todo`.
-  `complete` = checked, with no `todo`.
+  guessed from the chords, are allowed while `status.checked` does not list
+  that field.
+- `status` holds only what a human knows, all optional: `checked` (fields
+  compared with the recording, `tab` = played through, or `[all]`; add to it
+  only what the owner confirmed), `missing` (parts not written down) and
+  `notes` (what to do, doubts, problems with the transcription). The level
+  (draft, written, checked, done), the rank (1–10) and what is left are worked
+  out by `scripts/progress.py`; never write them into a file.
 - Each `source` entry needs a `url` or a `note` (e.g.
   `note: by ear from the studio recording`); its other fields are optional.
 - Body: each section label is `[Name]` at column 0 (any line starting with `[`
@@ -78,7 +81,7 @@ a new language directory also goes in `LANGUAGES` there.
   `B` and `mi` to `m` (`Hmi` → `Bm`) when adding or touching a file, padding
   with spaces so later chords keep their columns. A plain `B` in a Czech file
   may mean B flat: convert it to `Bb` only when the key shows it; otherwise
-  keep it and add a todo to check it.
+  keep it and add a note to `status` to check it.
 - `?` = unknown chord, `X?` = uncertain chord, `[3x]` = repeat count (only this
   spelling, after the label or after a chord sequence:
   `[repeat Chorus]  [2x]`).
@@ -106,8 +109,9 @@ reference, is built by CI on every push to `main`. Python deps:
   and the tempo button among them, capo and pitch highlighted, or hidden when 0;
   at the right end of the row the buttons How to play: chords, beats, the
   `[Tablature]` block (shown only here, not in the tab, nor in print), notes;
-  and Info, with the symbol of the state (green check, yellow half circle for
-  review, gray ring for incomplete): state, todos, authors,
+  and Info, with the symbol of the level (gray ring for draft, yellow half
+  circle for written, full yellow one for checked, green check for done):
+  level, rank, what is left, authors,
   source, media and "Edit on GitHub"/"Raw .tab" links, to the symlink target
   for covers),
   the home page with every song, each tagged with the folders of its path
@@ -148,7 +152,7 @@ reference, is built by CI on every push to `main`. Python deps:
   Language section of the Settings menu (Auto/English/Čeština; Auto is
   Czech for Czech or Slovak browsers) switches every text at once and fires
   `langchange`; scripts make their texts with `i18n.t()` or `i18n.bind()`.
-  Song content, todos, notes, build warnings and the docs text stay as
+  Song content, notes, missing parts, build warnings and the docs text stay as
   written (the docs pages say so in Czech); tabs of Czech/English songs
   get `lang="cs"`/`lang="en"`. A new UI text goes into `strings.json` in
   both languages.
@@ -287,10 +291,10 @@ reference, is built by CI on every push to `main`. Python deps:
   ignoring case and diacritics, and by the facets: an Extras toggle (off:
   extras are hidden), a language choice
   (All/Czech/English; a language hides songs without one, like melodies) and
-  a state choice (all or one `status.state`, from `data-state`; shown as the
-  symbols of the Info button, named in their tooltips), at first only complete songs. When fewer than 10 songs
+  a state choice (all or one level of `progress.py`, from `data-state`; shown as the
+  symbols of the Info button, named in their tooltips), at first only done songs. When fewer than 10 songs
   match, more are listed below them after a line: first the other states
-  (unless review or incomplete is chosen), then, if still fewer than 10,
+  (unless a state other than done is chosen), then, if still fewer than 10,
   extras. The songs are sorted by name, the artist after it (a long name is cut
   off so the artist stays visible). Before the name
   stand the state symbol, unless all songs of that list (above or below the
@@ -303,10 +307,14 @@ reference, is built by CI on every push to `main`. Python deps:
   without chords. Each choice has a bar with its name that chooses all, which
   tints every option joined below it (`facet()` in `build_site.py`).
   The search and the facets are kept in the address
-  (`?q=nohavica&extras=1&lang=czech&state=review`; `state=all` for all, none
-  for complete) and, for the `♪` of song pages, in
+  (`?q=nohavica&extras=1&lang=czech&state=written`; `state=all` for all, none
+  for done) and, for the `♪` of song pages, in
   `sessionStorage`. Focused on load where there is a mouse
   (not on touch screens, where the keyboard would cover the list).
+- `progress.py [--next | PATH...]` — how far each song is: level, rank and
+  what is left, from its header and the output of `convert.py` (rules in
+  `docs/tab_format.md`, Status). The site uses it; run alone it prints counts
+  of all songs, `--next` the first song that is not done.
 - `difficulty.py` — sorts a song into levels 1 (very easy) to 5 (very hard)
   for the song list, by the score of its chords as written; the formula is
   the one in `transpose.js`, so change both.
@@ -352,7 +360,7 @@ reference, is built by CI on every push to `main`. Python deps:
   schema; edit the schema, never the generated text.
 - `migrate_header.py PATH...` — converts a song written with the old
   `key: value` header (lines, then two blank lines) to YAML, adding the
-  defaults and a `review` status with todo items; skips symlinks and files
+  defaults, unchecked; skips symlinks and files
   that already have YAML. All tabs in the repo already use YAML.
 
 There are no tests. `convert.py` is a minimal, strict parser of the YAML header

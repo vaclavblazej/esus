@@ -5,10 +5,8 @@ capo: 0
 pitch: 0
 tuning: drop D
 status:
-  state: review
-  todo:
-    - check capo and pitch against the recording (defaults)
-    - review the whole tab against the recording
+  checked: [tuning]
+  notes:
     - keep or drop the alternative transcription
 source:
   - url: https://www.youtube.com/watch?v=ZyBIAKABBJc

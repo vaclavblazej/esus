@@ -5,9 +5,9 @@
 Usage: migrate_header.py [--dry-run] PATH...   (files or directories)
 
 Facts stated by the old header are written as stated. capo, pitch and tuning
-that the old header does not state get the defaults 0, 0 and standard, and a
-todo item to check them. Every file gets status 'review' ('incomplete' if the
-old header lists missing parts) with a todo item to review the whole tab.
+that the old header does not state get the defaults 0, 0 and standard; those
+it states are listed in status.checked. Missing parts and remaining work go to
+status.missing and status.notes.
 Anything else not stated is left out so that check_headers.py flags it.
 title/artist come from the filename and files are never renamed. Files that
 already start with '---' and symlinks are skipped.
@@ -70,7 +70,8 @@ FIELD_ORDER = ['title', 'artist', 'composer', 'lyricist', 'capo', 'pitch', 'tuni
 SOURCE_ORDER = ['url', 'author', 'used', 'changes', 'note']
 MEDIA_ORDER = ['url', 'type', 'setting', 'performer', 'release', 'content',
                'capo', 'pitch', 'tuning', 'note']
-STATUS_ORDER = ['state', 'todo']
+CHECKABLE = ('capo', 'pitch', 'tuning', 'key', 'time', 'tempo')
+STATUS_ORDER = ['checked', 'missing', 'notes']
 
 
 def split_name(stem):
@@ -270,16 +271,16 @@ class Header:
         defaulted = [f for f in DEFAULTS if f not in self.data]
         for field in defaulted:
             self.data[field] = DEFAULTS[field]
-        todo = list(self.todo)
-        if defaulted:
-            todo.append(f'check {join_words(defaulted)} against the recording (defaults)')
-        todo.append('review the whole tab against the recording')
-        self.data['status'] = {'state': 'incomplete' if self.todo else 'review', 'todo': todo}
+        absent = [t for t in self.todo if t.lower().startswith('missing ')]
+        status = {
+            'checked': [f for f in CHECKABLE if f in self.data and f not in defaulted],
+            'missing': [t[len('missing '):] for t in absent],
+            'notes': [t for t in self.todo if t not in absent],
+        }
+        status = {k: v for k, v in status.items() if v}
+        if status:
+            self.data['status'] = status
         return self.data
-
-
-def join_words(words):
-    return words[0] if len(words) == 1 else f'{", ".join(words[:-1])} and {words[-1]}'
 
 
 def yaml_scalar(value):
@@ -299,7 +300,7 @@ def emit_mapping(mapping, order, indent, first_prefix=None):
         lead = first_prefix if (i == 0 and first_prefix) else ' ' * indent
         value = mapping[key]
         if isinstance(value, list) and all(not isinstance(v, (dict, list)) for v in value) \
-                and key in ('used',):
+                and key in ('used', 'checked'):
             out.append(f'{lead}{key}: [{", ".join(yaml_scalar(v) for v in value)}]')
         elif isinstance(value, list):
             out.append(f'{lead}{key}:')

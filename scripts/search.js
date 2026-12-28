@@ -1,5 +1,5 @@
 // The song list: filter by title and artist as you type in the top bar's search and by the facets
-// (the tags in data-tags, the state in data-state). Only complete songs are shown at first; when few songs match,
+// (the tags in data-tags, the state in data-state). Only songs that are done are shown at first; when few songs match,
 // those in other states and then extras are listed below them.
 (function () {
   'use strict';

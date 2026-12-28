@@ -4,11 +4,6 @@ artist: Pink Floyd
 capo: 0
 pitch: 0
 tuning: standard
-status:
-  state: review
-  todo:
-    - check capo, pitch and tuning against the recording (defaults)
-    - review the whole tab against the recording
 source:
   - url: https://tabs.ultimate-guitar.com/tab/pink-floyd/is-there-anybody-out-there-tabs-5243
 media:

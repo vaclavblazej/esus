@@ -362,13 +362,14 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .song-buttons button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .25rem .6rem; border: 1px solid var(--border); border-radius: .25rem; background: var(--badge); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
 .song-buttons button:hover { border-color: var(--accent); }
 .song-buttons button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
-/* state symbols: a full circle with a check, a half full one, an empty one */
+/* how far a song is: an empty circle, a half full one, a full one, one with a check */
 .state-dot { --state: #8d857b; position: relative; flex: none; box-sizing: border-box; width: 1rem; height: 1rem; border: 2.5px solid var(--state); border-radius: 50%; }
-.state-dot.state-complete { --state: #3f9142; background: var(--state); }
-.state-dot.state-review { --state: #d99a00; background: none; }
-.state-dot.state-incomplete { background: none; }
-.state-dot.state-complete::after { content: ""; position: absolute; left: 3.5px; top: .5px; width: 3px; height: 6px; border: solid var(--check, #fff); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.state-dot.state-review::after { content: ""; position: absolute; inset: 1.5px; border-radius: 50%; background: linear-gradient(90deg, transparent 50%, var(--state) 50%); }
+.state-dot.state-done { --state: #3f9142; background: var(--state); }
+.state-dot:is(.state-written, .state-checked) { --state: #d99a00; background: none; }
+.state-dot.state-draft { background: none; }
+.state-dot.state-done::after { content: ""; position: absolute; left: 3.5px; top: .5px; width: 3px; height: 6px; border: solid var(--check, #fff); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.state-dot:is(.state-written, .state-checked)::after { content: ""; position: absolute; inset: 1.5px; border-radius: 50%; background: linear-gradient(90deg, transparent 50%, var(--state) 50%); }
+.state-dot.state-checked::after { background: var(--state); }
 /* how hard the chords are: one to three of three rising bars */
 .level { --on: var(--soft); --off: color-mix(in srgb, var(--on) 30%, transparent); position: relative; flex: none; width: 1.1875rem; height: .875rem; }
 /* five bars cut out of a box, colored up to the level (--n) */
@@ -385,9 +386,10 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
   .song-panel[hidden] { display: block; }
 }
 .badge { display: inline-block; padding: 0 .5rem; border-radius: .75rem; font-size: .85rem; font-weight: 600; background: var(--badge); }
-.state-complete { background: var(--ok-bg); color: var(--ok-fg); }
-.state-review { background: var(--review-bg); color: var(--review-fg); }
-.state-incomplete { background: var(--badge); color: var(--soft); }
+.state-done { background: var(--ok-bg); color: var(--ok-fg); }
+.state-written, .state-checked { background: var(--review-bg); color: var(--review-fg); }
+.state-draft { background: var(--badge); color: var(--soft); }
+.progress { margin: .5rem 0 0; }
 .todo { color: var(--soft); }
 .about { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: .75rem 0 0; }
 .about dt { font-weight: 600; }

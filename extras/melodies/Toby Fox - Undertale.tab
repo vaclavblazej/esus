@@ -5,10 +5,7 @@ capo: 1
 pitch: 0
 tuning: standard
 status:
-  state: review
-  todo:
-    - check pitch and tuning against the recording (defaults)
-    - review the whole tab against the recording
+  checked: [capo]
 source:
   - url: http://www.mediafire.com/file/7keaqqdqgkq8tnq/Undertale_Tab_%2528Arrangement_by_Justin_Ly%2529.pdf/file
     note: lovely guitar Arrangement by Justin Ly for the audio above

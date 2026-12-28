@@ -12,24 +12,19 @@
   tap tempo page with a metronome (song pages play their `tempo`), and the
   other pages opening over the open song.
   Details of each feature are in `AGENTS.md`.
-- 191 tabs, all parse and use YAML headers; 15 are `complete`, 168
-  `review`, 8 `incomplete`, so capo/pitch/tuning are mostly defaults.
-- Every tab with chords has a `key`. Guessed keys have a todo to check them.
-- Missing header data: `time` in 172 tabs, `tempo` in 173, `source` in 31,
-  `artist` in 4 Czech folk-like tabs (owner to decide: real artist or
+- All tabs parse and use YAML headers. `python3 scripts/progress.py` counts
+  the songs by level and rank, and what is left in them.
+- Most `capo`/`pitch`/`tuning` values are unchecked defaults, and most keys are
+  guessed from the chords.
+- A few Czech folk-like tabs have no `artist` (owner to decide: real artist or
   `traditional`).
-- Format warnings: 198 sections in 69 songs have lyrics without chords;
-  one song needs a notation for "once on the repeat".
-  42 tabs have a todo to check copied chords.
+- One song needs a notation for "once on the repeat".
 
 ## Next
 
 - Owner reviews songs one by one with the `review-song` skill, driven by
-  each song's `todo`, filling in `time` and `tempo`.
+  what `progress.py` lists for each song, filling in `time` and `tempo`.
 - Site work: pick from To decide.
-- Infer how complete a song is from its properties (missing header fields,
-  unknown chords, lyrics without chords, open `todo`), not just from
-  `status.state`.
 - Add a media field for who uploaded a recording (an official recording
   uploaded by a fan), e.g. `upload: official | unofficial`.
 

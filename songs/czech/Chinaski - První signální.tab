@@ -8,10 +8,7 @@ key: A
 time: 4/4
 tempo: 80
 status:
-  state: review
-  todo:
-    - review the whole tab against the recording
-    - check key (guessed from the chords)
+  checked: [capo, pitch, tuning, time, tempo]
 source:
   - url: https://pisnicky-akordy.cz/chinaski/prvni-signalni
 media:

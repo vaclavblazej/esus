@@ -253,6 +253,10 @@ def is_chord_line(text):
         return bool(unknown_chord(text))
     return bool(spans) or bool(re.search(r'(?<!\S)(?:-+|\?)(?!\S)', GROUP.sub(' ', text)))
 
+NO_CHORDS = 'lyric line(s) without a chord line above'
+# the section label of that warning (progress.py)
+BARE_LYRICS = re.compile(rf'warning: \d+: (\[.*\]): \d+ {re.escape(NO_CHORDS)}')
+
 def check_lyrics(song):
     for section in song.sections:
         if section.label == TABLATURE:
@@ -275,7 +279,7 @@ def check_lyrics(song):
                     missing.append(section.line_no + 1 + i)
             prev = kind
         if missing:
-            song.warn(missing[0], f'{section.label}: {len(missing)} lyric line(s) without a chord line above; add the chords, or "-" where no chords play')
+            song.warn(missing[0], f'{section.label}: {len(missing)} {NO_CHORDS}; add the chords, or "-" where no chords play')
 
 def content(lines):
     lines = [line for line in lines if not line.startswith('+')]

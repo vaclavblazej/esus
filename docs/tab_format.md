@@ -15,7 +15,7 @@ Files are rendered to the [website](https://vaclavblazej.github.io/esus/) by `sc
 | `extras/english/` | English songs the owner likes that few others would look for |
 | `extras/melodies/` | Melody/solo-only arrangements (no full song) |
 
-Work in progress is marked by `status.state` (`review` or `incomplete`) in the header, not by directory.
+How far a song is follows from its header and body (see [Status](#status)), not from its directory.
 
 ---
 
@@ -48,7 +48,7 @@ blank line, then the song body. The machine-readable definition is
 checks files against it (warnings only, each with a suggested fix).
 
 Required fields: `title`, `artist`, `capo`, `pitch`, `tuning`, `time`,
-`tempo`, `status`, `source`. A missing required field is a warning. Optional
+`tempo`, `source`. A missing required field is a warning. Optional
 fields left out mean "not stated".
 
 `time` is the time signature (`4/4`, `3/4`, `6/8`, ...) and `tempo` the beats
@@ -64,19 +64,7 @@ chord stands for the key.
 
 **Never guess a value.** The only exceptions are the defaults `capo: 0`,
 `pitch: 0` and `tuning: standard`, and a `key` guessed from the chords: they
-are allowed while `status.state` is `review` or `incomplete` and a `todo`
-item says to check that field.
-
-`status.state` is one of:
-
-- `review` — filled with default values or not yet checked by a human;
-- `incomplete` — parts are missing or uncertain;
-- `complete` — checked, nothing known to be missing or wrong.
-
-`review` and `incomplete` must list the remaining work in `todo`; `complete`
-has no `todo`. A `capo`, `pitch`, `tuning`, `key`, `time` or `tempo` value is
-*unchecked* when a `todo` item names that field as a word (e.g. `check capo
-and pitch ...`); the website shows its value as unchecked.
+are allowed while `status.checked` does not list that field.
 
 Every `source` entry needs a `url` or a `note` (for example
 `note: by ear from the studio recording`). All other `source` and `media`
@@ -93,9 +81,11 @@ key: Am
 time: 4/4
 tempo: 96
 status:
-  state: incomplete
-  todo:
-    - missing solo & solo chords
+  checked: [capo, pitch, tuning]
+  missing:
+    - solo & solo chords
+  notes:
+    - the rhythm of the bridge is probably wrong
 source:
   - url: https://example.com/example-band/made-up-song-chords
     used: [chords, lyrics]
@@ -113,6 +103,41 @@ media:
 Every field, its allowed values and the checker's fix hints are listed in
 **[tab-header.md](tab-header.md)**, generated from the schema when the website is
 built (not stored in the repository; run `scripts/schema_docs.py` to view it locally).
+
+### Status
+
+`status` holds only what a human knows; all its parts are optional:
+
+- `checked`: what was compared with the recording: any of `capo`, `pitch`,
+  `tuning`, `key`, `time`, `tempo` and `tab` (the whole tab played through),
+  or `[all]`. The website shows the other values as unchecked.
+- `missing`: parts of the song not written down yet.
+- `notes`: open remarks: what to do, doubts, problems with the transcription.
+  Remove a note once it is resolved. Remarks that need no work go to the
+  top-level `notes`.
+
+`scripts/progress.py` works out the rest from the header and the body. The
+level, each needing all of the one before:
+
+| Level | Meaning |
+|---|---|
+| draft | something is missing: a part, chords above lyrics, or a chord is unknown (`?`, `X?`) |
+| written | everything is written down, but not all of it is checked |
+| checked | `source`, `artist`, `capo`, `pitch`, `tuning`, `key`, `time` and `tempo` are filled in and checked |
+| done | the whole tab was played through and no `notes` in `status` are left |
+
+The rank, from 1 to 10, has one point for being in the repository and one for
+each of these, in any order:
+
+1. all lyrics have chords;
+2. no unknown chords and nothing in `missing`;
+3. `source` and `artist` are filled in;
+4. `key` is filled in and checked (a melody without chords needs none);
+5. `capo`, `pitch` and `tuning` are filled in and checked;
+6. `time` is filled in and checked;
+7. `tempo` is filled in and checked;
+8. the whole tab was played through (`tab`);
+9. all of the above, and no `notes` in `status` are left.
 
 ---
 
@@ -276,7 +301,7 @@ A few files embed `|` characters inside lyric lines to mark where chord changes 
 
 Use English notation throughout: **A B C D E F G**.
 
-> **Note on H and mi:** Czech/Slovak sources use `H` for B-natural following the German/Czech convention, `B` for B-flat, and `mi` for minor (`Ami`, `Hmi`). In German notation a plain `B` is B flat, not B natural. Convert them to English notation when adding a tab: `H` → `B`, `mi` → `m` (`Ami` → `Am`, `Hmi` → `Bm`). A plain `B` in a Czech file may mean B flat. Convert it to `Bb` only when the key shows it; otherwise keep it and add a `todo` to check it. The website shows the chords in English or German notation (`H`, and `B` for B flat), as each visitor chooses.
+> **Note on H and mi:** Czech/Slovak sources use `H` for B-natural following the German/Czech convention, `B` for B-flat, and `mi` for minor (`Ami`, `Hmi`). In German notation a plain `B` is B flat, not B natural. Convert them to English notation when adding a tab: `H` → `B`, `mi` → `m` (`Ami` → `Am`, `Hmi` → `Bm`). A plain `B` in a Czech file may mean B flat. Convert it to `Bb` only when the key shows it; otherwise keep it and add a note to `status` to check it. The website shows the chords in English or German notation (`H`, and `B` for B flat), as each visitor chooses.
 
 A chord rename keeps the columns of the later chords on the same line; pad with spaces:
 
@@ -519,4 +544,4 @@ E|---|--3-|----|--1-|
     - label-line chords that look aligned above the first lyric line;
     - a chord line with a token that looks like a misspelled chord (`Fm#`, `Cad2`), so the website does not transpose the line.
 - **Pipe `|` markers:** A small number of files (e.g. Radiohead - Creep, Jason Mraz - I'm Yours) use embedded `|` to mark chord positions without naming chords. These should be converted to standard chord-above-lyrics format.
-- **Old `key: value` headers:** All tabs in the repository use YAML. A song written with free-form `key: value` lines followed by two blank lines can be converted with `scripts/migrate_header.py PATH...`. It adds the defaults and a `review` status; run `scripts/check_headers.py` afterwards to see what still needs filling in.
+- **Old `key: value` headers:** All tabs in the repository use YAML. A song written with free-form `key: value` lines followed by two blank lines can be converted with `scripts/migrate_header.py PATH...`. It adds the defaults, unchecked; run `scripts/check_headers.py` afterwards to see what still needs filling in.

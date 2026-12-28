@@ -1,6 +1,6 @@
 ---
 name: review-song
-description: Help the owner review one song tab towards `complete`. Assess whether the song is well known enough for the collection, prepare suggestions for every todo and missing header field (capo, pitch, tuning, key, time, tempo, source, missing chords), have the owner confirm each, then apply only the confirmed ones. Use when the owner asks to review a song, continue the review, or do the "next song".
+description: Help the owner review one song tab towards the level `done`. Assess whether the song is well known enough for the collection, prepare suggestions for everything that is left and every missing header field (capo, pitch, tuning, key, time, tempo, source, missing chords), have the owner confirm each, then apply only the confirmed ones. Use when the owner asks to review a song, continue the review, or do the "next song".
 ---
 
 # Review a song
@@ -14,20 +14,16 @@ Read `AGENTS.md` and the parts of `docs/tab_format.md` you need before editing.
 ## 1. Pick the song
 
 - If the owner names a song, use it (match the filename loosely).
-- Otherwise take the first tab that isn't `complete`, skipping symlinks:
-
-  ```sh
-  for f in songs/czech/*.tab songs/english/*.tab extras/*/*.tab; do
-    [ -L "$f" ] || grep -q '^  state: complete' "$f" || { echo "$f"; break; }
-  done
-  ```
+- Otherwise take the first tab that isn't done:
+  `python3 scripts/progress.py --next`
 
 ## 2. Gather what's left
 
-- Read the whole tab: header, `status.todo`, `source`, `media`, `notes`.
-- Run `python3 scripts/check_headers.py "FILE"` and
+- Read the whole tab: header, `status`, `source`, `media`, `notes`.
+- Run `python3 scripts/progress.py "FILE"` (level, rank and what is left),
+  `python3 scripts/check_headers.py "FILE"` and
   `python3 scripts/code/convert.py < "FILE" > /dev/null` (warnings on stderr).
-- The work list = the todo items + checker warnings + format warnings.
+- The work list = what is left + checker warnings + format warnings.
 
 ## 3. Does the song belong here?
 
@@ -73,13 +69,13 @@ If you find nothing reliable, say so and leave the item for the owner.
 - **chords missing above lyrics**: suggest chords from the other occurrences
   of the same section in the file, or from the source. Show the exact lines
   with aligned chords.
-- **"check copied chords"** and similar todos: compare with the source and
+- **"chords ... copied automatically"** and similar notes: compare with the source and
   list the differences.
 - **missing artist**: find who wrote/performed it, or suggest `traditional`.
 - **media**: if the tab has no recording, suggest one (the original studio
   version).
-- **"review the whole tab against the recording"**: only the owner can do
-  this by listening. Don't suggest removing it; ask the owner when everything
+- **the whole tab played through** (`tab` in `checked`): only the owner can do
+  this by listening. Don't suggest adding it; ask the owner when everything
   else is done.
 
 ## 5. Present and confirm
@@ -94,12 +90,15 @@ by ear.
 
 - Edit only what the owner confirmed. Follow `AGENTS.md`: keep whitespace and
   chord columns, YAML header order as in other files.
-- Remove each todo item that is now done. Reword a partly done item to what
-  is left.
-- Set `state: complete` (and remove `todo`) only when the owner says the
-  whole tab is checked and nothing is left. If only defaults were checked,
-  keep `review`; if parts are known to be missing, `incomplete`.
-- Run the checker and `convert.py` again; there must be no new warnings.
+- Add each field the owner confirmed to `status.checked`, also when its value
+  stays the same.
+- Remove each item of `status.missing` and `status.notes` that is now done.
+  Reword a partly done item to what is left. Add what the owner says is
+  missing or wrong.
+- Add `tab` to `checked` only when the owner says the whole tab was played
+  through; with all fields checked too, write `checked: [all]`.
+- Run `progress.py`, the checker and `convert.py` again; there must be no new
+  warnings.
 - Show `git diff --stat` and a short summary. Don't commit.
 
 Then offer the next song.

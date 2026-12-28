@@ -6,9 +6,7 @@ pitch: 0
 tuning: standard
 key: C
 status:
-  state: review
-  todo:
-    - check capo and pitch against the recording (defaults)
+  checked: [tuning, key, tab]
 media:
   - url: https://www.youtube.com/watch?v=jIPwzMgPVqE
     type: audio

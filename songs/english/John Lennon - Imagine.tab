@@ -6,13 +6,10 @@ pitch: 0
 tuning: standard
 key: C
 status:
-  state: incomplete
-  todo:
-    - missing some chords
-    - check capo, pitch and tuning against the recording (defaults)
-    - review the whole tab against the recording
+  missing:
+    - some chords
+  notes:
     - chords in 2nd [Verse], 3rd [Verse] copied automatically from 1st [Verse] (same number of lines, placed by word position); check them against the recording
-    - check key (guessed from the chords)
 source:
   - url: https://tabs.ultimate-guitar.com/tab/john-lennon/imagine-tabs-113438
   - url: https://www.youtube.com/watch?v=UbybB9Cayvk

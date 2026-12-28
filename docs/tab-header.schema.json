@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "tab-header.schema.json",
   "title": "Tab header",
-  "description": "YAML front matter at the top of a .tab file. Required fields produce a warning when missing. An optional field that is omitted means 'unknown'. capo, pitch and tuning may hold a default value (0, 0, standard) only while status.state is 'review' or 'incomplete' and a todo item says to check them.",
+  "description": "YAML front matter at the top of a .tab file. Required fields produce a warning when missing. An optional field that is omitted means 'unknown'. capo, pitch and tuning may hold a default value (0, 0, standard) only while status.checked does not list them.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,6 @@
     "tuning",
     "time",
     "tempo",
-    "status",
     "source"
   ],
   "properties": {
@@ -49,19 +48,19 @@
       "type": "integer",
       "minimum": 0,
       "title": "Capo",
-      "description": "Capo fret the tab is written for. 0 = no capo. The default 0 is allowed only with status 'review' or 'incomplete' and a todo item to check it.",
+      "description": "Capo fret the tab is written for. 0 = no capo. The default 0 is allowed only while status.checked does not list it.",
       "x-fix": "add \"capo: N\" with the fret number, or \"capo: 0\" if played without capo"
     },
     "pitch": {
       "type": "integer",
       "title": "Pitch",
-      "description": "Semitone offset of the whole guitar relative to the tuning, as if the capo were at this fret. -1 = every string one semitone down (e.g. Eb standard). 0 = no offset. The default 0 is allowed only with status 'review' or 'incomplete' and a todo item to check it.",
+      "description": "Semitone offset of the whole guitar relative to the tuning, as if the capo were at this fret. -1 = every string one semitone down (e.g. Eb standard). 0 = no offset. The default 0 is allowed only while status.checked does not list it.",
       "x-fix": "add \"pitch: 0\" if the song sounds as written, or \"pitch: -1\" etc. if all strings must be tuned down/up to match the recording"
     },
     "tuning": {
       "type": "string",
       "title": "Tuning",
-      "description": "Tuning of the strings relative to each other, before applying pitch: 'standard', 'drop D', 'DADGAD', ... The default 'standard' is allowed only with status 'review' or 'incomplete' and a todo item to check it.",
+      "description": "Tuning of the strings relative to each other, before applying pitch: 'standard', 'drop D', 'DADGAD', ... The default 'standard' is allowed only while status.checked does not list it.",
       "examples": [
         "standard",
         "drop D",
@@ -105,43 +104,81 @@
     "status": {
       "type": "object",
       "title": "Status",
-      "description": "How far the tab is checked. 'review' and 'incomplete' must list the remaining work in todo; 'complete' must have an empty todo (the checker warns otherwise).",
+      "description": "What a human knows about the state of the tab. Everything else (the level, the rank from 1 to 10 and what is left to do) is worked out by scripts/progress.py. Leave status out when there is nothing to say.",
       "additionalProperties": false,
-      "required": [
-        "state"
-      ],
-      "x-fix": "add \"status:\" with \"state: review\" and a \"todo:\" list (or \"state: complete\" once a human checked the whole tab)",
+      "x-fix": "write \"status:\" with any of \"checked:\", \"missing:\" and \"notes:\"",
       "properties": {
-        "state": {
-          "title": "State",
-          "oneOf": [
-            {
-              "const": "complete",
-              "title": "Complete",
-              "description": "Checked by a human; nothing known to be missing or wrong."
-            },
-            {
-              "const": "incomplete",
-              "title": "Incomplete",
-              "description": "Parts are missing or uncertain; listed in todo."
-            },
-            {
-              "const": "review",
-              "title": "Review",
-              "description": "Filled with default values or not yet checked by a human; what to check is listed in todo."
-            }
-          ],
-          "x-fix": "set \"state: complete\", \"state: incomplete\" or \"state: review\"",
-          "description": "Whether the tab is checked and whether anything is known to be missing or wrong."
-        },
-        "todo": {
+        "checked": {
           "type": "array",
-          "title": "To do",
-          "description": "What has to be done or checked for the tab to be complete. A capo, pitch or tuning field named as a word in an item (e.g. 'check capo and pitch') is shown as unchecked on the website.",
+          "title": "Checked",
+          "minItems": 1,
+          "description": "What a human compared with the recording. A field that is not listed is shown as unchecked on the website.",
+          "x-fix": "list what was checked, e.g. \"checked: [capo, tuning]\" or \"checked: [all]\", or leave it out",
+          "items": {
+            "oneOf": [
+              {
+                "const": "all",
+                "title": "All",
+                "description": "Everything below; the usual value of a finished song."
+              },
+              {
+                "const": "capo",
+                "title": "Capo",
+                "description": "The capo is the one of the recording."
+              },
+              {
+                "const": "pitch",
+                "title": "Pitch",
+                "description": "The pitch is the one of the recording."
+              },
+              {
+                "const": "tuning",
+                "title": "Tuning",
+                "description": "The tuning is the one of the recording."
+              },
+              {
+                "const": "key",
+                "title": "Key",
+                "description": "The key is right for the chords as written."
+              },
+              {
+                "const": "time",
+                "title": "Time",
+                "description": "The time signature was counted from the recording."
+              },
+              {
+                "const": "tempo",
+                "title": "Tempo",
+                "description": "The tempo was measured from the recording."
+              },
+              {
+                "const": "tab",
+                "title": "Tab",
+                "description": "The whole tab (chords, lyrics, order of sections) was played through with the recording."
+              }
+            ],
+            "x-fix": "use one of: all, capo, pitch, tuning, key, time, tempo, tab"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "title": "Missing",
+          "minItems": 1,
+          "description": "Parts of the song that are not written down yet, e.g. 'solo'. Lyrics without chords and unknown chords (?) are found by the scripts, so they need not be listed.",
           "items": {
             "type": "string"
           },
-          "x-fix": "list each missing or uncertain part as a line \"- ...\""
+          "x-fix": "list each missing part as a line \"- ...\", or leave it out"
+        },
+        "notes": {
+          "type": "array",
+          "title": "Notes",
+          "minItems": 1,
+          "description": "Open remarks: what to do, doubts, problems with the transcription. The song is not done until they are resolved and removed. Remarks that need no work belong in the top-level notes.",
+          "items": {
+            "type": "string"
+          },
+          "x-fix": "write each note as a line \"- ...\", or leave it out"
         }
       }
     },
@@ -167,7 +204,7 @@
     "notes": {
       "type": "array",
       "title": "Notes",
-      "description": "Free-text remarks about the song or the tab. Remaining work belongs in status.todo instead.",
+      "description": "Free-text remarks about the song or the tab. What still has to be done or solved belongs in status.notes instead.",
       "items": {
         "type": "string"
       },

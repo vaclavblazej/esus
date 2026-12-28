@@ -131,14 +131,11 @@ def check_file(path, schema):
         checker.warn('artist', f'{data["artist"]!r} does not match filename artist {artist!r}',
                      'make the artist and the filename agree (rename the file or fix the artist)', 'name mismatch')
     status = data.get('status')
-    if isinstance(status, dict):
-        if status.get('state') in ('incomplete', 'review') and not status.get('todo'):
-            checker.warn('status.todo', f'{status["state"]} but nothing listed',
-                         'list what is missing or must be checked under "todo:"', f'{status["state"]} without todo')
-        if status.get('state') == 'complete' and status.get('todo'):
-            checker.warn('status.state', 'complete but todo is not empty',
-                         'set "state: review" or "state: incomplete", or remove the finished todo items',
-                         'complete with todo')
+    checked = status.get('checked') if isinstance(status, dict) else None
+    for field in checked if isinstance(checked, list) else ():
+        if field in schema['properties'] and field not in data:
+            checker.warn('status.checked', f'{field} is listed but the header has no {field}',
+                         f'add "{field}:" or remove it from "checked:"', 'checked but missing')
     return checker.warnings
 
 

@@ -1,8 +1,8 @@
 """Render the YAML header of a .tab file as the block on top of its song page.
 
-A capo, pitch or tuning value is "unchecked" when a status.todo item names
-that field as a word. Labels and the fixed values of the schema are
-translated (i18n.py); free text, such as notes and todo items, stays as written.
+A playing value is "unchecked" until status.checked names its field; that, the
+level, the rank and what is left come from progress.py. Labels and the fixed values of the schema are
+translated (i18n.py); free text, such as notes, stays as written.
 """
 
 import re
@@ -11,6 +11,7 @@ from urllib.parse import quote, urlsplit
 
 import i18n
 import yaml
+from progress import MAX_RANK
 
 PLAYING = ('capo', 'pitch', 'tuning', 'key', 'time', 'tempo')
 # highlighted, hidden when 0
@@ -18,8 +19,6 @@ SHIFTS = ('capo', 'pitch')
 SKIP = ('title', 'artist', 'status') + PLAYING
 # shown under How to play; the rest goes to Info
 HOW = ('notes',)
-# state: string key of its label
-STATES = {'complete': 'state.complete', 'review': 'state.review', 'incomplete': 'state.incomplete'}
 PLAIN = ('type', 'setting', 'release', 'content', 'note')
 
 
@@ -29,11 +28,6 @@ def front_matter(text):
         return {}
     data = yaml.safe_load('\n'.join(lines[1:lines.index('---', 1)]))
     return data if isinstance(data, dict) else {}
-
-
-def unchecked_fields(data, todo):
-    return {key for key in PLAYING if key in data
-            if any(re.search(rf'\b{re.escape(str(key))}\b', item, re.IGNORECASE) for item in todo)}
 
 
 def text(value):
@@ -48,10 +42,16 @@ def translated(key, value):
     return ', '.join(map(one, value)) if isinstance(value, list) else one(value)
 
 
-def badge(state):
-    key = STATES.get(state)
-    label = i18n.tag('span', key) if key else escape(state)
-    return f'<span class="badge state-{escape(state)}">{label}</span>'
+def badge(level):
+    return i18n.tag('span', f'state.{level}', f' class="badge state-{level}"')
+
+
+def left(progress):
+    """What is left to do: found by the scripts, then written in status."""
+    items = [i18n.tag('li', key, **args) for key, args in progress.todo]
+    items += [f'<li>{i18n.tag("span", "todo.missing")} <span lang="en">{escape(m)}</span></li>' for m in progress.missing]
+    items += [f'<li lang="en">{escape(n)}</li>' for n in progress.notes]
+    return ['<ul class="todo">' + ''.join(items) + '</ul>'] if items else []
 
 
 def link(url):
@@ -106,12 +106,10 @@ def playing_value(key, value):
 KEY_CLASS = ' class="key"'
 
 
-def render(data, chords=False, links='', tablature=''):
-    """chords: the tab has chords; chords.js draws them and bars.js their beats, when time is known.
+def render(data, progress, chords=False, links='', tablature=''):
+    """progress: from progress.py. chords: the tab has chords; chords.js draws them and bars.js their beats, when time is known.
     links: HTML put at the end of Info. tablature: HTML of the [Tablature] block, for How to play."""
-    status = data.get('status') if isinstance(data.get('status'), dict) else {}
-    todo = [str(t) for t in status.get('todo') or []]
-    unchecked = unchecked_fields(data, todo)
+    unchecked = progress.unchecked
 
     def mark(key):
         return ' ' + i18n.tag('span', 'song.unchecked', ' class="unchecked"') if key in unchecked else ''
@@ -134,7 +132,6 @@ def render(data, chords=False, links='', tablature=''):
                         + i18n.tag('a', 'play.tapTempo', f' class="tap-tempo" href="../tempo.html{query}"') + '</span>')
         if k == 'key' and chords:
             play.append('<div class="transpose"></div>')  # filled by transpose.js
-    state = str(status.get('state', 'unknown'))
 
     def about(keys):
         rows = [f'{label(k)}<dd>{value_html(data[k])}</dd>' for k in keys]
@@ -147,14 +144,13 @@ def render(data, chords=False, links='', tablature=''):
     if tablature:
         how.append(tablature)
     how += about([k for k in HOW if k in data])
-    info = [badge(state)]
-    if todo:
-        info.append('<ul class="todo" lang="en">' + ''.join(f'<li>{escape(t)}</li>' for t in todo) + '</ul>')
+    rank = i18n.tag('span', 'song.rank', ' class="muted"', v=progress.rank, max=MAX_RANK)
+    info = [f'<p class="progress">{badge(progress.level)} {rank}</p>', *left(progress)]
     info += about([k for k in data if k not in SKIP + HOW])
     info.append(links)
 
     # panels.js opens the panels with the buttons
-    dot = f'<span class="state-dot state-{escape(state)}"><span class="visually-hidden">{badge(state)}</span></span>'
+    dot = f'<span class="state-dot state-{progress.level}"><span class="visually-hidden">{badge(progress.level)}</span></span>'
     panels = [('how', how, ''), ('info', info, dot)]
     buttons = ''.join(f'<button type="button" aria-expanded="false" aria-controls="song-{name}">'
                       f'{i18n.tag("span", f"song.{name}")}{extra}</button>' for name, content, extra in panels if content)

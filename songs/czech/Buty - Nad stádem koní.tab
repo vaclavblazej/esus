@@ -8,7 +8,7 @@ key: D
 time: 6/4
 tempo: 144
 status:
-  state: complete
+  checked: [all]
 source:
   - url: https://pisnicky-akordy.cz/buty/nad-stadem-koni
 media:
