@@ -3,8 +3,14 @@ title: Kometa
 artist: Jaromír Nohavica
 capo: 0
 pitch: 0
+tempo: 76
+time: 4/4
 tuning: standard
 key: Am
+status:
+  checked: [tempo, pitch, capo, tuning, key, time]
+  note:
+    - time is further split into 3
 source:
   - url: https://pisnicky-akordy.cz/jarek-nohavica/kometa
 media:
@@ -12,7 +18,7 @@ media:
     setting: live
 ---
 
-[Verse]
+[Verse 1]
     Am
     Spatřil jsem kometu oblohou letěla,
     Am
@@ -22,9 +28,14 @@ media:
     C.                   E7.
     v očích mi zbylo jen pár žlutých penízků.
 
+[Verse 2]
+    Am
     Penízky ukryl jsem do hlíny pod dubem,
+    Am
     až příště přiletí, my už tu nebudem,
+    Dm.               G7.
     my už tu nebudem, ach pýcho marnivá,
+    C.                   E7.
     spatřil jsem kometu, chtěl jsem jí zazpívat.
 
 [Chorus]
@@ -34,38 +45,66 @@ media:
     o smrti se kterou smířit nejde se
     Am              Dm
     o lásce o zradě o světě
-    E7                                    Am. Dm. E7
+    E7                                    Am.
     a o všech lidech co kdy žili na téhle planetě
+    Dm. E7
 
-[Verse] Am Am Dm. G7. C. E7.
+[Verse 3]
+    Am
     Na hvězdném nádraží cinkají vagóny
+    Am
     pan Kepler rozepsal nebeské zákony
+    Dm.                G7.
     hledal až nalezl v hvězdářských triedrech
+    C.                  E7.
     tajemství která teď neseme na bedrech
 
+[Verse 4]
+    Am
     Velká a odvěká tajemství přírody
+    Am
     že jenom z člověka člověk se narodí
+    Dm.                G7.
     že kořen s větvemi ve strom se spojuje
+    C.                 E7.
     krev našich nadějí vesmírem putuje
 
-[Chorus]  (whistling)  Am Dm G7 C. E7.  Am Dm E7 Am. Dm.  E7 Am. D.
+[Chorus]  (whistling)
+    Am Dm
+    G7 C. E7.
+    Am Dm
+    E7 Am. Dm.
+    E7 Am. D.
 
-[Verse] Am Am Dm. G7. C. E7.
+[Verse 5]
+    Am
     Spatřil jsem kometu byla jak reliéf
+    Am
     zpod rukou umělce který už nežije
+    Dm.                 G7.
     šplhal jsem do nebe chtěl jsem ji osahat
+    C.                   E7.
     marnost mě vysvlékla celého donaha
 
+[Verse 6]
+    Am
     Jak socha Davida z bílého mramoru
+    Am
     stál jsem a hleděl jsem hleděl jsem nahoru
+    Dm.               G7.
     až příště přiletí ach pýcho marnivá
+    C.                   E7.
     my už tu nebudem ale jiný jí zazpívá
 
-[Chorus]  Am Dm G7 C. E7.  Am Dm E7 Am. Dm.  E7 Am. D.
+[Chorus]
+    Am             Dm
     O vodě o trávě o lese
+    G7                       C.       E7.
     o smrti se kterou smířit nejde se
+    Am              Dm
     o lásce o zradě o světě
-    bude to písnička o nás a kometě
+    E7                        Am.
+    bude to písnička o nás  a kometě
 
 
 [Tablature]
