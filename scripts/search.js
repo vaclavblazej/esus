@@ -63,10 +63,9 @@
     main.forEach(function (item) { item.li.hidden = false; list.append(item.li); });
     below.forEach(function (item) { item.li.hidden = false; more.append(item.li); });
     var shown = main.concat(below);
-    // the language is shown when it differs among the songs, the state unless it is the chosen one
-    var oneLang = shown.every(function (item) { return item.lang === shown[0].lang; });
+    // the language, state and difficulty are shown unless they are the only one chosen
     [[list, main], [more, below]].forEach(function (part) {
-      part[0].classList.toggle('one-lang', oneLang);
+      part[0].classList.toggle('chosen-lang', lang.length === 1);
       part[0].classList.toggle('chosen-level', level.length === 1);
       part[0].classList.toggle('no-extras', !part[1].some(function (item) { return item.extra; }));
       part[0].classList.toggle('chosen-state', states.length === 1 && part[1].every(inState));

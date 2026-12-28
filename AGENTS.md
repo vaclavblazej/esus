@@ -317,8 +317,8 @@ reference, is built by CI on every push to `main`. Python deps:
   extras. The songs are sorted by name, the artist after it (a long name is cut
   off so the artist stays visible). Before the name
   stand the state symbol, unless all songs of that list (above or below the
-  line) are in the chosen state, and the language code (`CS`) when the
-  languages of the songs shown differ (`♪` for melodies, which have none),
+  line) are in the chosen state, and the language code (`CS`) unless
+  one language is chosen (`♪` for melodies, which have none),
   bars for how hard its chords are, unless a difficulty is chosen, and `+`
   for extras, as on the Extras toggle.
   The difficulty choice (all or levels 1–5; a level also chooses the lower ones,

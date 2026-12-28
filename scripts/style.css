@@ -328,7 +328,7 @@ ul.songs a:hover .by { color: inherit; }
 .lang-code.melody { font-size: 1.05rem; line-height: .98rem; }
 .extra-mark { flex: none; width: .6rem; text-align: center; font-weight: 700; text-decoration: none; }
 ul.songs .extra-mark { margin: 0 -.15rem; color: var(--accent); }
-.one-lang .lang-code, .chosen-state .state-dot, .chosen-level .level, .no-extras .extra-mark { display: none; }
+.chosen-lang .lang-code, .chosen-state .state-dot, .chosen-level .level, .no-extras .extra-mark { display: none; }
 /* the names and the artists in two columns */
 @media (min-width: 40rem) {
   ul.songs .song-name { flex: none; box-sizing: border-box; width: 20rem; padding-right: 1rem; }
