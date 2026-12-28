@@ -3,6 +3,7 @@ title: Bratříčku Zavírej Vrátka
 artist: Karel Kryl
 capo: 4
 pitch: 0
+time: 4/4
 tuning: standard
 key: Em
 status:
@@ -14,13 +15,20 @@ source:
   - url: "https://pisnicky-akordy.cz/karel-kryl/bratricku-zavirej-vratka#"
 ---
 
-[Verse 1]  Em; G' D; B'  C B7
+[Verse 1]
+    Em;                             G'
     Bratříčku, nevzlykej, to nejsou bubáci,
+    D;                                B'
     vždyť už jsi velikej, to jsou jen vojáci,
+    C                                     B7
     přijeli v hranatých železných maringotkách.
-[Verse 2]  Em; G' D; B'  C B7
+
+[Verse 2]
+    Em;                       G'
     Se slzou na víčku hledíme na sebe,
+    D;                               B'
     buď se mnou, bratříčku, bojím se o tebe
+    C                                         B7
     na cestách klikatých, bratříčku, v polobotkách.
 
 [Chorus]  {Em. Bm'}' [8x]  {Em. Bm'}' C' Em' C' Em' Bm.
@@ -33,7 +41,8 @@ source:
     Bratříčku, nevzlykej, neplýtvej slzami,
     nadávky polykej a šetři silami,
     nesmíš mi vyčítat, jestliže nedojdeme.
-[Verse]  Em; G' D; B'  C B7
+
+[Verse 4]  Em; G' D; B'  C B7
     Nauč se písničku, není tak složitá,
     opři se, bratříčku, cesta je rozbitá,
     budeme klopýtat, zpátky už nemůžeme.

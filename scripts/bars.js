@@ -5,15 +5,30 @@
   var box = document.querySelector('.song-bars');
   if (!box) return;
   var HALF_BEATS = { '.': 4, ';': 6, "'": 2, '"': 1 };
+  // parts of a half beat, so that every chord in a tuplet ("4/3" half beats) has a whole length
+  var UNIT = Array.from(document.querySelectorAll('pre [data-length]')).reduce(function (unit, node) {
+    var parts = +(node.dataset.length.split('/')[1] || 1);
+    var a = unit;
+    for (var b = parts, rest; b; b = rest) {
+      rest = a % b;
+      a = b;
+    }
+    return unit / a * parts;
+  }, 1);
   var BEATS = parseInt(box.dataset.beats, 10);
-  var BAR = BEATS * 2; // in half beats, like all lengths here
+  var BAR = BEATS * 2 * UNIT; // in UNITs of a half beat, like all lengths here
   var ROW = BEATS > 4 ? 2 : 4; // bars in a row
 
-  // the lines of a section: { chords: [{ name, rest, size, strums }], times }
+  // the lines of a section: { chords: [{ name, rest, size }], times }
   function readLines(section) {
-    var lines = [{ chords: [], times: 1 }];
+    var lines = [[{ chords: [], times: 1 }]]; // each as parts, which end with a count
+    function part() {
+      var line = lines[lines.length - 1];
+      return line[line.length - 1];
+    }
     var last = null;
     var lastChord = null;
+    var fixed = false; // in a tuplet, whose suffixes only give the ratios
     var walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       var text = walker.currentNode.textContent;
@@ -27,26 +42,45 @@
       }
       lastChord = chord;
       if (kind.contains('chord') || kind.contains('rest')) {
-        last = { name: text, rest: kind.contains('rest'), size: BAR, strums: 0 };
-        lines[lines.length - 1].chords.push(last);
+        var node = chord || walker.currentNode.parentNode;
+        var parts = node.dataset.length && node.dataset.length.split('/');
+        last = { name: text, rest: kind.contains('rest'), size: parts ? parts[0] * UNIT / (parts[1] || 1) : BAR };
+        fixed = !!parts;
+        if (part().chords.length && part().times > 1) lines[lines.length - 1].push({ chords: [], times: 1 });
+        part().chords.push(last);
       } else if (kind.contains('dur')) {
-        if (last) last.size = Array.from(text).reduce(function (sum, c) { return sum + HALF_BEATS[c]; }, 0);
-      } else if (kind.contains('strums')) {
-        if (last) last.strums = +text.slice(1);
+        if (last && !fixed) last.size = UNIT * Array.from(text).reduce(function (sum, c) { return sum + HALF_BEATS[c]; }, 0);
       } else if (kind.contains('skipped-chord')) {
         last = null;
       } else {
-        text.split('\n').forEach(function (part, i) {
-          if (i) lines.push({ chords: [], times: 1 });
-          var times = /\[(\d+)x\]/.exec(part);
-          if (times) lines[lines.length - 1].times = +times[1];
+        text.split('\n').forEach(function (words, i) {
+          if (i) lines.push([{ chords: [], times: 1 }]);
+          var times = /\[(\d+)x\]/.exec(words);
+          if (times) part().times = +times[1];
         });
       }
     }
     // a lone "-" is a line without chords, not a bar of rest
     return lines.filter(function (line, i) {
-      return line.chords.some(function (c) { return !c.rest; }) || (i === 0 && line.times > 1);
+      return line.some(function (p) { return p.chords.some(function (c) { return !c.rest; }); }) || (i === 0 && line[0].times > 1);
+    }).flatMap(splitCounts);
+  }
+
+  // the parts of a line as lines of their own, or written out in one when a repeated part is not whole bars
+  function splitCounts(parts) {
+    var start = 0;
+    var whole = parts.every(function (p) {
+      var size = length(p.chords);
+      var fits = p.times === 1 || (start % BAR === 0 && size % BAR === 0);
+      start += size * p.times;
+      return fits;
     });
+    if (whole || parts.length === 1) return parts;
+    var chords = [];
+    parts.forEach(function (p) {
+      for (var i = 0; i < p.times; i++) chords = chords.concat(p.chords);
+    });
+    return [{ chords: chords, times: 1 }];
   }
 
   function length(chords) {
@@ -64,7 +98,7 @@
           room = BAR;
         }
         var size = Math.min(left, room);
-        bars[bars.length - 1].push({ name: c.name, rest: c.rest, size: size, tied: tied, strums: c.strums * size / c.size });
+        bars[bars.length - 1].push({ name: c.name, rest: c.rest, size: size, tied: tied });
         left -= size;
         room -= size;
       }
@@ -180,22 +214,15 @@
     var node = el('span', 'song-bar');
     node.style.setProperty('--size', size);
     bar.forEach(function (c) {
-      var chord = el('span', 'bar-chord' + (c.rest ? ' silent' : '') + (c.tied ? ' tied' : ''), c.rest ? '–' : '');
+      var chord = el('span', 'bar-chord' + (c.rest ? ' silent' : '') + (c.tied ? ' tied' : '') + (c.size < UNIT ? ' short' : ''), c.rest ? '–' : '');
       if (!c.rest) chord.append(c.tied ? '(' : '', window.chordName(c.name), c.tied ? ')' : '');
       chord.style.gridColumn = 'span ' + c.size;
-      // a mark for each strum, spread evenly over the chord
-      if (c.strums >= 1 && c.strums % 1 === 0) {
-        var strums = el('span', 'bar-strums');
-        strums.setAttribute('role', 'img');
-        strums.setAttribute('aria-label', i18n.t('beats.strums', { n: c.strums, s: c.strums }));
-        for (var n = 0; n < c.strums; n++) strums.append(el('span'));
-        chord.append(strums);
-      }
       node.append(chord);
     });
-    for (var beat = 1; beat <= Math.ceil(size / 2); beat++) {
+    for (var beat = 1; beat <= Math.ceil(size / (2 * UNIT)); beat++) {
       var count = el('span', 'bar-beat', String(beat));
       count.setAttribute('aria-hidden', 'true');
+      count.style.gridColumn = 'span ' + 2 * UNIT;
       node.append(count);
     }
     return node;

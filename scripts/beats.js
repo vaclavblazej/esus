@@ -3,6 +3,21 @@
   'use strict';
   var HALF_BEATS = { '.': 4, ';': 6, "'": 2, '"': 1 };
 
+  // the length of a chord in a tuplet, in half beats as a fraction ("4/3")
+  function tupletBeats(length) {
+    var parts = length.split('/');
+    var top = +parts[0];
+    var bottom = 2 * (parts[1] || 1);
+    if (top * 2 % bottom === 0) return beats(top * 2 / bottom);
+    if (top % 2 === 0) {
+      top /= 2;
+      bottom /= 2;
+    }
+    var whole = Math.floor(top / bottom);
+    var s = (whole ? whole + ' ' : '') + top % bottom + '/' + bottom;
+    return whole ? i18n.t('beats.count', { n: top / bottom, s: s }) : i18n.t('beats.part', { s: s });
+  }
+
   function beats(halves) {
     if (halves === 1) return i18n.t('beats.half');
     return i18n.t('beats.count', { n: halves / 2, s: Math.floor(halves / 2) + (halves % 2 ? '½' : '') });
@@ -11,8 +26,8 @@
   var mouse = false;
 
   function target(node) {
-    var el = node && node.closest && node.closest('pre .chord, pre .rest, pre .dur, pre .strums');
-    while (el && el.matches('.dur, .strums')) {
+    var el = node && node.closest && node.closest('pre .chord, pre .rest, pre .dur');
+    while (el && el.matches('.dur')) {
       el = el.parentNode.classList.contains('gap') ? el.parentNode : el;
       el = el.previousElementSibling;
     }
@@ -25,13 +40,11 @@
     if (next && next.classList.contains('gap')) next = next.firstElementChild;
     var mark = next && next.classList.contains('dur') ? next.textContent : '';
     var rest = el.classList.contains('rest');
-    var last = mark ? next.nextElementSibling : next;
-    var count = last && last.classList.contains('strums') ? last.textContent : '';
-    var strums = count ? ', ' + i18n.t('beats.strums', { n: +count.slice(1), s: count.slice(1) }) : '';
-    if (!mark) return { chord: el.textContent, mark: count, text: i18n.t(rest ? 'beats.restWhole' : 'beats.whole') + strums };
+    var length = el.dataset.length;
+    if (!mark && !length) return { chord: el.textContent, mark: '', text: i18n.t(rest ? 'beats.restWhole' : 'beats.whole') };
     var halves = Array.from(mark).reduce(function (sum, c) { return sum + HALF_BEATS[c]; }, 0);
-    var args = { chord: el.textContent, beats: beats(halves) };
-    return { chord: el.textContent, mark: mark + count, text: i18n.t(rest ? 'beats.rest' : 'beats.chord', args) + strums };
+    var args = { chord: el.textContent, beats: length ? tupletBeats(length) : beats(halves) };
+    return { chord: el.textContent, mark: length ? '' : mark, text: i18n.t(rest ? 'beats.rest' : 'beats.chord', args) };
   }
 
   function hide() {

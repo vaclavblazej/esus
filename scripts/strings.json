@@ -296,14 +296,11 @@
   "beats.restWhole": {"en": "rest for a whole bar", "cs": "pauza na celý takt"},
   "beats.chord": {"en": "{chord} for {beats}", "cs": "{chord} na {beats}"},
   "beats.rest": {"en": "rest for {beats}", "cs": "pauza na {beats}"},
+  "beats.part": {"en": "{s} of a beat", "cs": "{s} doby"},
   "beats.half": {"en": "half a beat", "cs": "půl doby"},
   "beats.count": {
     "en": {"one": "{s} beat", "other": "{s} beats"},
     "cs": {"one": "{s} dobu", "few": "{s} doby", "many": "{s} doby", "other": "{s} dob"}
-  },
-  "beats.strums": {
-    "en": {"one": "{s} strum", "other": "{s} even strums"},
-    "cs": {"one": "{s} úder", "few": "{s} stejně dlouhé údery", "many": "{s} úderu", "other": "{s} stejně dlouhých úderů"}
   },
 
   "suggest.button": {"en": "Suggest a change", "cs": "Navrhnout změnu"},

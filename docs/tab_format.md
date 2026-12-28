@@ -267,7 +267,7 @@ Chord names sit on their own line, horizontally aligned above the syllable where
     Darkness creeping in from the side
 ```
 
-A chord line holds only chords and fillers: duration suffixes, strum counts (`*3`), `?`, `*`, `+`,
+A chord line holds only chords and fillers: duration suffixes, tuplets (`{F F F}.`), `?`, `*`, `+`,
 a lone run of `|` or `-`, and notes in `()`, `[]` or `{}` such as `[2x]` or
 `(quietly)`. The website transposes the chords of chord lines and label lines;
 a line with any other word is not transposed. Chords above ASCII tab lines and
@@ -382,17 +382,25 @@ Am.C.       ← Am for 2 beats, C for 2 beats (one bar of 4/4)
 Am;C'       ← Am for 3 beats, then C for 1 beat
 ```
 
-### Strum counts
+### Tuplets
 
-`*N` (2 to 19) after a chord and its duration suffix means N even strums within
-that length. Write it only where the strums matter for how the song is played;
-without it, the strumming is up to the player.
+`{...}` with a duration suffix after it squeezes (or stretches) the chords and
+rests inside to that length. The lengths inside only give the ratios: they are
+added up and scaled to fill the length after the brace. A chord without a suffix
+counts as a whole bar inside, and braces without a suffix last a whole bar.
+Tuplets cannot be nested.
 
 ```
-F.*3        ← F for 2 beats, 3 even strums (a triplet)
-Gm.*2       ← Gm for 2 beats, 2 strums
-F*4         ← F for a whole bar, 4 strums
-F'F"F"      ← uneven strums: write each one as a chord of its own
+{Em. Bm'}'  ← 1 beat in total, split 2 : 1: Em for 2/3 of a beat, Bm for 1/3
+{F F F}.    ← 2 beats in total, 3 even strums of F (a triplet)
+```
+
+Write each strum as a chord of its own, and only where the strums matter for how
+the song is played; otherwise the strumming is up to the player:
+
+```
+Gm'Gm'      ← Gm for 2 beats, 2 strums
+F'F"F"      ← uneven strums
 ```
 
 ---
@@ -409,7 +417,12 @@ a label line, including a repeat label:
 ```
 
 After label chords, `[Nx]` repeats the chord pattern; on a label without chords
-it repeats the whole section.
+it repeats the whole section. In the middle of a line it repeats only the chords
+before it, back to the previous count or the start of the line:
+
+```
+[Verse] Am Em [3x]  Dm G    ← Am Em three times, then Dm G once
+```
 
 This is the only spelling of a count. Do not write `[2x repeat Chorus]`,
 `[repeat Chorus 2x]`, `[Chorus 2x]` or `(4x)`.

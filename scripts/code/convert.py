@@ -4,6 +4,7 @@
 
 import re
 import sys
+from fractions import Fraction
 from html import escape
 from itertools import groupby
 from pathlib import Path
@@ -23,9 +24,7 @@ COUNT_IN_LABEL = re.compile(r'(?<!\w)(\d+\s*[xX×]|[xX×]\s*\d+)(?!\w)')
 COUNT_IN_PARENS = re.compile(r'\(\s*(\d+\s*[xX×]|[xX×]\s*\d+)\s*\)')
 # a chord name: root, quality, optional bass ("C#m7", "Am(maj7)", "D6/9", "F#/C#")
 CHORD_NAME = r"[A-G][#b]?(?:maj|min|dim|aug|sus|add|-dim|[mM]|[#b]?\d+)*(?:\((?:maj|add|sus|[#b]|\d)+\))?(?:/(?:[A-G][#b]?|\d+))?"
-# how many even strums a chord has ("F.*3")
-STRUMS = r"\*(?:[2-9]|1\d)(?!\d)"
-CHORD_ITEM = re.compile(rf"(?P<chord>{CHORD_NAME})(?![\w#])|(?<=\S){STRUMS}|[.;'\"*?+]|(?<!\S)\|+(?!\S)|(?<![^\s.;'\"])-+[.;'\"]*(?!\S)|\s+")
+CHORD_ITEM = re.compile(rf"(?P<chord>{CHORD_NAME})(?![\w#])|[.;'\"*?+]|(?<!\S)\|+(?!\S)|(?<![^\s.;'\"])-+[.;'\"]*(?!\S)|\s+")
 SKIPPED_CHORD = re.compile(rf"\[({CHORD_NAME}) skipped\]")
 GROUPS = {'(': ')', '[': ']', '{': '}'}
 TAB_LINE = re.compile(r'\|-|-\||^\s*\S?\s?\|\S')
@@ -37,9 +36,9 @@ NEAR_CHORD = re.compile(r"(?!.*[a-z]{3})(?![a-z]{2,}$)(?![a-g]\d)[A-Ga-g][\w#/'.
 def chord_spans(text):
     """Spans of the chord names if text is only chords and fillers, else None.
 
-    Fillers: duration suffixes (. ; ' "), strum counts (*3), ?, *, +, standalone | and -, and
+    Fillers: duration suffixes (. ; ' "), ?, *, +, standalone | and -, and
     notes in (), [] or {} such as (quietly) or [2x]; a group holding only
-    chords, like (Am B7), is scanned as chords.
+    chords, like (Am B7) or the tuplet {Em. Bm'}', is scanned as chords.
     """
     spans, pos = [], 0
     while pos < len(text):
@@ -58,23 +57,28 @@ def chord_spans(text):
     return spans
 
 SUFFIX = re.compile(r"[.;'\"]+")
-STRUM_COUNT = re.compile(STRUMS)
+TUPLET = re.compile(r"\{([^{}]*)\}([.;'\"]*)")
 HALF_BEATS = {'.': 4, ';': 6, "'": 2, '"': 1}
-REST = re.compile(r"(?<![^\s.;'\"])-+(?=[.;'\"]*(?!\S))")
+REST = re.compile(r"(?<![^\s.;'\"{])-+(?=[.;'\"]*(?![^\s}]))")
+
+def half_beats(suffix):
+    """The length of a duration suffix; its marks add up."""
+    return sum(HALF_BEATS[c] for c in suffix)
 
 class Item:
-    """A chord or rest of a chord line with its duration suffix and strum count, if any."""
+    """A chord or rest of a chord line with its duration suffix, if any."""
     def __init__(self, text, a, b, kind):
         self.a, self.b, self.kind = a, b, kind
         m = SUFFIX.match(text, b)
         self.suffix = m.group() if m else ''
         self.end = m.end() if m else b
-        m = STRUM_COUNT.match(text, self.end) if kind == 'chord' else None
-        self.strums = m.group() if m else ''
-        self.end += len(self.strums)
-        # the marks add up, in half beats; 1 beam from 2 beats, 2 from 1 beat, 3 below
-        self.units = sum(HALF_BEATS[c] for c in self.suffix)
-        self.beams = 0 if not self.units else 1 if self.units >= 4 else 2 if self.units >= 2 else 3
+        self.units = half_beats(self.suffix)
+        self.in_tuplet = False
+
+    @property
+    def beams(self):
+        # 1 beam from 2 beats, 2 from 1 beat, 3 below
+        return 0 if not self.units else 1 if self.units >= 4 else 2 if self.units >= 2 else 3
 
 def beam_groups(text, items, size=4):
     """Split the beamed items into groups like beamed notes: neighbours with only
@@ -97,12 +101,29 @@ def beam_groups(text, items, size=4):
         groups.append(group)
     return groups
 
+def fit_tuplets(text, items, bar):
+    """Scale the items in each {...} so they fill the length after it, keeping
+    their ratios; returns the tuplets as (match, items). bar is in half beats."""
+    tuplets = []
+    for m in TUPLET.finditer(text):
+        inside = [item for item in items if m.start() < item.a < m.end(1)]
+        if not chord_spans(m.group(1)):
+            continue
+        total = sum(item.units or bar for item in inside)
+        for item in inside:
+            item.units = Fraction((item.units or bar) * (half_beats(m.group(2)) or bar), total)
+            item.in_tuplet = True
+        tuplets.append((m, inside))
+    return tuplets
+
 def mark_chords(text, beam_size=8):
     """Escaped text of a chord line: chord names in <span class="chord">, rests
     ("-") in <span class="rest">, duration suffixes in <span class="dur">,
-    strum counts in <span class="strums">, and beams (data-beams) on the chords and rests with a duration and on the
+    the braces of a tuplet and the suffix after them in <span class="tuplet">,
+    and beams (data-beams) on the chords and rests with a duration and on the
     <span class="gap"> after each, which holds its suffix and joins it to the
-    next one in the beam group."""
+    next one in the beam group. Those in a tuplet have their length in half
+    beats in data-length."""
     spans = chord_spans(text)
     if spans is None:
         return escape(text)
@@ -110,8 +131,25 @@ def mark_chords(text, beam_size=8):
     items += [Item(text, *m.span(1), 'skipped-chord') for m in SKIPPED_CHORD.finditer(text)]
     items += [Item(text, m.start(), m.end(), 'rest') for m in REST.finditer(text)]
     items.sort(key=lambda item: item.a)
+    tuplets = fit_tuplets(text, items, beam_size)
+    groups = beam_groups(text, [item for item in items if not item.in_tuplet], beam_size)
+    for _, inside in tuplets:
+        groups += beam_groups(text, inside, float('inf'))
+    braces = {}
+    for m, _ in tuplets:
+        braces[m.start()] = m.start() + 1
+        braces[m.end(1)] = m.end()
+
+    def between(a, b):
+        parts = []
+        for start in sorted(braces):
+            if a <= start < b:
+                parts += [escape(text[a:start]), f'<span class="tuplet">{escape(text[start:braces[start]])}</span>']
+                a = braces[start]
+        return ''.join(parts) + escape(text[a:b])
+
     following, first, last = {}, set(), {}
-    for group in beam_groups(text, items, beam_size):
+    for group in groups:
         for item, nxt in zip(group, group[1:]):
             following[id(item)] = nxt
         first.add(id(group[0]))
@@ -122,21 +160,23 @@ def mark_chords(text, beam_size=8):
         beams = f' data-beams="{item.beams}"' if item.units else ''
         start = ' bs' if id(item) in first else ''
         dur = f'<span class="dur">{escape(item.suffix)}</span>' if item.suffix else ''
-        dur += f'<span class="strums">{item.strums}</span>' if item.strums else ''
-        out += [escape(text[pos:item.a]),
-                f'<span class="{item.kind}{start}"{beams}>', escape(text[item.a:item.b]), '</span>']
+        length = f' data-length="{item.units}"' if item.in_tuplet else ''
         nxt = following.get(id(item))
+        if item.units and not nxt and not dur:
+            start += last[id(item)]
+        out += [between(pos, item.a),
+                f'<span class="{item.kind}{start}"{beams}{length}>', escape(text[item.a:item.b]), '</span>']
         if nxt:
             out += [f'<span class="gap" data-beams="{min(item.beams, nxt.beams)}">', dur,
                     escape(text[item.end:nxt.a]), '</span>']
             pos = nxt.a
-        elif item.units:
+        elif item.units and dur:
             out += [f'<span class="gap{last[id(item)]}"{beams}>', dur, '</span>']
             pos = item.end
         else:
             out.append(dur)
             pos = item.end
-    out.append(escape(text[pos:]))
+    out.append(between(pos, len(text)))
     return ''.join(out)
 
 def unknown_chord(text):
