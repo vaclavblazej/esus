@@ -365,7 +365,8 @@ ul.songs .extra-mark { margin: 0 -.15rem; color: var(--accent); }
 .facets fieldset span::first-letter { text-transform: uppercase; }
 .facets label:not(.all):has(:checked), .facets .all :checked ~ span:last-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .facets .all:has(:checked) + .options label, .facets .options .implied:has(:checked) { background: color-mix(in srgb, var(--accent) 15%, var(--bg)); border-color: var(--border); color: var(--fg); }
-.facets .toggle input { accent-color: var(--on-accent); margin: 0; }
+.facets .toggle { white-space: nowrap; }
+.facets .toggle input { flex: none; width: auto; accent-color: var(--on-accent); margin: 0; }
 .facets label:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
 hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .same-as { margin: .25rem 0; }
@@ -467,6 +468,13 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .chord-sheet .more { margin: 2rem 0 0; color: var(--muted); }
 .chord-sheet b { color: var(--chord); font-size: 1.1rem; }
 .chord-sheet .level { display: inline-block; }
+.chord-sheet .shape { display: block; max-width: 6.5rem; margin: 0 auto; font-size: .7rem; }
+.chord-sheet .other-hold { border-radius: .25rem; background: var(--badge); }
+.more-holds { margin-top: .25rem; padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--bg); color: var(--fg); font: inherit; font-size: .75rem; cursor: pointer; }
+.family .frets { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .75rem; }
+.family .frets button { padding: .2rem .5rem; border: 1px solid var(--border); border-radius: .25rem; background: var(--bg); color: var(--chord); font: inherit; font-weight: 700; cursor: pointer; }
+.family .frets [aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.family .frets [aria-pressed="true"] small { color: inherit; }
 .chord-sheet small { color: var(--soft); }
 .chord-diagram { display: block; max-width: 100%; }
 .chord-diagram line { stroke: var(--muted); stroke-width: 1; }

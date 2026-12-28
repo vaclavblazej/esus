@@ -23,6 +23,7 @@ import markdown
 import other_sites
 import progress
 import schema_docs
+import chord_families
 import difficulty
 import song_header
 import yaml
@@ -454,6 +455,7 @@ def build_chords(out):
 {facet('level.heading', 'show', level_choices, ordered=True)}
 {facet('root.heading', 'root', root_choices)}
 {facet('kind.heading', 'kind', kind_choices)}
+<label class="toggle"{i18n.attrs(title='shape.toggleTitle')}><input type="checkbox" name="shapes"> {i18n.tag('span', 'shape.toggle')}</label>
 </div>
 </form>
 {i18n.tag('p', 'diagrams.intro')}
@@ -524,6 +526,7 @@ def main(argv):
     shapes = json.loads((SCRIPTS / 'chord_shapes.json').read_text(encoding='utf-8'))
     shapes['levels'] = hold_levels(shapes['chords'])
     shapes['order'] = learning_order(shapes['chords'])
+    shapes |= chord_families.families(shapes['chords'], shapes['levels'], shapes.pop('others'))
     shapes = json.dumps(shapes, ensure_ascii=False)
     (out / 'chords.js').write_text(chords.replace('null /* chord_shapes.json */', shapes), encoding='utf-8')
     (out / 'i18n.js').write_text(i18n.script((SCRIPTS / 'i18n.js').read_text(encoding='utf-8')), encoding='utf-8')

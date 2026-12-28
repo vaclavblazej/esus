@@ -1,5 +1,5 @@
 {
-  "about": "strings from low E to high e: frets, then fingers (1 index to 4 little); x = muted, 0 = open; the first shape is the usual one, the others are easier; each chord once, so C# also stands for Db",
+  "about": "strings from low E to high e: frets, then fingers (1 index to 4 little); x = muted, 0 = open; the first shape is the usual one, the others are easier; each chord once, so C# also stands for Db; others: more holds, each with its difficulty 1-5; one without open strings is also moved to the other roots (chord_families.py)",
   "chords": {
     "C": ["x32010 x32010"],
     "Cm": ["x35543 x13421"],
@@ -244,5 +244,35 @@
     "Bdim7": ["x2313x x2314x"],
     "Bm7b5": ["x2323x x1324x"],
     "B/D#": ["x6444x x3111x"]
+  },
+  "others": {
+    "C": ["332010 342010 2", "x32013 x32014 3", "x3555x x1333x 3"],
+    "C#": ["x43121 x43121 4"],
+    "G": ["320033 210034 2", "xx0003 xx0001 1"],
+    "A": ["x02225 x01114 3"],
+    "Ebm": ["xx1342 xx1342 3"],
+    "F#m": ["xx4222 xx3111 3"],
+    "E7": ["022130 023140 2"],
+    "A7": ["x02223 x01112 2"],
+    "Eb7": ["xx1323 xx1324 3"],
+    "C#7": ["x4342x x3241x 3"],
+    "F7": ["1x121x 1x121x 3"],
+    "Am7": ["x02213 x02314 2"],
+    "Em7": ["022030 012030 2", "022033 012034 2"],
+    "Ebm7": ["xx1322 xx1322 3"],
+    "Fm7": ["1x111x 2x333x 3"],
+    "Fmaj7": ["133210 134210 3", "132211 142311 4"],
+    "C#maj7": ["x43111 x43111 4"],
+    "C#6": ["x4332x x4231x 3"],
+    "Bbm6": ["x13323 x13324 4"],
+    "Fm6": ["133131 123141 4"],
+    "Ebsus4": ["xx1344 xx1344 3"],
+    "Fsus4": ["xx3311 xx3411 3"],
+    "Ebsus2": ["xx1341 xx1341 3"],
+    "Eb7sus4": ["xx1324 xx1324 3"],
+    "Cadd9": ["x32033 x21034 2"],
+    "Gadd9": ["320203 310204 2"],
+    "D/F#": ["2x0232 1x0243 2"],
+    "G/B": ["x20033 x10034 2"]
   }
 }

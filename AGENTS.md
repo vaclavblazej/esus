@@ -369,7 +369,13 @@ reference, is built by CI on every push to `main`. Python deps:
   How to play, in the current key (`transpose.js` sends them in a
   `songchords` event); a chord without a shape shows a simpler one (`Bb/A` →
   `Bb`). Add a shape when a song adds a chord that is
-  missing.
+  missing. `others` in the JSON lists more holds of a chord, each with its
+  difficulty; every hold without open strings is also moved to the other roots
+  of its type. A `+3 more` button on `chords.html` opens them; song pages show
+  only the usual and easier holds. A hold that repeats an open chord higher on
+  the neck is labeled `E shape, fret 1`, and the "By shape" toggle shows each
+  such shape once, with buttons that move it.
+- `chord_families.py` — works out those moved holds and shapes on every build.
 - `measure_layout.py` — counts tabs that fit at phone, tablet, laptop and
   desktop sizes in headless Chrome.
 - `preview.sh [PORT]` (`./run` in the repo root links to it), `preview.py` —

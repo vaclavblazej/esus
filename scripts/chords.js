@@ -216,6 +216,20 @@
 
   function chosen(values, level) { return !values.length || values.indexOf(String(level)) >= 0; }
 
+  // "E shape, fret 1"
+  function shapeLabel(open, fret) {
+    var label = document.createElement('small');
+    label.className = 'shape';
+    return i18n.bind(label, 'text', 'shape.label', { chord: shown(open), n: fret });
+  }
+
+  function lowest(shape) {
+    return Math.min.apply(null, shape.split(' ')[0].split('').filter(function (f) { return f !== 'x'; }).map(Number));
+  }
+
+  // chords whose other holds are open
+  var expanded = {};
+
   // the diagrams in the order of chord_shapes.json; titles: chord -> the spelling to show;
   // icons: show the level of each hold; levels: only holds of these levels ([] for all)
   function diagrams(names, titles, icons, levels) {
@@ -226,10 +240,101 @@
         if (!chosen(levels, level)) return;
         var li = item(titles[name], shape, i > 0);
         if (icons) li.prepend(levelIcon(level), ' ');
+        var family = SHAPES.of[name][i];
+        if (family) li.append(shapeLabel(family[0], family[1]));
         list.append(li);
       });
+      others(list, titles[name], name, levels);
     });
     return list;
+  }
+
+  // a button after the chord's diagrams that opens its other holds, each with its level
+  function others(list, title, name, levels) {
+    var more = (SHAPES.more[name] || []).filter(function (o) { return chosen(levels, o[1]); });
+    if (!more.length || !list.lastChild) return;
+    var last = list.lastChild;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'more-holds';
+    var added = more.map(function (o) {
+      var li = item(title, o[0], false);
+      li.className = 'other-hold';
+      li.prepend(levelIcon(o[1]), ' ');
+      if (o[2]) li.append(shapeLabel(o[2], lowest(o[0])));
+      return li;
+    });
+    function show() {
+      button.setAttribute('aria-expanded', String(!!expanded[name]));
+      i18n.bind(button, 'text', expanded[name] ? 'shape.less' : 'shape.more', { n: more.length });
+      if (expanded[name]) last.after.apply(last, added);
+      else added.forEach(function (li) { li.remove(); });
+    }
+    button.addEventListener('click', function () {
+      expanded[name] = !expanded[name];
+      show();
+    });
+    last.append(button);
+    show();
+  }
+
+  function moved(shape, by) {
+    return shape.split(' ')[0].replace(/\d/g, function (f) { return +f + by; }) + ' ' + shape.split(' ')[1];
+  }
+
+  // The chord on a root, as spelled in chord_shapes.json.
+  function onRoot(root, type) {
+    return Object.keys(SHAPES.chords).filter(function (n) {
+      return pitch(parse(n).root) === root && n.replace(/^[A-G][#b]?/, '') === type;
+    })[0];
+  }
+
+  // One open shape and its movable holds, with a button for each fret that moves them there;
+  // roots: at first on one of these pitches, no box when it can't get there.
+  function familyBox(open, levels, roots) {
+    var holds = SHAPES.shapes[open].filter(function (h) { return chosen(levels, h[1]); });
+    if (!holds.length) return null;
+    var type = open.replace(/^[A-G][#b]?/, '');
+    var box = document.createElement('section');
+    box.className = 'family';
+    var heading = i18n.bind(document.createElement('h2'), 'text', 'shape.heading', { chord: shown(open) });
+    var list = document.createElement('ul');
+    var frets = document.createElement('div');
+    frets.className = 'frets';
+    var highest = Math.max.apply(null, holds.map(function (h) {
+      return Math.max.apply(null, h[0].split(' ')[0].replace(/x/g, '').split('').map(Number));
+    }));
+    function place(fret) {
+      var name = onRoot((pitch(parse(open).root) + fret) % 12, type);
+      list.replaceChildren(item(open, SHAPES.chords[open][0], false));
+      list.firstChild.prepend(levelIcon(SHAPES.levels[open][0]), ' ');
+      holds.forEach(function (h) {
+        var li = item(name, moved(h[0], fret - 1), false);
+        li.prepend(levelIcon(h[1]), ' ');
+        list.append(li);
+      });
+      frets.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.value === fret)); });
+    }
+    // frets are single digits
+    for (var fret = 1; fret - 1 + highest <= 9; fret++) {
+      var name = onRoot((pitch(parse(open).root) + fret) % 12, type);
+      if (!name) continue;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.value = fret;
+      var number = document.createElement('small');
+      number.textContent = fret;
+      button.append(number, ' ', window.chordName(shown(name)));
+      button.addEventListener('click', function () { place(+this.value); });
+      frets.append(button);
+    }
+    var reached = Array.from(frets.children, function (b) { return +b.value; }).filter(function (f) {
+      return chosen(roots, (pitch(parse(open).root) + f) % 12);
+    });
+    if (!reached.length) return null;
+    place(reached[0]);
+    box.append(heading, frets, list);
+    return box;
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -247,10 +352,12 @@
         el.dataset.name = el.dataset.name || el.textContent;
         el.textContent = shown(el.dataset.name);
       });
+      var byShape = form.elements.shapes.checked;
+      var pitches = roots.map(function (r) { return String(pitch(r)); });
       var titles = {};
       var names = Object.keys(SHAPES.chords).filter(function (n) {
         titles[n] = spellings(n).filter(function (name) { return !query || matches(name, query); })[0];
-        return titles[n] && chosen(roots.map(function (r) { return String(pitch(r)); }), pitch(parse(n).root)) && chosen(kinds, kind(n));
+        return titles[n] && (byShape || chosen(pitches, pitch(parse(n).root))) && chosen(kinds, kind(n));
       });
       var show = window.facets.get(form, 'show');
       var learn = window.facets.get(form, 'learn');
@@ -258,6 +365,15 @@
       // the other chords go below a label, for a search, a root or a kind, or when none is left
       var below = query || roots.length || kinds.length || !main.length ? names.filter(function (n) { return main.indexOf(n) < 0; }) : [];
       sheet.textContent = '';
+      if (byShape) {
+        // the open chord stands for its shape in the choices
+        var boxes = names.concat().sort(function (a, b) { return SHAPES.order[a] - SHAPES.order[b]; }).filter(function (n) {
+          return SHAPES.shapes[n] && chosen(learn, SHAPES.order[n]);
+        }).map(function (n) { return familyBox(n, show, pitches); }).filter(Boolean);
+        sheet.append.apply(sheet, boxes);
+        empty.hidden = boxes.length > 0;
+        return;
+      }
       [1, 2, 3, 4, 5].forEach(function (step) {
         var group = main.filter(function (n) { return SHAPES.order[n] === step; });
         if (!group.length) return;
@@ -285,20 +401,22 @@
         var value = window.facets.get(form, KEPT[param][0]).join() || ALL;
         if (value !== KEPT[param][1]) params.set(param, value);
       });
+      if (form.elements.shapes.checked) params.set('shapes', '1');
       return params;
     }
 
     function save() {
       var url = new URL(location.href);
-      Object.keys(KEPT).concat('q').forEach(function (param) { url.searchParams.delete(param); });
+      Object.keys(KEPT).concat('shapes', 'q').forEach(function (param) { url.searchParams.delete(param); });
       choices().forEach(function (value, param) { url.searchParams.set(param, value); });
       if (input.value.trim()) url.searchParams.set('q', input.value.trim());
       history.replaceState(history.state, '', url.href);
     }
 
     function load() {
-      var params = window.facets.start('chords', Object.keys(KEPT).concat('q'));
+      var params = window.facets.start('chords', Object.keys(KEPT).concat('shapes', 'q'));
       input.value = params.get('q') || '';
+      form.elements.shapes.checked = params.get('shapes') === '1';
       Object.keys(KEPT).forEach(function (param) {
         var value = params.get(param) || KEPT[param][1];
         window.facets.set(form, KEPT[param][0], value === ALL ? [''] : value.split(','));
