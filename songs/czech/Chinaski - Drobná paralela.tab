@@ -8,7 +8,9 @@ key: C
 time: 4/4
 tempo: 130
 status:
-  checked: [capo, pitch, tuning, key, time, tempo, tab]
+  checked: [capo, pitch, tuning, time, tempo, tab]
+  notes:
+    - check the key, the chords C G D Em suggest G, not C
 source:
   - url: https://pisnicky-akordy.cz/chinaski/drobna-paralela
 media:
