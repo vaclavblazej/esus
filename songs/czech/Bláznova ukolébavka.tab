@@ -10,7 +10,7 @@ key: D
 time: 3/4
 tempo: 154
 status:
-  checked: [all]
+  checked: [capo, pitch, tuning, key, time, tempo, tab]
 source:
   - url: https://pisnicky-akordy.cz/taborove-pisne/blaznova-ukolebavka
 media:

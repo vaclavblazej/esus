@@ -109,8 +109,8 @@ built (not stored in the repository; run `scripts/schema_docs.py` to view it loc
 `status` holds only what a human knows; all its parts are optional:
 
 - `checked`: what was compared with the recording: any of `capo`, `pitch`,
-  `tuning`, `key`, `time`, `tempo` and `tab` (the whole tab played through),
-  or `[all]`. The website shows the other values as unchecked.
+  `tuning`, `key`, `time`, `tempo` and `tab` (the whole tab played through).
+  Each is listed by name, so a check added later starts as unchecked. The website shows the other values as unchecked.
 - `missing`: parts of the song not written down yet.
 - `notes`: open remarks: what to do, doubts, problems with the transcription.
   Remove a note once it is resolved. Remarks that need no work go to the

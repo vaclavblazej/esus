@@ -8,7 +8,7 @@ key: G
 time: 3/4
 tempo: 128
 status:
-  checked: [all]
+  checked: [capo, pitch, tuning, key, time, tempo, tab]
 source:
   - url: https://www.argema.cz/skladby/jarosovsky-pivovar
     used: [lyrics, structure]

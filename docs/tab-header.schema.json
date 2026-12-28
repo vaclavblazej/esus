@@ -113,14 +113,9 @@
           "title": "Checked",
           "minItems": 1,
           "description": "What a human compared with the recording. A field that is not listed is shown as unchecked on the website.",
-          "x-fix": "list what was checked, e.g. \"checked: [capo, tuning]\" or \"checked: [all]\", or leave it out",
+          "x-fix": "list what was checked, e.g. \"checked: [capo, tuning]\", or leave it out",
           "items": {
             "oneOf": [
-              {
-                "const": "all",
-                "title": "All",
-                "description": "Everything below; the usual value of a finished song."
-              },
               {
                 "const": "capo",
                 "title": "Capo",
@@ -157,7 +152,7 @@
                 "description": "The whole tab (chords, lyrics, order of sections) was played through with the recording."
               }
             ],
-            "x-fix": "use one of: all, capo, pitch, tuning, key, time, tempo, tab"
+            "x-fix": "use one of: capo, pitch, tuning, key, time, tempo, tab"
           }
         },
         "missing": {

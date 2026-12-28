@@ -27,7 +27,6 @@ LEVELS = ('draft', 'written', 'checked', 'done')
 MAX_RANK = 10
 FIELDS = ('capo', 'pitch', 'tuning', 'key', 'time', 'tempo')
 TAB = 'tab'
-ALL = 'all'
 FOLDERS = ('songs/czech', 'songs/english', 'extras/czech', 'extras/english', 'extras/melodies')
 UNKNOWN = re.compile(r'(?<!\S)(?:[A-G]\S*)?\?(?!\S)')
 
@@ -55,8 +54,6 @@ def assess(data, fragment, messages):
     bare = [m.group(1) for m in map(convert.BARE_LYRICS.match, messages) if m]
     unknown = unknown_chords(fragment)
     missing, notes, checked = (status_list(data, key) for key in ('missing', 'notes', 'checked'))
-    if ALL in checked:
-        checked = (*FIELDS, TAB)
     # a melody needs no key, a song whose chords are not written yet does
     needed = [f for f in FIELDS if f != 'key' or has_chords or bare or f in data]
     absent = [f for f in ('source', 'artist', *needed) if f not in data]

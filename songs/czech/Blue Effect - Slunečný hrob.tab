@@ -8,7 +8,7 @@ key: E
 time: 4/4
 tempo: 170
 status:
-  checked: [all]
+  checked: [capo, pitch, tuning, key, time, tempo, tab]
 source:
   - url: https://www.brnkni.cz/b/blue-effect/slunecny-hrob/
 media:

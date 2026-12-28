@@ -96,7 +96,7 @@ by ear.
   Reword a partly done item to what is left. Add what the owner says is
   missing or wrong.
 - Add `tab` to `checked` only when the owner says the whole tab was played
-  through; with all fields checked too, write `checked: [all]`.
+  through.
 - Run `progress.py`, the checker and `convert.py` again; there must be no new
   warnings.
 - Show `git diff --stat` and a short summary. Don't commit.

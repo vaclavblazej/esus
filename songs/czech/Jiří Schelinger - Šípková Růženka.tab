@@ -8,7 +8,7 @@ time: 4/4
 tuning: standard
 key: Em
 status:
-  checked: [all]
+  checked: [capo, pitch, tuning, key, time, tempo, tab]
 source:
   - url: https://pisnicky-akordy.cz/jiri-schelinger/sipkova-ruzenka
 media:

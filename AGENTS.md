@@ -56,7 +56,7 @@ a new language directory also goes in `LANGUAGES` there.
   guessed from the chords, are allowed while `status.checked` does not list
   that field.
 - `status` holds only what a human knows, all optional: `checked` (fields
-  compared with the recording, `tab` = played through, or `[all]`; add to it
+  compared with the recording, `tab` = played through, each by name; add to it
   only what the owner confirmed), `missing` (parts not written down) and
   `notes` (what to do, doubts, problems with the transcription). The level
   (draft, written, checked, done), the rank (1–10) and what is left are worked
@@ -240,7 +240,8 @@ reference, is built by CI on every push to `main`. Python deps:
   diagram (`chordHint()` in `chords.js`). It opens above the chord, else
   below it, else beside it.
 - `panels.js` — the buttons How to play and Info on song pages: each opens its
-  panel below the row, one at a time.
+  panel below the row, one at a time. The open one is kept in the address
+  (`#how`, `#info`).
 - `bars.js` — under How to play on songs with a `time`: each section as bars
   with counted beats, every chord as wide as it lasts. Equal sections share
   one table, `[repeat X]` is left out and repeated rows get a count (`3×`).

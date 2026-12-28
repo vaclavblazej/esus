@@ -8,7 +8,7 @@ key: Am
 time: 3/4
 tempo: 120
 status:
-  checked: [all]
+  checked: [capo, pitch, tuning, key, time, tempo, tab]
 source:
   - url: https://www.youtube.com/watch?v=yxIXh0odCpA
     note: 2025 source, chords placement, rhythm and text from this recording

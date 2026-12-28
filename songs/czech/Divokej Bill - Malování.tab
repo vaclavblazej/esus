@@ -8,7 +8,7 @@ tempo: 105
 tuning: standard
 key: Dm
 status:
-  checked: [all]
+  checked: [capo, pitch, tuning, key, time, tempo, tab]
 source:
   - url: https://pisnicky-akordy.cz/divokej-bill/malovani
 media:

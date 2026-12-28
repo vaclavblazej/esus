@@ -36,8 +36,12 @@
 
   // the tab's place on the unscrolled page; opening How to play or Info does not change it
   function findTop() {
-    if (top === null || !toolbar || !toolbar.querySelector('.song-panel:not([hidden])')) {
+    var panel = toolbar && toolbar.querySelector('.song-panel:not([hidden])');
+    if (top === null || !panel) {
+      // a panel already open on load is hidden only for the measurement
+      if (panel) panel.hidden = true;
       top = pre.getBoundingClientRect().top + window.scrollY;
+      if (panel) panel.hidden = false;
     }
     return top;
   }
