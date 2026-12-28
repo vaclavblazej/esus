@@ -5,6 +5,22 @@
 // browser in German. Loaded without defer so the saved choices apply before the first paint.
 (function () {
   'use strict';
+  // a chord name with its extension raised, as in songbooks: Em7 -> Em⁷, G7/B -> G⁷/B
+  window.chordName = function (name) {
+    var out = document.createDocumentFragment();
+    var m = /^([A-H][#b]?(?:m(?!aj)|-?dim|aug)?)(.*?)(\/[A-H][#b]?)?(\?*)$/.exec(name);
+    if (!m || !m[2]) {
+      out.append(name);
+      return out;
+    }
+    var raised = document.createElement('span');
+    raised.className = 'ext';
+    raised.textContent = m[2];
+    out.append(m[1], raised);
+    if (m[3] || m[4]) out.append((m[3] || '') + m[4]);
+    return out;
+  };
+
   var STORE = 'notation';
   var DISPLAY_STORE = 'display';
   var DISPLAYS = ['text', 'chords', 'bars'];

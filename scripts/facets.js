@@ -1,4 +1,5 @@
-// The choices built by facet() in build_site.py: facets.get() reads the chosen values ([] for all), facets.set() picks them.
+// The choices built by facet() in build_site.py: facets.get() reads the chosen values ([] for all), facets.set() picks them,
+// facets.keep() saves the choices of a page in the browser and facets.start() reads them from the address or, for 2 hours since the last use, from there.
 (function () {
   'use strict';
   function inputs(group) { return Array.from(group.querySelectorAll('input')); }
@@ -17,7 +18,33 @@
 
   function group(form, name) { return form.querySelector('input[name=' + name + ']').closest('fieldset'); }
 
+  var KEEP = 2 * 60 * 60 * 1000;
+
+  // choices: as in the address ("lang=czech&level=1"), empty when all are as at first
+  function keep(page, choices) {
+    try {
+      if (choices) localStorage.setItem('facets:' + page, JSON.stringify({ at: Date.now(), choices: choices }));
+      else localStorage.removeItem('facets:' + page);
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  // the choices to start with: those of the address, or else the kept ones; names: the parameters of the page
+  function start(page, names) {
+    var params = new URLSearchParams(location.search);
+    if (names.some(function (name) { return params.has(name); })) return params;
+    try {
+      var kept = JSON.parse(localStorage.getItem('facets:' + page));
+      if (kept && Date.now() - kept.at < KEEP) {
+        keep(page, kept.choices);
+        return new URLSearchParams(kept.choices);
+      }
+    } catch (e) { /* storage unavailable */ }
+    return params;
+  }
+
   window.facets = {
+    keep: keep,
+    start: start,
     get: function (form, name) {
       var g = group(form, name);
       return all(g).checked ? [] : inputs(g).filter(function (i) { return i.checked; }).map(function (i) { return i.value; });

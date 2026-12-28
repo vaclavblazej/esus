@@ -98,6 +98,15 @@
     return url;
   }
 
+  var CHOICES = [extras.name, 'lang', 'level', 'state'];
+
+  // the choices without the search, for facets.js
+  function keep() {
+    var params = address().searchParams;
+    Array.from(params.keys()).forEach(function (name) { if (CHOICES.indexOf(name) < 0) params.delete(name); });
+    window.facets.keep('songs', params.toString());
+  }
+
   function save() {
     history.replaceState(history.state, '', address().href);
   }
@@ -107,7 +116,7 @@
   }
 
   function load() {
-    var params = new URLSearchParams(location.search);
+    var params = window.facets.start('songs', CHOICES.concat('q'));
     input.value = params.get('q') || '';
     extras.checked = params.get(extras.name) === '1';
     pick('lang', params.get('lang') || '');
@@ -123,6 +132,7 @@
   input.addEventListener('change', save);
   form.addEventListener('change', function () {
     save();
+    keep();
     update();
   });
   form.addEventListener('submit', function (event) { event.preventDefault(); });
@@ -146,6 +156,7 @@
   });
 
   load();
+  save();
   form.hidden = false;
   update();
   // not on touch screens, where the on-screen keyboard would cover the list

@@ -28,10 +28,10 @@
     var last = mark ? next.nextElementSibling : next;
     var count = last && last.classList.contains('strums') ? last.textContent : '';
     var strums = count ? ', ' + i18n.t('beats.strums', { n: +count.slice(1), s: count.slice(1) }) : '';
-    if (!mark) return { shown: el.textContent + count, text: i18n.t(rest ? 'beats.restWhole' : 'beats.whole') + strums };
+    if (!mark) return { chord: el.textContent, mark: count, text: i18n.t(rest ? 'beats.restWhole' : 'beats.whole') + strums };
     var halves = Array.from(mark).reduce(function (sum, c) { return sum + HALF_BEATS[c]; }, 0);
     var args = { chord: el.textContent, beats: beats(halves) };
-    return { shown: el.textContent + mark + count, text: i18n.t(rest ? 'beats.rest' : 'beats.chord', args) + strums };
+    return { chord: el.textContent, mark: mark + count, text: i18n.t(rest ? 'beats.rest' : 'beats.chord', args) + strums };
   }
 
   function hide() {
@@ -46,7 +46,7 @@
     tip.className = 'beat-tip';
     tip.setAttribute('role', 'status');
     var chord = document.createElement('b');
-    chord.textContent = d.shown;
+    chord.append(window.chordName(d.chord), d.mark);
     tip.append(chord, d.text);
     var diagram = el.dataset.chord && window.chordHint(el.dataset.chord);
     if (diagram) tip.append(diagram);

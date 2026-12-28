@@ -13,11 +13,19 @@
   function readLines(section) {
     var lines = [{ chords: [], times: 1 }];
     var last = null;
+    var lastChord = null;
     var walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       var text = walker.currentNode.textContent;
       var kind = walker.currentNode.parentNode.classList;
       if (walker.currentNode.parentNode.closest('b')) continue;
+      var chord = walker.currentNode.parentNode.closest('.chord, .skipped-chord');
+      if (chord && chord === lastChord) {
+        // the raised part of its name, or the bass after it
+        if (last) last.name += text;
+        continue;
+      }
+      lastChord = chord;
       if (kind.contains('chord') || kind.contains('rest')) {
         last = { name: text, rest: kind.contains('rest'), size: BAR, strums: 0 };
         lines[lines.length - 1].chords.push(last);
@@ -172,7 +180,8 @@
     var node = el('span', 'song-bar');
     node.style.setProperty('--size', size);
     bar.forEach(function (c) {
-      var chord = el('span', 'bar-chord' + (c.rest ? ' silent' : '') + (c.tied ? ' tied' : ''), c.rest ? '–' : c.tied ? '(' + c.name + ')' : c.name);
+      var chord = el('span', 'bar-chord' + (c.rest ? ' silent' : '') + (c.tied ? ' tied' : ''), c.rest ? '–' : '');
+      if (!c.rest) chord.append(c.tied ? '(' : '', window.chordName(c.name), c.tied ? ')' : '');
       chord.style.gridColumn = 'span ' + c.size;
       // a mark for each strum, spread evenly over the chord
       if (c.strums >= 1 && c.strums % 1 === 0) {

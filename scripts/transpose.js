@@ -95,7 +95,7 @@
             node.dataset.chord = chord;
           }
           var text = localize(chord);
-          node.textContent = text;
+          node.replaceChildren(window.chordName(text));
           drift += text.length - item.text.length;
         } else if (node.nodeType === 3) {
           var r = absorb(item.text, drift);

@@ -1,6 +1,6 @@
 // Chord diagrams. window.chordDiagram(name, shape) draws one as an SVG, from a shape of
 // chord_shapes.json ("x32010 x32010": frets, fingers). On chords.html it shows the
-// chords of one level or all, with a search; on a song page, the chords of the song. build_site.py writes in the shapes.
+// chords in the order to learn them, with choices and a search; on a song page, the chords of the song. build_site.py writes in the shapes.
 (function () {
   'use strict';
   var SHAPES = null /* chord_shapes.json */;
@@ -126,7 +126,7 @@
   function item(name, shape, easier) {
     var li = document.createElement('li');
     var title = document.createElement('b');
-    title.textContent = shown(name);
+    title.append(window.chordName(shown(name)));
     li.append(title);
     if (easier) li.append(' ', i18n.bind(document.createElement('small'), 'text', 'diagrams.easier'));
     li.append(window.chordDiagram(name, shape));
@@ -178,7 +178,7 @@
       if (!found) {
         var li = document.createElement('li');
         var title = document.createElement('b');
-        title.textContent = shown(name);
+        title.append(window.chordName(shown(name)));
         li.append(title, ' ', i18n.bind(document.createElement('small'), 'text', 'diagrams.none'));
         list.append(li);
         return;
@@ -195,35 +195,37 @@
   }
   document.addEventListener('songchords', function (e) { songChords(e.detail); });
 
-  function levelIcon(name) {
+  function levelIcon(level) {
     var icon = document.createElement('span');
-    icon.className = 'level level-' + SHAPES.levels[name];
+    icon.className = 'level level-' + level;
     icon.setAttribute('role', 'img');
-    i18n.bind(icon, 'aria-label', 'level.' + SHAPES.levels[name]);
-    return i18n.bind(icon, 'title', 'level.' + SHAPES.levels[name]);
+    i18n.bind(icon, 'aria-label', 'level.' + level);
+    return i18n.bind(icon, 'title', 'level.' + level);
   }
 
-  // tags of a chord, from its usual shape and its type
-  var TAGS = {
-    open: function (shape) { return shape.split(' ')[0].indexOf('0') >= 0; },
-    barre: function (shape) { return /([1-4]).*\1/.test(shape.split(' ')[1]); },
-    power: function (shape, type) { return type === '5'; },
-    jazz: function (shape, type) { return /^(maj7|maj9|m?6|m?9|6\/9|dim7|m7b5)$/.test(type); }
-  };
-
-  function tagged(name, tag) {
+  // the kind of a chord, from its name; a slash chord counts without its bass
+  function kind(name) {
     var type = name.replace(/^[A-G][#b]?/, '').replace(/\/[A-G][#b]?$/, '');
-    return TAGS[tag](SHAPES.chords[name][0], type);
+    if (type === '') return 'major';
+    if (type === 'm') return 'minor';
+    if (type === '5') return 'power';
+    if (/sus/.test(type)) return 'sus';
+    if (/dim|aug|b5/.test(type)) return 'dim';
+    return /7/.test(type) ? 'seventh' : 'added';
   }
+
+  function chosen(values, level) { return !values.length || values.indexOf(String(level)) >= 0; }
 
   // the diagrams in the order of chord_shapes.json; titles: chord -> the spelling to show;
-  // icons: show the level of each chord
-  function diagrams(names, titles, icons) {
+  // icons: show the level of each hold; levels: only holds of these levels ([] for all)
+  function diagrams(names, titles, icons, levels) {
     var list = document.createElement('ul');
     names.forEach(function (name) {
       SHAPES.chords[name].forEach(function (shape, i) {
+        var level = SHAPES.levels[name][i];
+        if (!chosen(levels, level)) return;
         var li = item(titles[name], shape, i > 0);
-        if (icons) li.prepend(levelIcon(name), ' ');
+        if (icons) li.prepend(levelIcon(level), ' ');
         list.append(li);
       });
     });
@@ -239,27 +241,79 @@
 
     function render() {
       var query = fold(input.value);
-      var tags = window.facets.get(form, 'tag');
+      var roots = window.facets.get(form, 'root');
+      var kinds = window.facets.get(form, 'kind');
+      form.querySelectorAll('.root-name').forEach(function (el) {
+        el.dataset.name = el.dataset.name || el.textContent;
+        el.textContent = shown(el.dataset.name);
+      });
       var titles = {};
       var names = Object.keys(SHAPES.chords).filter(function (n) {
         titles[n] = spellings(n).filter(function (name) { return !query || matches(name, query); })[0];
-        return titles[n] && (!tags.length || tags.some(function (tag) { return tagged(n, tag); }));
+        return titles[n] && chosen(roots.map(function (r) { return String(pitch(r)); }), pitch(parse(n).root)) && chosen(kinds, kind(n));
       });
       var show = window.facets.get(form, 'show');
-      var main = names.filter(function (n) { return !show.length || show.indexOf(String(SHAPES.levels[n])) >= 0; });
-      // the chords of other levels go below a label, for a search or when the level has none
-      var below = query || !main.length ? names.filter(function (n) { return main.indexOf(n) < 0; }) : [];
+      var learn = window.facets.get(form, 'learn');
+      var main = names.filter(function (n) { return SHAPES.levels[n].some(function (level) { return chosen(show, level); }) && chosen(learn, SHAPES.order[n]); });
+      // the other chords go below a label, for a search, a root or a kind, or when none is left
+      var below = query || roots.length || kinds.length || !main.length ? names.filter(function (n) { return main.indexOf(n) < 0; }) : [];
       sheet.textContent = '';
-      if (main.length) sheet.append(diagrams(main, titles, show.length !== 1));
+      [1, 2, 3, 4, 5].forEach(function (step) {
+        var group = main.filter(function (n) { return SHAPES.order[n] === step; });
+        if (!group.length) return;
+        var heading = document.createElement('h2');
+        heading.append(step + '. ', i18n.bind(document.createElement('span'), 'text', 'learn.' + step));
+        sheet.append(heading, diagrams(group, titles, show.length !== 1, show));
+      });
       if (below.length) {
         var label = document.createElement('p');
         label.className = 'more';
-        sheet.append(i18n.bind(label, 'text', 'diagrams.others'), diagrams(below, titles, true));
+        sheet.append(i18n.bind(label, 'text', 'diagrams.others'), diagrams(below, titles, true, []));
       }
       empty.hidden = names.length > 0;
     }
 
-    form.addEventListener('input', render);
+    var ALL = 'all';
+    // the choices are kept in the address and the browser (facets.js), the search only in the address;
+    // address parameter: name of the facet, its value at first (left out of the address)
+    var KEPT = { order: ['learn', '1,2'], level: ['show', ALL], root: ['root', ALL], kind: ['kind', ALL] };
+
+    // the choices that differ from those at first
+    function choices() {
+      var params = new URLSearchParams();
+      Object.keys(KEPT).forEach(function (param) {
+        var value = window.facets.get(form, KEPT[param][0]).join() || ALL;
+        if (value !== KEPT[param][1]) params.set(param, value);
+      });
+      return params;
+    }
+
+    function save() {
+      var url = new URL(location.href);
+      Object.keys(KEPT).concat('q').forEach(function (param) { url.searchParams.delete(param); });
+      choices().forEach(function (value, param) { url.searchParams.set(param, value); });
+      if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+      history.replaceState(history.state, '', url.href);
+    }
+
+    function load() {
+      var params = window.facets.start('chords', Object.keys(KEPT).concat('q'));
+      input.value = params.get('q') || '';
+      Object.keys(KEPT).forEach(function (param) {
+        var value = params.get(param) || KEPT[param][1];
+        window.facets.set(form, KEPT[param][0], value === ALL ? [''] : value.split(','));
+      });
+      save();
+    }
+
+    form.addEventListener('input', function (event) {
+      if (event.target !== input) {
+        save();
+        window.facets.keep('chords', choices().toString());
+      }
+      render();
+    });
+    input.addEventListener('change', save);
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       input.blur();
@@ -267,11 +321,12 @@
     input.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && input.value) {
         input.value = '';
+        save();
         render();
       }
     });
     document.addEventListener('notationchange', render);
-    window.facets.set(form, 'show', []);
+    load();
     render();
     form.hidden = false;
   });

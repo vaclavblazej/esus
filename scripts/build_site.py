@@ -414,18 +414,46 @@ def build_tempo(out):
                                          description=('tempo.description', None)), encoding='utf-8')
 
 
+def hold_levels(chords):
+    """How hard each hold of each chord is, from chord_difficulty.json: the usual one, then the easier ones."""
+    easier = json.loads((SCRIPTS / 'chord_difficulty.json').read_text(encoding='utf-8'))['easier']
+    levels = {}
+    for chord, holds in chords.items():
+        levels[chord] = [difficulty.level(chord)]
+        for hold in holds[1:]:
+            rating = easier.get(chord)
+            if not rating or rating['hold'] != hold.split()[0]:
+                raise ValueError(f'chord_difficulty.json: no rating of the easier hold {hold} of {chord}')
+            levels[chord].append(rating['level'])
+    return levels
+
+
+def learning_order(chords):
+    """When to learn each chord, 1 (first) to 5, from chord_order.json."""
+    order = json.loads((SCRIPTS / 'chord_order.json').read_text(encoding='utf-8'))
+    if unknown := order['chords'].keys() - set(chords):
+        raise ValueError(f'chord_order.json: not in chord_shapes.json: {", ".join(sorted(unknown))}')
+    return {c: order['chords'].get(c) or order['types'].get(re.sub('^[A-G][#b]?', '', c), 5) for c in chords}
+
+
 def build_chords(out):
-    """chords.html: diagrams of the chords of one level or all, with a search (chords.js)."""
+    """chords.html: diagrams of the chords by learning order, difficulty, root and kind, with a search (chords.js)."""
     search = i18n.attrs(placeholder='diagrams.example', aria_label='diagrams.search')
-    tag_choices = '\n'.join(f'<label><input type="radio" name="tag" value="{tag}"> {i18n.tag("span", f"diagrams.{tag}")}</label>'
-                            for tag in ('open', 'barre', 'power', 'jazz'))
-    level_choices = level_options('show', default=2)
+    root_choices = '\n'.join(f'<label><input type="radio" name="root" value="{name}"><span class="root-name">{name}</span></label>'
+                             for name in ('C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'))
+    kind_choices = '\n'.join(f'<label{i18n.attrs(title=f"kind.{kind}Title")}><input type="radio" name="kind" value="{kind}">{i18n.tag("span", f"kind.{kind}")}</label>'
+                             for kind in ('major', 'minor', 'seventh', 'sus', 'added', 'dim', 'power'))
+    level_choices = level_options('show')
+    learn_choices = '\n'.join(f'<label{i18n.attrs(title=f"learn.{n}")}><input type="radio" name="learn" value="{n}"{" checked" * (n == 2)}>'
+                              f'<span aria-hidden="true">{n}</span>{i18n.tag("span", f"learn.{n}", HIDDEN)}</label>' for n in range(1, 6))
     body = f"""{i18n.tag('h1', 'diagrams.title')}
 <form class="search chord-search" role="search" autocomplete="off" hidden>
 <input type="search" name="q"{search} aria-keyshortcuts="/" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div class="facets">
-{facet('level.heading', 'show', level_choices, checked=False, ordered=True)}
-{facet('diagrams.tag', 'tag', tag_choices)}
+{facet('learn.heading', 'learn', learn_choices, checked=False, ordered=True)}
+{facet('level.heading', 'show', level_choices, ordered=True)}
+{facet('root.heading', 'root', root_choices)}
+{facet('kind.heading', 'kind', kind_choices)}
 </div>
 </form>
 {i18n.tag('p', 'diagrams.intro')}
@@ -494,7 +522,8 @@ def main(argv):
     (out / 'transpose.js').write_text(transpose.replace('null /* chord_difficulty.json */', ratings), encoding='utf-8')
     chords = (SCRIPTS / 'chords.js').read_text(encoding='utf-8')
     shapes = json.loads((SCRIPTS / 'chord_shapes.json').read_text(encoding='utf-8'))
-    shapes['levels'] = {chord: difficulty.level(chord) for chord in shapes['chords']}
+    shapes['levels'] = hold_levels(shapes['chords'])
+    shapes['order'] = learning_order(shapes['chords'])
     shapes = json.dumps(shapes, ensure_ascii=False)
     (out / 'chords.js').write_text(chords.replace('null /* chord_shapes.json */', shapes), encoding='utf-8')
     (out / 'i18n.js').write_text(i18n.script((SCRIPTS / 'i18n.js').read_text(encoding='utf-8')), encoding='utf-8')

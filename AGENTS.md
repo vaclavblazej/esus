@@ -176,7 +176,9 @@ reference, is built by CI on every push to `main`. Python deps:
   `defer` like `theme.js`. Chord names Auto/English/German: German shows
   `B` as `H` and `Bb` as `B` (minor stays `m`); Auto picks German when the
   site is in Czech or the browser's first language is German. `transpose.js`
-  renders it; the files stay in English. Show is Text (hides all
+  renders it; the files stay in English. `chordName()` draws every chord name
+  with its extension raised (`Em⁷`, `G⁷/B`; `.ext`), in tabs without changing
+  the columns. Show is Text (hides all
   chords; ASCII tab stays), Chords (no beams above them) or Beat bars
   (everything, the default): `data-display` on `<html>`.
 - `offline.js`, `sw.js`, `manifest.webmanifest` — offline use: a "Download
@@ -328,7 +330,9 @@ reference, is built by CI on every push to `main`. Python deps:
   The search and the facets are kept in the address
   (`?q=nohavica&extras=1&lang=czech&state=written`; `state=all` for all, none
   for done) and, for the `♪` of song pages, in
-  `sessionStorage`. Focused on load where there is a mouse
+  `sessionStorage`; the facets also in `localStorage` for 2 hours since the
+  last use (`facets.js`), used when the address has none of these and no
+  search. Focused on load where there is a mouse
   (not on touch screens, where the keyboard would cover the list).
 - `progress.py [--next | PATH...]` — how far each song is: level, rank and
   what is left, from its header and the output of `convert.py` (rules in
@@ -339,18 +343,25 @@ reference, is built by CI on every push to `main`. Python deps:
   the one in `transpose.js`, so change both.
 - `chord_difficulty.json` — hand-made rating 1–5 of how hard each chord
   of the songs and of `chord_shapes.json` is to play (no capo, usual hold),
-  with easier holds for some barre chords (not used yet). Rate a new chord
-  when a song or a shape adds one.
+  and of the easier holds of some barre chords, used on `chords.html` (the
+  score of a song counts the usual hold). Rate a new chord when a song or a
+  shape adds one; an easier hold without a rating stops the build.
+- `chord_order.json` — hand-made order 1–5 in which people usually learn the
+  chords, whatever their difficulty (`F` is 2): by chord, else by chord type,
+  else 5. A name missing from `chord_shapes.json` stops the build.
 - `chords.js`, `chord_shapes.json` — `chords.html` (in the top bar's nav): a
   diagram of each common chord type on all 12 roots plus the slash chords of
-  the songs, with finger numbers in the dots. Two choices, built like the
-  facets of the song list (`facet()`): the level
-  (1–5 from `chord_difficulty.json`, at first 1 and 2; shown as the
+  the songs, with finger numbers in the dots, under a heading for each step
+  of the learning order. Four choices, built like the
+  facets of the song list (`facet()`): the learning order (1–5 from
+  `chord_order.json`, at first 1 and 2), the difficulty
+  (1–5 from `chord_difficulty.json`, at first all; shown as the
   difficulty bars of the song list, also beside each chord when levels are
-  mixed) and the tag, worked out by `chords.js` from the shape (open:
-  has an open string; barre: one finger on more strings) or the chord type
-  (power, jazz). A search also finds chords of the other levels, listed
-  below a label. `chordDiagram()` draws one as an SVG from its shape
+  mixed), the root and the kind (major, minor, 7, sus…), which `chords.js`
+  works out from the name (`G/B` counts as `G`). A search, a root or a kind also
+  finds chords outside the chosen order and difficulty, listed below a label. The
+  choices are kept in the address (`?order=1,2,3&root=A&kind=seventh`) and,
+  like those of the song list, for 2 hours in `localStorage`. `chordDiagram()` draws one as an SVG from its shape
   (`x32010 x32010`: frets, then fingers, from low E; easier holds follow the
   usual one). `build_site.py` writes the shapes into the script. Each chord
   is there once: `C#` also stands for `Db`, `sus4` for `4`, `add9` for
