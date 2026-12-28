@@ -3,8 +3,11 @@ title: Franky Dlouhán
 artist: Nedvědi
 capo: 0
 pitch: 0
+time: 4/4
 tuning: standard
 key: C
+status:
+  checked: [time]
 source:
   - url: https://pisnicky-akordy.cz/nedvedi/frankie-dlouhan
 media:

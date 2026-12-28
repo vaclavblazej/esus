@@ -3,8 +3,12 @@ title: Černej Pasažér
 artist: Traband
 capo: 0
 pitch: 0
+time: 4/4
+tempo: 114
 tuning: standard
 key: Dm
+status:
+  checked: [tempo, time, capo, pitch, tuning, key]
 source:
   - url: https://pisnicky-akordy.cz/traband/cernej-pasazer
 media:

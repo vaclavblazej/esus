@@ -1,34 +1,53 @@
 ---
 title: Není nutno
 artist: Zdeněk Svěrák, Jaroslav Uhlíř
-capo: 0
+capo: 4
 pitch: 0
 tuning: standard
 key: C
+time: 4/4
+tempo: 84
+status:
+  notes:
+    - "[Intro]: check the chords by ear (Gaug, Cm)"
 source:
   - url: https://pisnicky-akordy.cz/sverak-uhlir/neni-nutno
+    used: [lyrics, chords]
+media:
+  - url: https://www.youtube.com/watch?v=pxZRaJFY3fE
+    type: audio
 ---
 
+[Intro]  Gaug Cm G
+
 [Verse 1]
-    C                                          Dm
-    Není nutno, není nutno, aby bylo přímo veselo,
-      G7                                         C G
-    hlavně nesmí býti smutno, natož aby se brečelo.
+    C                        C                  Dm
+    Není nutno, není nutno,  aby bylo přímo veselo,
+    G7                       G7                  C. G.
+    hlavně nesmí býti smutno,  natož aby se brečelo.
 
 [Verse 2]
-     C                                          Dm
-    Chceš-li, trap se, že ti v kapse zlaté mince nechřestí,
-      G7                                        C
-    nemít žádné kamarády, tomu já říkám neštěstí.
+    C                                 C                  Dm
+    Chceš-li, trap se, že ti v kapse  zlaté mince nechřestí,
+    G7                     G7                  C
+    nemít žádné kamarády,  tomu já říkám neštěstí.
 
 [Bridge]
-            Am     C             Am     C
+          Am       C             Am     C
     Nemít prachy - nevadí, nemít srdce - vadí,
-            Am     C             Am    F      G
-    zažít krachy - nevadí, zažít nudu - jó, to vadí.
+          Am       C             Am    F      G     G7   Em
+    zažít krachy - nevadí, zažít nudu - jó, to vadí - to vadí.
 
 [repeat Verse 1]  [2x]
+    C                        C                  Dm
+    Není nutno, není nutno,  aby bylo přímo veselo,
+    G7                       G7                  C. G.
+    hlavně nesmí býti smutno,  natož aby se brečelo.
+
+[Interlude]  C Dm G7 G C
+
+[Ending]
     C                                          Dm
     Není nutno, není nutno, aby bylo přímo veselo,
-      G7                                         C G
+      G7                                         C F C
     hlavně nesmí býti smutno, natož aby se brečelo.
