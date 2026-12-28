@@ -1,5 +1,5 @@
 // Pages open over the current one in a frame, so it keeps its place: the song list when searching from the
-// top bar, and on song pages also Chords, Tempo and Docs. The shade, Escape, the Back button, the same link again
+// top bar, and on song pages also Chords, Tempo and About. The shade, Escape, the Back button, the same link again
 // and the song name (or the search's cross) close the frame; the note leaves the song for the list.
 (function () {
   'use strict';
@@ -14,6 +14,7 @@
   var cross = search.querySelector('.search-close');
   var overlay = null;
   var frame = null;
+  var opener = null; // the link that opened the page
   var searching = false; // the open page is the song list
 
   // the list as it was left (search.js)
@@ -162,7 +163,8 @@
     setSearching(false, '');
     window.coverPage();
     if (song) home.search = lastList();
-    if (!window.openOver()) (song || search.querySelector('button')).focus({ preventScroll: true });
+    if (!window.openOver()) (opener && opener.offsetParent && opener || song || search.querySelector('button')).focus({ preventScroll: true });
+    opener = null;
   }
 
   // the address of the page open over the song (theme.js opens the settings itself)
@@ -184,6 +186,14 @@
   input.addEventListener('input', function () {
     if (searching) pass('input');
     else openSearch();
+  });
+  input.addEventListener('keydown', function (event) {
+    var page = event.key === 'ArrowDown' && searching && frame.contentDocument;
+    var first = page && page.querySelector('ul.songs:not([hidden]) li:not([hidden]) a');
+    if (!first) return;
+    event.preventDefault();
+    frame.focus();
+    first.focus();
   });
   input.addEventListener('change', function () {
     if (!searching) return;
@@ -207,7 +217,10 @@
     if (!link || !plain(event)) return;
     event.preventDefault();
     if (opened() && samePage(opened(), link.href)) close();
-    else window.setOver(link.href);
+    else {
+      window.setOver(link.href);
+      opener = link;
+    }
   }
   // theme.js moves it between the bar and the settings
   if (song) bar.querySelector('.pages').addEventListener('click', openLink);

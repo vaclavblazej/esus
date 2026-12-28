@@ -1,6 +1,7 @@
-"""Render docs/other_sites.yaml, the comparison of websites with songs, as Markdown."""
+"""Render docs/other_sites.yaml, the comparison of websites with songs, as HTML in English or Czech."""
 
 import datetime
+from html import escape
 from pathlib import Path
 
 import yaml
@@ -8,7 +9,22 @@ import yaml
 PATH = Path(__file__).resolve().parent.parent / 'docs' / 'other_sites.yaml'
 MARKS = {'yes': '✓', 'no': '✗', 'unknown': '?'}
 KINDS = ('individual', 'company', 'unknown')
-GROUPS = {'access': 'Access and ownership', 'playing': 'Playing'}
+TEXTS = {
+    'en': {'title': 'Other websites with songs',
+           'intro': 'Websites with chords and lyrics, mainly for Czech and Slovak songs, and how this one compares. '
+                    'Something wrong? Press Feedback.',
+           'yes': 'yes', 'no': 'no', 'unknown': 'unknown', 'website': 'Website', 'songs': 'Songs',
+           'access': 'Access', 'playing': 'Playing', 'columns': 'What the columns mean', 'sites': 'About the websites',
+           'counts': 'Song counts are what each website says about itself.',
+           'run_by': 'Run by', 'individual': 'an individual', 'company': 'a company', 'checked': 'Checked'},
+    'cs': {'title': 'Další weby s písněmi',
+           'intro': 'Weby s akordy a texty, hlavně českých a slovenských písní, a srovnání s tímto webem. '
+                    'Je něco špatně? Stiskněte Zpětná vazba.',
+           'yes': 'ano', 'no': 'ne', 'unknown': 'nevíme', 'website': 'Web', 'songs': 'Písní',
+           'access': 'Přístup', 'playing': 'Hraní', 'columns': 'Co znamenají sloupce', 'sites': 'O jednotlivých webech',
+           'counts': 'Počty písní uvádějí samy weby.',
+           'run_by': 'Provozuje', 'individual': 'jednotlivec', 'company': 'firma', 'checked': 'Ověřeno'},
+}
 
 
 def load(text):
@@ -31,28 +47,58 @@ def load(text):
     return groups, data['sites']
 
 
-def table(head, rows):
-    lines = [head, ['---'] * len(head), *rows]
-    return '\n'.join('| ' + ' | '.join(line) + ' |' for line in lines)
-
-
-def generate(text):
+def generate(text, lang):
+    """The page body: one table of all websites and facets, then what they mean."""
     groups, sites = load(text)
+    t = TEXTS[lang]
+    facets = {key: facet for group in groups.values() for key, facet in group.items()}
 
     def link(site):
-        return f'[{site["name"]}]({site["url"]})'
+        return f'<a href="{escape(site["url"])}">{escape(site["name"])}</a>'
 
-    out = ['# Other Websites with Songs',
-           'Websites with chords and lyrics, mainly for Czech and Slovak songs, and how this one compares. '
-           'Each fact is ✓ yes, ✗ no or ? unknown, and holds for the day in the Checked column. '
-           'Song counts are what each site says about itself. Corrections are welcome.',
-           '## Overview',
-           table(['Website', 'What it has', 'Songs', 'Run by', 'Who', 'Checked'],
-                 [[link(s), s['about'], s.get('songs', '?'), s.get('run_by', '?'),
-                   '?' if s['kind'] == 'unknown' else s['kind'], s['checked']] for s in sites])]
-    for group, facets in groups.items():
-        out += [f'## {GROUPS[group]}',
-                table(['Website', *(f['name'] for f in facets.values()), 'Checked'],
-                      [[link(s), *(MARKS[s['states'][key]] for key in facets), s['checked']] for s in sites]),
-                '\n'.join(f'- **{f["name"]}:** {f["about"]}' for f in facets.values())]
-    return '\n\n'.join(out) + '\n'
+    def count(site):
+        songs = site.get('songs', '')
+        return escape(songs[lang] if isinstance(songs, dict) else songs.replace(',', '\u00a0') if lang == 'cs' else songs)
+
+    def mark(state, of=''):
+        return f'<span class="mark {state}" role="img" aria-label="{t[state]}" title="{escape(of)}{t[state]}">{MARKS[state]}</span>'
+
+    def cell(site, key):
+        first = ' class="first"' if key in firsts else ''
+        return f'<td{first}>{mark(site["states"][key], facets[key]["name"][lang] + ": ")}</td>'
+
+    def about(site):
+        who = site.get('run_by')
+        kind = '' if site['kind'] == 'unknown' else f' ({t[site["kind"]]})' if who else t[site['kind']]
+        run_by = f' {t["run_by"]}: {escape(who or "")}{kind}.' if who or kind else ''
+        return (f'<dt>{link(site)}</dt>\n<dd>{escape(site["about"][lang])}.{run_by} '
+                f'<span class="when">{t["checked"]} {site["checked"]}.</span></dd>')
+
+    firsts = {next(iter(group)) for group in groups.values()}
+    names = ''.join(f'<th scope="col"{" class=first" * (key in firsts)} title="{escape(f["about"][lang])}"><span>{escape(f["name"][lang])}</span></th>'
+                    for key, f in facets.items())
+    rows = '\n'.join(f'<tr><th scope="row">{link(site)}</th><td class="count">{count(site)}</td>'
+                     f'{"".join(cell(site, key) for key in facets)}</tr>' for site in sites)
+    return f"""<h1>{t['title']}</h1>
+<p>{t['intro']}</p>
+<p class="site-legend">{' '.join(f'<span>{mark(state)} {t[state]}</span>' for state in MARKS)}</p>
+<table class="sites">
+<thead>
+<tr><td colspan="2"></td>{''.join(f'<th scope="colgroup" class="first" colspan="{len(group)}">{t[key]}</th>' for key, group in groups.items())}</tr>
+<tr class="facet-names"><th scope="col">{t['website']}</th><th scope="col">{t['songs']}</th>{names}</tr>
+</thead>
+<tbody>
+{rows}
+</tbody>
+</table>
+<p>{t['counts']}</p>
+<details><summary>{t['columns']}</summary>
+<dl class="site-notes">
+{''.join(f'<dt>{escape(f["name"][lang])}</dt><dd>{escape(f["about"][lang])}</dd>' for f in facets.values())}
+</dl>
+</details>
+<details><summary>{t['sites']}</summary>
+<dl class="site-notes">
+{chr(10).join(map(about, sites))}
+</dl>
+</details>"""

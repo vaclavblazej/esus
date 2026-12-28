@@ -7,6 +7,7 @@
   var COUNTS = [1, 2, 3, 4];
   var GROW = 4; // px (3 points) at most above the chosen size
   var STEP = 0.25;
+  var LONG = 1.25; // a tab this many times taller than the window is read in one column, scrolling only down
   var MARGIN = 8; // px left free below the tab
   var root = document.documentElement;
   var pre = document.querySelector('main > pre.tab');
@@ -79,6 +80,10 @@
         best = next;
       }
     }
+    if (!chosen && columns > 1 && best.height > LONG * room.height) {
+      columns = 1;
+      best = measure(1, base);
+    }
     var size = base;
     if (root.getAttribute('data-autosize') !== 'off' && !best.over && !best.wide) {
       var steps = 0;
@@ -116,7 +121,29 @@
     }
   });
 
+  // on a phone held upright, a short hint when a word or more is cut off; once per song and visit
+  function hintRotation() {
+    var upright = matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 40rem)');
+    var key = 'rotate:' + location.pathname;
+    var word = 5 * 0.6 * parseFloat(getComputedStyle(pre).fontSize); // px of 5 characters
+    if (!upright.matches || pre.scrollWidth - pre.clientWidth < word) return;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch (e) { /* storage unavailable */ }
+    var toast = document.createElement('p');
+    toast.className = 'toast';
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+    i18n.bind(toast, 'text', 'song.rotate');
+    function close() { toast.remove(); }
+    toast.addEventListener('click', close);
+    upright.addEventListener('change', close, { once: true });
+    setTimeout(close, 5000);
+  }
+
   fit();
+  hintRotation();
   window.addEventListener('resize', refit);
   var watch = new ResizeObserver(refit);
   watch.observe(pre.parentElement);

@@ -51,7 +51,7 @@ def left(progress):
     items = [i18n.tag('li', key, **args) for key, args in progress.todo]
     items += [f'<li>{i18n.tag("span", "todo.missing")} <span lang="en">{escape(m)}</span></li>' for m in progress.missing]
     items += [f'<li lang="en">{escape(n)}</li>' for n in progress.notes]
-    return ['<ul class="todo">' + ''.join(items) + '</ul>'] if items else []
+    return [f'<details>{i18n.tag("summary", "todo.heading")}<ul class="todo">{"".join(items)}</ul></details>'] if items else []
 
 
 def link(url):
@@ -151,6 +151,8 @@ def render(data, progress, chords=False, links='', tablature=''):
 
     # panels.js opens the panels with the buttons
     dot = f'<span class="state-dot state-{progress.level}"><span class="visually-hidden">{badge(progress.level)}</span></span>'
+    if progress.level == 'draft':
+        dot = i18n.tag('span', 'state.draft', ' class="muted"') + '<span class="state-dot state-draft"></span>'
     panels = [('how', how, ''), ('info', info, dot)]
     buttons = ''.join(f'<button type="button" aria-expanded="false" aria-controls="song-{name}">'
                       f'{i18n.tag("span", f"song.{name}")}{extra}</button>' for name, content, extra in panels if content)

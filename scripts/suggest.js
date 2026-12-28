@@ -272,11 +272,12 @@
     '<p class="suggest-cut" role="status" hidden></p>' +
     '<p class="suggest-help" data-i18n="suggest.help"></p>' +
     '<div class="suggest-actions">' +
-    '<a class="suggest-github" target="_blank" rel="noopener" data-i18n="suggest.github"></a>' +
     '<a class="suggest-email" data-i18n="suggest.email"></a>' +
+    '<a class="suggest-github" target="_blank" rel="noopener" data-i18n="suggest.github"></a>' +
     '<button type="button" class="suggest-discard" data-i18n="suggest.discard"></button>' +
     '</div>';
   i18n.translate(panel);
+  i18n.translate(document.querySelector('title')); // it stands before i18n.js, so it is still in English
   i18n.bind(panel.querySelector('.suggest-intro'), 'text', 'suggest.intro', { title: document.title });
   document.body.append(panel);
   var title = panel.querySelector('h2');
@@ -567,6 +568,13 @@
     else close();
   }
   window.toggleFeedback = press;
+  // the link on the About page; without scripts it leads to GitHub
+  var link = document.querySelector('.open-feedback');
+  if (link) link.addEventListener('click', function (event) {
+    event.preventDefault();
+    event.stopPropagation(); // overlay.js follows links
+    open(null);
+  });
   var toggle = null;
   var tools = document.querySelector('.bar .tools');
   if (tools) {

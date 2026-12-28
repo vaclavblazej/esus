@@ -122,7 +122,7 @@
       list.hidden = shade.hidden = !open;
       button.setAttribute('aria-expanded', String(open));
       window.coverPage();
-      if (open) (list.querySelector('[aria-pressed="true"]') || items()[0]).focus({ preventScroll: true });
+      if (open) items()[0].focus({ preventScroll: true });
       else if (!window.openOver() && !document.activeElement.closest('.site-search')) button.focus({ preventScroll: true });
     }
     function close() { history.back(); }

@@ -27,6 +27,7 @@ import chord_families
 import difficulty
 import song_header
 import yaml
+from markdown.extensions.toc import slugify
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'code'))
 import convert  # noqa: E402
@@ -66,7 +67,6 @@ DESCRIPTIONS = {'melodies': 'song.descriptionMelody'}
 DOCS = [
     ('tab_format', 'docs.tabFormat', lambda: (ROOT / 'docs' / 'tab_format.md').read_text(encoding='utf-8')),
     ('tab-header', 'docs.header', lambda: schema_docs.generate(schema_docs.load_schema())),
-    ('other_sites', 'docs.otherSites', lambda: other_sites.generate(other_sites.PATH.read_text(encoding='utf-8'))),
 ]
 
 
@@ -124,7 +124,7 @@ def page(title, body, depth, scripts=(), *, title_key=None, song=False, descript
 <header class="bar"><div class="bar-in">
 <nav{i18n.attrs(aria_label='nav.label')}>{home}</nav>{heading}
 {search}
-<nav class="pages"{i18n.attrs(aria_label='nav.pages')}>{i18n.tag('a', 'nav.chords', f' href="{up}chords.html"')}{i18n.tag('a', 'nav.tempo', f' href="{up}tempo.html"')}{i18n.tag('a', 'nav.docs', f' href="{up}docs/index.html"')}</nav>
+<nav class="pages"{i18n.attrs(aria_label='nav.pages')}>{i18n.tag('a', 'nav.chords', f' href="{up}chords.html"')}{i18n.tag('a', 'nav.tempo', f' href="{up}tempo.html"')}{i18n.tag('a', 'nav.about', f' href="{up}about.html"')}</nav>
 <div class="tools"></div>
 </div></header>
 {body}
@@ -135,13 +135,6 @@ def page(title, body, depth, scripts=(), *, title_key=None, song=False, descript
 
 def sort_key(name):
     return unicodedata.normalize('NFD', name).encode('ascii', 'ignore').decode().casefold()
-
-
-def link_list(items, cls=''):
-    """items: (href, string key)"""
-    lis = '\n'.join('<li>' + i18n.tag('a', key, f' href="{href}"') + '</li>' for href, key in items)
-    attr = f' class="{cls}"' if cls else ''
-    return f'<ul{attr}>\n{lis}\n</ul>'
 
 
 def tags(src):
@@ -212,7 +205,7 @@ def faceted_list(songs):
 {facet('level.heading', 'level', level_options('level'), ordered=True)}
 </div>
 </form>
-<p class="count" aria-live="polite">{i18n.tag('span', 'list.count', n=main)}</p>
+<p class="count-line"><span class="count" aria-live="polite">{i18n.tag('span', 'list.count', n=main)}</span> {i18n.tag('button', 'list.showAll', ' type="button" class="show-all" hidden')}</p>
 <ul class="songs">
 {lis(False)}
 </ul>
@@ -220,14 +213,14 @@ def faceted_list(songs):
 <ul class="songs more"{i18n.attrs(aria_label='list.more')}>
 {lis(True)}
 </ul>
-{i18n.tag('p', 'list.empty', ' class="empty" hidden')}"""
+{i18n.markup('p', 'list.empty', ' class="empty" hidden')}"""
 
 
-def redirect(title_key, target, depth):
-    """A page kept so old links work; it sends the reader to the home page with the matching facets."""
+def redirect(title_key, target, depth, text_key='redirect.text'):
+    """A page kept so old links work; it sends the reader to the target, mostly the home page with the matching facets."""
     up = '../' * depth
     url = escape(up + target)
-    body = f'{i18n.tag("h1", title_key)}\n{i18n.markup("p", "redirect.text", url=up + target)}'
+    body = f'{i18n.tag("h1", title_key)}\n{i18n.markup("p", text_key, url=up + target)}'
     html = page(None, body, depth, title_key=title_key)
     charset = '<meta charset="utf-8">\n'
     return html.replace(charset, f'{charset}<meta http-equiv="refresh" content="0; url={url}">\n', 1)
@@ -459,7 +452,7 @@ def build_chords(out):
 <label class="toggle"{i18n.attrs(title='shape.toggleTitle')}><input type="checkbox" name="shapes"> {i18n.tag('span', 'shape.toggle')}</label>
 </div>
 </form>
-{i18n.tag('p', 'diagrams.intro')}
+<details>{i18n.tag('summary', 'diagrams.how')}{i18n.tag('p', 'diagrams.intro')}</details>
 <div class="chord-sheet"></div>
 {i18n.tag('p', 'diagrams.empty', ' class="empty" hidden')}
 """
@@ -467,22 +460,94 @@ def build_chords(out):
                                           description=('diagrams.description', None)), encoding='utf-8')
 
 
+def build_about(out):
+    """What a new visitor should know; the details are closed at first."""
+    def rows(items):
+        return '\n'.join(f'<tr><td>{" ".join(f"<{tag}>{escape(mark)}</{tag}>" for mark in marks)}</td>{i18n.tag("td", key)}</tr>'
+                         for tag, marks, key in items)
+    def card(name, link=''):
+        button = f"\n<p>{i18n.tag('a', f'about.{name}Link', link)}</p>" if link else ''
+        return f"<section>\n{i18n.tag('h2', f'about.{name}')}\n{i18n.markup('p', f'about.{name}Text')}{button}\n</section>"
+
+    marks = rows([('code', ['Am'], 'about.bar'), ('code', ["Am'", 'Am.', 'Am;'], 'about.beats'), ('code', ['Am"'], 'about.half'),
+                  ('code', ['-'], 'about.rest'), ('code', ['Am?'], 'about.uncertain'), ('code', ['[: … :]'], 'about.twice'),
+                  ('code', ['+'], 'about.extra')])
+    symbols = '\n'.join([
+        *(f'<tr><td><span class="state-dot state-{level}"></span></td>{i18n.tag("td", f"state.{level}")}</tr>' for level in progress.LEVELS),
+        f'<tr><td><span class="level level-1"></span> <span class="level level-5"></span></td>{i18n.tag("td", "about.level")}</tr>',
+        f'<tr><td><b>+</b></td>{i18n.tag("td", "about.lesser")}</tr>'])
+    keys = rows([('kbd', ['/'], 'about.keySearch'), ('kbd', ['+', '-', '0'], 'about.keyKey'),
+                 ('kbd', ['[', ']'], 'about.keySize'), ('kbd', ['m'], 'about.keyTempo')])
+    body = f"""<main class="about-page">
+{i18n.tag('h1', 'about.title')}
+{i18n.tag('p', 'about.intro', ' class="lead"')}
+<div class="about-cards">
+{card('mistake', f' href="{REPO_URL}/issues/new" class="open-feedback"')}
+{card('missing', ' href="docs/new_song.html"')}
+{card('reuse')}
+{card('rules')}
+</div>
+<details>{i18n.tag('summary', 'about.marks')}
+<table>
+{marks}
+</table>
+</details>
+<details>{i18n.tag('summary', 'about.list')}
+<table>
+{symbols}
+</table>
+</details>
+<details>{i18n.tag('summary', 'about.keys')}
+<table>
+{keys}
+</table>
+</details>
+<p>{i18n.tag('a', 'docs.otherSites', ' href="docs/other_sites.html"')}</p>
+{i18n.markup('p', 'about.developers', repo=REPO_URL)}
+</main>"""
+    (out / 'about.html').write_text(page(None, body, 0, title_key='about.title',
+                                         description=('about.description', None)), encoding='utf-8')
+
+
+def doc_html(text, prefix=''):
+    toc = {'slugify': lambda value, separator: prefix + slugify(value, separator)}
+    html = markdown.markdown(text, extensions=['tables', 'fenced_code', 'toc'], extension_configs={'toc': toc})
+    return re.sub(r'href="([^":/#]+)\.md(#[^"]*)?"', r'href="\1.html\2"', html)
+
+
+def write_both(out, name, title_key, texts):
+    """A page of docs/ that holds its text in both languages; CSS shows the one chosen."""
+    body = '\n'.join(f'<div lang="{lang}" class="only-{lang}">\n{html}\n</div>' for lang, html in texts.items())
+    (out / 'docs' / f'{name}.html').write_text(page(None, body, 1, title_key=title_key), encoding='utf-8')
+
+
+def build_guide(out):
+    """How to write a song."""
+    texts = {'en': (ROOT / 'docs' / 'new_song.md').read_text(encoding='utf-8'),
+             'cs': (ROOT / 'docs' / 'new_song.cs.md').read_text(encoding='utf-8')}
+    parts = [re.findall(r'^```.*?^```$|^#+(?= )', text, re.MULTILINE | re.DOTALL) for text in texts.values()]
+    if parts[0] != parts[1]:
+        sys.exit('docs/new_song.md and docs/new_song.cs.md must have the same headings and examples')
+    write_both(out, 'new_song', 'docs.newSong', {lang: doc_html(text, 'cs-' * (lang == 'cs')) for lang, text in texts.items()})
+
+
+def build_other_sites(out):
+    text = other_sites.PATH.read_text(encoding='utf-8')
+    write_both(out, 'other_sites', 'docs.otherSites', {lang: other_sites.generate(text, lang) for lang in i18n.LANGS})
+
+
 def build_docs(out):
     docs = out / 'docs'
     docs.mkdir()
     shutil.copy(schema_docs.SCHEMA_PATH, docs / schema_docs.SCHEMA_PATH.name)
-    # the documents are only in English
+    build_guide(out)
+    build_other_sites(out)
+    # the other documents are only in English
     note = i18n.tag('p', 'docs.englishOnly', ' class="lang-note"')
     for name, title, source in DOCS:
-        html = markdown.markdown(source(), extensions=['tables', 'fenced_code', 'toc'])
-        html = re.sub(r'href="([^":/#]+)\.md(#[^"]*)?"', r'href="\1.html\2"', html)
-        body = f'{note}\n<div lang="en">\n{html}\n</div>'
+        body = f'{note}\n<div lang="en">\n{doc_html(source())}\n</div>'
         (docs / f'{name}.html').write_text(page(None, body, 1, title_key=title), encoding='utf-8')
-    body = i18n.tag('h1', 'docs.title') + '\n' + note + '\n' + link_list(
-        [(f'{name}.html', title) for name, title, _ in DOCS]
-        + [(schema_docs.SCHEMA_PATH.name, 'docs.schema')])
-    body += '\n' + i18n.tag('h2', 'docs.sourceHeading') + '\n' + i18n.markup('p', 'docs.source', repo=REPO_URL)
-    (docs / 'index.html').write_text(page(None, body, 1, title_key='docs.title'), encoding='utf-8')
+    (docs / 'index.html').write_text(redirect('about.title', 'about.html', 1, 'redirect.about'), encoding='utf-8')
 
 
 def write_offline_list(out):
@@ -534,9 +599,10 @@ def main(argv):
     build_lists(out, songs)
     build_chords(out)
     build_tempo(out)
+    build_about(out)
     build_docs(out)
     write_offline_list(out)
-    print(f'built {sum(map(len, songs.values()))} songs and {len(DOCS)} docs into {out}')
+    print(f'built {sum(map(len, songs.values()))} songs and {len(DOCS) + 2} docs into {out}')
     return 0
 
 

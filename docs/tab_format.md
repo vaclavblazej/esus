@@ -1,21 +1,9 @@
 # .tab Format Specification
 
-This document describes the `.tab` plain-text format used in this repository.
-Files are rendered to the [website](https://vaclavblazej.github.io/esus/) by `scripts/build_site.py`.
-
----
-
-## Directory Structure
-
-| Directory | Contents |
-|---|---|
-| `songs/czech/` | Complete songs in Czech or Slovak |
-| `songs/english/` | Complete songs in English |
-| `extras/czech/` | Czech/Slovak songs the owner likes that few others would look for |
-| `extras/english/` | English songs the owner likes that few others would look for |
-| `extras/melodies/` | Melody/solo-only arrangements (no full song) |
-
-How far a song is follows from its header and body (see [Status](#status)), not from its directory.
+Songs with chords as plain text that both people and programs can read. Anyone may use
+the format and its [parser](https://github.com/vaclavblazej/esus#use-the-format-and-the-parser)
+(MIT license). This page holds the exact rules; to write your first song, start with the
+step-by-step guide [Write a song](new_song.md).
 
 ---
 
@@ -354,6 +342,8 @@ A chord rename keeps the columns of the later chords on the same line; pad with 
 ```
 ?           ← chord is unknown
 F#m?        ← chord is present but may be wrong, needs verification
+C.?         ← an uncertain chord for 2 beats: the duration comes first
+?.          ← an unknown chord for 2 beats
 ```
 
 ### Duration suffixes
@@ -427,9 +417,16 @@ before it, back to the previous count or the start of the line:
 This is the only spelling of a count. Do not write `[2x repeat Chorus]`,
 `[repeat Chorus 2x]`, `[Chorus 2x]` or `(4x)`.
 
-`[: ... :]` around one or more lines marks a repeated passage:
+`[: ... :]` around lyrics marks a passage sung twice, with the same chords. It may
+span several lines of one section. A count after it changes how many times it is
+sung in total:
 
-> **INCOMPLETE:** This notation appears in a small number of files (e.g. Bastion - Build That Wall). Its exact semantics and whether it is officially supported has not been confirmed.
+```
+    Am               G
+    [: Here come the words :]
+    F                C
+    [: and one more line :]  [3x]
+```
 
 ---
 
@@ -443,6 +440,13 @@ This is the only spelling of a count. Do not write `[2x repeat Chorus]`,
 - **`[silence]`** (indented) marks an explicit silent measure.
 - **`(text)`** inline = performance notes, background vocals, or spoken cues.
 - **`...`** has no special meaning; it is plain text.
+
+### Line length
+
+Aim for 50 characters or fewer in a line, not counting the indent, so it fits on
+a phone held upright. The build warns when a song has a line over 70, which is too wide
+even for a phone held sideways. Split a long line at a
+pause, together with its chords. ASCII tab may be wider.
 
 ### Punctuation
 
@@ -573,8 +577,11 @@ E|---|--3-|----|--1-|
 | `TP` | Tremolo picking |
 | `PM` or `_` | Palm muting |
 | `\n/` | Tremolo arm dip (n = amount) |
+| `/n\` | Tremolo arm inverted dip |
+| `\n`, `n/` | Tremolo arm down, up |
 | `=` | Hold bend / connector for hammers/pulls |
 | `<>` | Volume swell |
+| `·/.` | Pick slide |
 | `x` | Muted note |
 | `o` | Open/single note on rhythm slash |
 | `(n)` | Optional or ghost note |
@@ -589,6 +596,8 @@ E|---|--3-|----|--1-|
     - a `[repeat X]` whose text differs from X, that copies the ASCII tab of X, or with no earlier section X;
     - `Repeat` not written in lowercase;
     - lyric lines without a chord line above (once per section);
+    - a tab character, or lyrics indented by fewer than 4 spaces (once per song);
+    - a line over 70 characters (once per song, at the longest);
     - `+` not at column 0, or not followed by 3 spaces;
     - a repeat count inside the label (`[Chorus 2x]`, `[Chorus x2]`) or in parentheses (`(2x)`);
     - label-line chords that look aligned above the first lyric line;

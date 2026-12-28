@@ -25,6 +25,12 @@
       history.replaceState(history.state, '', location.pathname + location.search + (opening ? hash(button) : ''));
     });
   });
+  document.addEventListener('keydown', function (event) {
+    var open = buttons.filter(function (b) { return !panel(b).hidden; })[0];
+    if (event.key !== 'Escape' || !open || window.openOver() || event.target.closest('.menu, .suggest, input, textarea')) return;
+    open.click();
+    open.focus();
+  });
   window.addEventListener('hashchange', load);
   load();
 })();

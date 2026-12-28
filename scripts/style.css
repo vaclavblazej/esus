@@ -9,6 +9,7 @@
   --head-font: "Raleway", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --shadow: 0 0 14px -6px rgb(90 60 20 / .45);
   --bar-h: 3.25rem; --pad: 1rem;
+  --accent-text: light-dark(#9c420a, #e07a2e); /* small text on a tint */
 }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -76,8 +77,9 @@ h2 { margin: 1.75rem 0 0; padding-bottom: .15rem; border-bottom: 1px solid var(-
 .site-search button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--rule); border-radius: 0 .25rem .25rem 0; background: var(--badge); color: var(--fg); cursor: pointer; }
 .site-search button:hover { border-color: var(--accent); }
 .site-search .search-close { border-color: transparent; background: none; }
+::placeholder { color: var(--muted); opacity: 1; }
 .searching .site-search input::-webkit-search-cancel-button { display: none; }
-.measuring .site-search { width: 13rem; }
+.measuring .site-search { width: 9.5rem; }
 .song-page .site-search { flex: none; }
 .song-page .site-search button:not(.search-close) { border-color: var(--border); border-radius: .25rem; }
 .song-page .site-search input { display: none; }
@@ -181,7 +183,7 @@ pre.tab { --tab-size: .875rem; overflow-y: hidden; margin: .25rem 0 0; line-heig
 .tab-section.chorus::before { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 /* the section names; the file's brackets, "repeat" and indent stay in the text, only hidden */
 .tab-section > b { font-family: var(--head-font); font-size: .8em; line-height: 1; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.tab-section.chorus > b { color: var(--accent); }
+.tab-section.chorus > b { color: var(--accent-text); }
 .tab-section.verse::before { border-color: var(--verse); }
 .tab-section.verse > b { color: var(--verse); }
 .tab-section > b.again::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .4em; vertical-align: -.12em; background: currentColor; -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -189,7 +191,7 @@ pre.tab { --tab-size: .875rem; overflow-y: hidden; margin: .25rem 0 0; line-heig
 .ind, .br { display: none; }
 /* how a section is sung or played: "(female, quiet)" after its name */
 .style { font-family: var(--head-font); font-size: .85em; line-height: 1; font-style: italic; }
-.chorus > .style { color: var(--accent); }
+.chorus > .style { color: var(--accent-text); }
 .verse > .style { color: var(--verse); }
 .style + .br + .style::before { content: ", "; }
 /* an extra line of a repeated section */
@@ -318,6 +320,7 @@ pre .chord, pre .rest, pre .dur { cursor: help; }
 }
 table { display: block; position: relative; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 th, td { border: 1px solid var(--border); padding: .25rem .5rem; text-align: left; vertical-align: top; }
+.show-all { padding: .25rem .5rem; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
 ul.songs { list-style: none; padding: 0; }
 ul.songs li { display: flex; align-items: center; gap: .5rem; }
 ul.songs a { display: flex; flex: 1; min-width: 0; padding: .2rem 0; line-height: 1.3; color: var(--fg); text-decoration: none; }
@@ -366,6 +369,7 @@ ul.songs .extra-mark { margin: 0 -.15rem; color: var(--accent); }
 .facets label:not(.all):has(:checked), .facets .all :checked ~ span:last-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .facets .all:has(:checked) + .options label, .facets .options .implied:has(:checked) { background: color-mix(in srgb, var(--accent) 15%, var(--bg)); border-color: var(--border); color: var(--fg); }
 .facets .toggle { white-space: nowrap; }
+@media (max-width: 24rem) { .facets .options label { padding: 0 .2rem; white-space: nowrap; } .facets .options label:has(.root-name) { min-width: 1.45rem; padding: 0; } }
 .facets .toggle input { flex: none; width: auto; accent-color: var(--on-accent); margin: 0; }
 .facets label:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
 hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
@@ -390,15 +394,19 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .play .is-shifted { border-color: var(--accent); background: var(--review-bg); }
 .play .is-shifted, .play .is-shifted > * { color: var(--review-fg); }
 .play .is-shifted b { font-size: 1.15em; font-weight: 700; }
+/* a short hint at the bottom of the window (fit.js) */
+.toast { position: fixed; inset: auto 1rem 1rem; z-index: 4; width: fit-content; margin: 0 auto; padding: .6rem 1rem; border-radius: .25rem; background: var(--fg); color: var(--bg); box-shadow: var(--shadow); text-align: center; }
+/* the transpose buttons show the key */
+.play:has(.transpose button) [data-field="key"] { display: none; }
 /* How to play and Info (panels.js), at the right end of the row */
 .song-buttons { display: flex; gap: .375rem; margin-left: auto; }
 .song-buttons button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .25rem .6rem; border: 1px solid var(--border); border-radius: .25rem; background: var(--badge); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
 .song-buttons button:hover { border-color: var(--accent); }
-.song-buttons button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.song-buttons button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-text); }
 /* how far a song is: an empty circle, a half full one, a full one, one with a check */
 .state-dot { --state: #8d857b; position: relative; flex: none; box-sizing: border-box; width: 1rem; height: 1rem; border: 2.5px solid var(--state); border-radius: 50%; }
 .state-dot.state-done { --state: #3f9142; background: var(--state); }
-.state-dot:is(.state-written, .state-checked) { --state: #d99a00; background: none; }
+.state-dot:is(.state-written, .state-checked) { --state: light-dark(#a87400, #d99a00); background: none; }
 .state-dot.state-draft { background: none; }
 .state-dot.state-done::after { content: ""; position: absolute; left: 3.5px; top: .5px; width: 3px; height: 6px; border: solid var(--check, #fff); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .state-dot:is(.state-written, .state-checked)::after { content: ""; position: absolute; inset: 1.5px; border-radius: 50%; background: linear-gradient(90deg, transparent 50%, var(--state) 50%); }
@@ -498,6 +506,7 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .song-bars .verse { --kind: var(--verse); border-color: var(--kind); }
 .song-bars .chorus { --kind: var(--accent); border-color: var(--kind); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .bars-title { display: block; margin-bottom: .4rem; font-family: var(--head-font); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--kind); }
+.song-bars .chorus :is(.bars-title, .bars-times) { color: var(--accent-text); }
 .bars-times { color: var(--kind); font-weight: 700; }
 .bars-block { display: flex; align-items: center; gap: .5rem; }
 .bars-block + .bars-block { margin-top: .4rem; }
@@ -559,26 +568,49 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .bpm-row { flex-wrap: nowrap; }
 .metronome-start { flex: 0 1 8rem; min-width: 0 !important; margin-left: .5rem; font-size: 1.1rem !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* a note shown only while the site is in Czech: the docs are in English */
-html:not(:lang(cs)) .lang-note { display: none; }
+.about-page { max-width: 52rem; }
+.about-page .lead { max-width: 36rem; margin: .5rem 0 1.5rem; font-size: 1.25rem; }
+.about-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.about-cards section { display: flex; flex-direction: column; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: .25rem; }
+.about-cards section:has(p + p) { background: var(--badge); }
+.about-cards h2 { margin: 0; border: 0; padding: 0; font-size: 1.15rem; }
+.about-cards p { margin: .4rem 0 0; }
+.about-cards p + p { margin-top: auto; padding-top: .9rem; }
+.about-cards p + p a { display: inline-block; padding: .5rem 1rem; border-radius: .25rem; background: var(--accent); color: var(--on-accent); font: 600 1rem var(--head-font); text-decoration: none; }
+.about-cards p + p a:hover { background: var(--accent-text); color: var(--on-accent); }
+.about-page .level { display: inline-block; margin-right: .25rem; }
+summary { padding: .5rem 0; color: var(--link); cursor: pointer; }
+.about-page td:first-child { white-space: nowrap; }
+.about-page .state-dot { display: block; margin: .25rem 0; background-color: transparent; }
+.about-page .state-dot.state-done { background: var(--state); }
+.about-page :is(code, kbd) { font-weight: 700; }
+/* the comparison with other websites: narrow columns under upright names; the website names stay while it scrolls sideways */
+.sites { width: max-content; border-collapse: separate; border-spacing: 0; font-size: .9rem; }
+.sites :is(th, td) { padding: .2rem .3rem; border: 0; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+.sites .first { border-left: 1px solid var(--border); }
+.sites thead tr:first-child > * { border-bottom: 0; font-family: var(--head-font); }
+.sites .facet-names th { vertical-align: bottom; font-weight: 600; }
+.sites .facet-names span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.sites tr > th:first-child { position: sticky; left: 0; z-index: 1; padding-left: 0; background: var(--bg); text-align: left; white-space: nowrap; }
+.sites .count { color: var(--soft); text-align: right; white-space: nowrap; }
+.sites .facet-names th:nth-child(2) { text-align: right; }
+.sites tbody tr:first-child > * { background: var(--badge); }
+.sites tbody tr:hover > * { background: var(--badge); }
+.mark { display: inline-block; width: 1.5rem; border-radius: .25rem; font-weight: 700; line-height: 1.5rem; text-align: center; }
+.mark.yes { background: var(--ok-bg); color: var(--ok-fg); }
+.mark.no { background: var(--bad-bg); color: var(--bad-fg); }
+.mark.unknown { color: var(--muted); font-weight: 400; }
+.site-legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.site-notes dt { margin-top: .5rem; font-weight: 600; }
+.site-notes dd { margin: 0; }
+.site-notes .when { color: var(--soft); white-space: nowrap; }
+/* a note shown only while the site is in Czech, on pages in English */
+html:not(:lang(cs)) :is(.lang-note, .only-cs), html:lang(cs) .only-en { display: none; }
 .lang-note { color: var(--soft); font-style: italic; }
 @media print {
-  @page { margin: 1.5cm; }
-  :root { color-scheme: light; --bg: #fff; --fg: #000; --muted: #444; --chord: #000; --text-size: 1 !important; }
+  :root { color-scheme: light; --bg: #fff; --fg: #000; --text-size: 1 !important; }
   html, body { background: #fff; box-shadow: none; }
-  body, body.song-page { padding: 0; max-width: none; }
-  .bar:not(:has(h1)), .bar nav, .tools, .transpose, .metronome-toggle svg, .field:has(.tap-tempo), .site-search, .search, .source-links, .suggest, .suggest-pop, .overlay, .song-buttons, .song-panel { display: none !important; }
-  .chord { font-weight: 700; }
-  .play .is-shifted { border-color: #000; background: none; }
-  .play .is-shifted, .play .is-shifted > * { color: #000; }
-  .metronome-toggle { min-height: 0; padding: 0; border: 0; background: none !important; color: inherit !important; }
-  a, a:visited { color: inherit; text-decoration: none; }
-  pre, pre.tab, table { overflow: visible; }
-  pre.tab { columns: auto; }
-  .bar { position: static; margin: 0 0 .25rem; background: none; border: 0; }
-  .bar h1 a { background: none; outline: none; }
-  .bar-in, .song-page .bar-in { max-width: none; min-height: 0; padding: 0; }
-  .song-page main > :not(pre) { max-width: none; }
-  .bar h1 { max-height: none; font-size: 1.6rem; line-height: 1.2; }
-  h1 { break-after: avoid; }
+  .bar { position: static; border: 0; }
+  .bar nav, .tools, .site-search, .search, .transpose, .song-buttons, .song-panel, .suggest, .suggest-pop, .overlay, .toast { display: none !important; }
+  pre.tab { columns: auto; overflow: visible; }
 }

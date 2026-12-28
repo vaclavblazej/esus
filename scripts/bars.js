@@ -60,10 +60,38 @@
         });
       }
     }
+    lines = singTwice(lines, section.textContent.split('\n'));
     // a lone "-" is a line without chords, not a bar of rest
     return lines.filter(function (line, i) {
       return line.some(function (p) { return p.chords.some(function (c) { return !c.rest; }); }) || (i === 0 && line[0].times > 1);
     }).flatMap(splitCounts);
+  }
+
+  // the chord lines over each [: ... :] written out as many times as it is sung
+  function singTwice(lines, texts) {
+    function sounds(line) { return line && line.some(function (p) { return p.chords.length; }); }
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var start = i;
+      // the passage starts in the lyrics below its first chords
+      if (sounds(lines[i]) && !/\[:/.test(texts[i]) && !sounds(lines[i + 1])) start = i + 1;
+      var end = start;
+      while (end < texts.length && !/:\]/.test(texts[end])) end++;
+      if (!sounds(lines[i]) || !/\[:/.test(texts[start] || '') || end === texts.length) {
+        out.push(lines[i]);
+        continue;
+      }
+      var passage = lines.slice(i, end + 1).filter(sounds);
+      var count = /:\]\s*\[(\d+)x\]/.exec(texts[end]);
+      var times = count ? +count[1] : 2;
+      if (passage.length === 1 && passage[0].length === 1) {
+        passage[0][0].times *= times;
+        times = 1;
+      }
+      while (times--) out = out.concat(passage);
+      i = end;
+    }
+    return out;
   }
 
   // the parts of a line as lines of their own, or written out in one when a repeated part is not whole bars
@@ -214,7 +242,7 @@
     var node = el('span', 'song-bar');
     node.style.setProperty('--size', size);
     bar.forEach(function (c) {
-      var chord = el('span', 'bar-chord' + (c.rest ? ' silent' : '') + (c.tied ? ' tied' : '') + (c.size < UNIT ? ' short' : ''), c.rest ? '–' : '');
+      var chord = el('span', 'bar-chord' + (c.rest ? ' silent' : '') + (c.tied ? ' tied' : '') + (c.size <= UNIT ? ' short' : ''), c.rest ? '–' : '');
       if (!c.rest) chord.append(c.tied ? '(' : '', window.chordName(c.name), c.tied ? ')' : '');
       chord.style.gridColumn = 'span ' + c.size;
       node.append(chord);

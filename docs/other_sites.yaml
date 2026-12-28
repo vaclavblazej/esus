@@ -1,34 +1,75 @@
 # Websites with songs, shown at docs/other_sites.html (scripts/other_sites.py).
 # Each facet is yes, no or unknown; say no only when the site shows it, not when nothing was found.
+# Texts are in English and Czech (en, cs).
 # checked: the day the facts of that site were last looked up; change it whenever they are.
 facets:
   access:
-    free: {name: Free, about: every song can be read without paying}
-    no_account: {name: No account, about: songs can be read without signing in}
-    no_ads: {name: No ads, about: the pages have no advertising}
-    code: {name: Public code, about: anyone can read the source code of the website}
-    data: {name: Public songs, about: all songs can be downloaded as files at once}
-    licence: {name: Open licence, about: "a licence lets others reuse the code, the songs or both"}
+    free:
+      name: {en: "Free", cs: "Zdarma"}
+      about: {en: "every song can be read without paying", cs: "všechny písně jdou číst bez placení"}
+    no_account:
+      name: {en: "No account", cs: "Bez účtu"}
+      about: {en: "songs can be read without signing in", cs: "písně jdou číst bez přihlášení"}
+    no_ads:
+      name: {en: "No ads", cs: "Bez reklam"}
+      about: {en: "the pages have no advertising", cs: "na stránkách není reklama"}
+    code:
+      name: {en: "Public code", cs: "Veřejný kód"}
+      about: {en: "anyone can read the source code of the website", cs: "zdrojový kód webu si může přečíst kdokoli"}
+    data:
+      name: {en: "Public songs", cs: "Veřejné písně"}
+      about: {en: "all songs can be downloaded as files at once", cs: "všechny písně jdou stáhnout najednou jako soubory"}
+    licence:
+      name: {en: "Open licence", cs: "Volná licence"}
+      about: {en: "a licence lets others reuse the code, the songs or both", cs: "licence dovoluje ostatním použít kód, písně nebo obojí"}
   playing:
-    checked_songs: {name: Chords rated, about: a song shows whether its chords were checked or how users rate them}
-    tabs: {name: Tabs, about: "has tablature, not only chords"}
-    transpose: {name: Transpose, about: changes the key of a song}
-    diagrams: {name: Diagrams, about: shows how to hold the chords}
-    names: {name: H or B, about: switches between German and English chord names}
-    easy: {name: Easy songs, about: lists songs that are easy to play}
-    autoscroll: {name: Autoscroll, about: the text moves by itself}
-    recording: {name: Play along, about: plays a recording with the text}
-    songbook: {name: Songbooks, about: keeps own collections of songs}
-    live: {name: Live sharing, about: shows the open song on the screens of others}
-    print: {name: Print, about: has a print version or a PDF}
-    offline: {name: Offline, about: works without internet}
-    contribute: {name: Contribute, about: anyone can send in a song}
+    checked_songs:
+      name: {en: "Chords rated", cs: "Ověření akordů"}
+      about: {en: "a song shows whether its chords were checked or how users rate them", cs: "u písně je vidět, zda někdo akordy zkontroloval nebo jak je hodnotí uživatelé"}
+    tabs:
+      name: {en: "Tabs", cs: "Tabulatury"}
+      about: {en: "has tablature, not only chords", cs: "má tabulatury, nejen akordy"}
+    transpose:
+      name: {en: "Transpose", cs: "Transpozice"}
+      about: {en: "changes the key of a song", cs: "změní tóninu písně"}
+    diagrams:
+      name: {en: "Diagrams", cs: "Hmaty"}
+      about: {en: "shows how to hold the chords", cs: "ukáže, jak akordy držet"}
+    names:
+      name: {en: "H or B", cs: "H nebo B"}
+      about: {en: "switches between German and English chord names", cs: "přepíná německé a anglické názvy akordů"}
+    easy:
+      name: {en: "Easy songs", cs: "Lehké písně"}
+      about: {en: "lists songs that are easy to play", cs: "vypíše písně, které se snadno hrají"}
+    autoscroll:
+      name: {en: "Autoscroll", cs: "Posouvání"}
+      about: {en: "the text moves by itself", cs: "text se posouvá sám"}
+    recording:
+      name: {en: "Play along", cs: "S nahrávkou"}
+      about: {en: "plays a recording with the text", cs: "přehraje k textu nahrávku"}
+    songbook:
+      name: {en: "Songbooks", cs: "Zpěvníky"}
+      about: {en: "keeps own collections of songs", cs: "uchová vlastní sbírky písní"}
+    live:
+      name: {en: "Live sharing", cs: "Sdílení živě"}
+      about: {en: "shows the open song on the screens of others", cs: "ukáže otevřenou píseň na obrazovkách ostatních"}
+    print:
+      name: {en: "Print", cs: "Tisk"}
+      about: {en: "has a print version or a PDF", cs: "má verzi pro tisk nebo PDF"}
+    offline:
+      name: {en: "Offline", cs: "Offline"}
+      about: {en: "works without internet", cs: "funguje bez internetu"}
+    contribute:
+      name: {en: "Contribute", cs: "Přispívání"}
+      about: {en: "anyone can send in a song", cs: "píseň může poslat kdokoli"}
 
 sites:
-  - name: Ešus (this website)
+  - name: Ešus
     url: https://vaclavblazej.github.io/esus/
-    about: Hand-kept songs with chords, tablature and beats, fitted to the screen
-    songs: about 190
+    about:
+      en: "Hand-kept songs with chords, tablature and beats, fitted to the screen"
+      cs: "Ručně spravované písně s akordy, tabulaturami a dobami, přizpůsobené obrazovce"
+    songs: "~190"
     run_by: Václav Blažej
     kind: individual
     checked: 2026-12-27
@@ -36,21 +77,27 @@ sites:
     no: [autoscroll, recording, songbook, live]
   - name: pisnicky-akordy.cz
     url: https://pisnicky-akordy.cz/
-    about: Mostly Czech songs by artist; the most common source of the tabs here. It blocks automatic checks, so these facts come from search results and old reviews
+    about:
+      en: "Mostly Czech songs by artist; the most common source of the tabs here. It blocks automatic checks, so these facts come from search results and old reviews"
+      cs: "Hlavně české písně podle interpretů; nejčastější zdroj zdejších tabů. Blokuje automatické kontroly, proto údaje pocházejí z výsledků vyhledávání a starých recenzí"
     run_by: Vlastimil Vašek
     kind: individual
     checked: 2026-12-27
     yes: [free, no_account, transpose, songbook, print]
   - name: supermusic.cz
     url: https://www.supermusic.cz/
-    about: Lyrics, chords and tabs of Czech, Slovak and foreign songs; in Slovak
+    about:
+      en: "Lyrics, chords and tabs of Czech, Slovak and foreign songs; in Slovak"
+      cs: "Texty, akordy a taby českých, slovenských i zahraničních písní; slovensky"
     songs: "328,000"
     checked: 2026-12-27
     yes: [free, no_account, tabs, diagrams, songbook]
     no: [no_ads, licence]
   - name: velkyzpevnik.cz
     url: https://www.velkyzpevnik.cz/
-    about: Czech and foreign songs, with a section of tramp songs
+    about:
+      en: "Czech and foreign songs, with a section of tramp songs"
+      cs: "České i zahraniční písně, s oddílem trampských písní"
     songs: "17,600"
     run_by: FOLK ŽIJE! s.r.o.
     kind: company
@@ -59,35 +106,45 @@ sites:
     no: [no_ads, licence]
   - name: akordy.kytary.cz
     url: https://akordy.kytary.cz/
-    about: Songs for guitar, ukulele and piano, from a music shop; the text can follow the singing
+    about:
+      en: "Songs for guitar, ukulele and piano, from a music shop; the text can follow the singing"
+      cs: "Písně pro kytaru, ukulele a klavír od obchodu s hudebninami; text může sledovat zpěv"
     run_by: Kytary.cz
     kind: company
     checked: 2026-12-27
     yes: [free, no_account, transpose, diagrams, names, autoscroll, recording, songbook, print]
   - name: zpevnik.wz.cz
     url: https://zpevnik.wz.cz/
-    about: Songs by genre, from campfire to musicals; many entries of foreign artists
+    about:
+      en: "Songs by genre, from campfire to musicals; many entries of foreign artists"
+      cs: "Písně podle žánrů, od táboráku po muzikály; mnoho zahraničních interpretů"
     songs: "142,000"
     checked: 2026-12-27
     yes: [free, no_account, songbook, print, contribute]
     no: [no_ads]
   - name: akordy.net
     url: https://akordy.net/
-    about: Songbook with nearly the same artists and song counts as zpevnik.wz.cz
+    about:
+      en: "Songbook with nearly the same artists and song counts as zpevnik.wz.cz"
+      cs: "Zpěvník s téměř stejnými interprety a počty písní jako zpevnik.wz.cz"
     songs: "134,000"
     checked: 2026-12-27
     yes: [free, no_account, checked_songs, songbook, print]
   - name: brnkni.cz
     url: https://www.brnkni.cz/
-    about: Czech and foreign songs with chords and tabs, and a chord catalog
+    about:
+      en: "Czech and foreign songs with chords and tabs, and a chord catalog"
+      cs: "České i zahraniční písně s akordy a taby a katalog akordů"
     run_by: Lamazen s.r.o.
     kind: company
     checked: 2026-12-27
     yes: [free, no_account, checked_songs, tabs, transpose, diagrams, autoscroll, print, contribute]
   - name: brnkani.cz
     url: https://brnkani.cz/
-    about: Songbook and playlists for playing live with a band; not looked at after signing in
-    songs: thousands
+    about:
+      en: "Songbook and playlists for playing live with a band; not looked at after signing in"
+      cs: "Zpěvník a playlisty pro živé hraní s kapelou; po přihlášení jsme ho nezkoumali"
+    songs: {en: thousands, cs: tisíce}
     run_by: Tomáš Suchánek
     kind: individual
     checked: 2026-12-27
@@ -95,34 +152,44 @@ sites:
     no: [no_account, offline]
   - name: mangozpevnik.cz
     url: https://mangozpevnik.cz/
-    about: Songbook app that takes songs from other websites; free up to 20 songs, then 80 Kč a month
+    about:
+      en: "Songbook app that takes songs from other websites; free up to 20 songs, then 80 Kč a month"
+      cs: "Aplikace se zpěvníkem, která bere písně z jiných webů; do 20 písní zdarma, pak 80 Kč měsíčně"
     songs: "50,000"
     checked: 2026-12-27
     yes: [transpose, songbook]
     no: [free]
   - name: kytaristka.cz
     url: https://kytaristka.cz/
-    about: Songbook, guitar lessons and a community
+    about:
+      en: "Songbook, guitar lessons and a community"
+      cs: "Zpěvník, lekce kytary a komunita"
     checked: 2026-12-27
     yes: [free, no_account, checked_songs, transpose, diagrams, print]
   - name: pisnicky.cz
     url: https://www.pisnicky.cz/
-    about: Songs with chords written by professional musicians, whom the site names
+    about:
+      en: "Songs with chords written by professional musicians, whom the site names"
+      cs: "Písně s akordy od profesionálních hudebníků, které web jmenuje"
     run_by: Deeplink s.r.o.
     kind: company
     checked: 2026-12-27
     yes: [free, no_account, transpose, diagrams, songbook, print]
   - name: spisnickou.cz
     url: https://spisnickou.cz/
-    about: "A small choice of popular songs: for beginners, children, the campfire"
-    songs: over 100
+    about:
+      en: "A small choice of popular songs: for beginners, children, the campfire"
+      cs: "Malý výběr oblíbených písní: pro začátečníky, děti i k táboráku"
+    songs: ">100"
     run_by: Jiří Kynčl
     kind: individual
     checked: 2026-12-27
     yes: [free, no_account, transpose, diagrams, easy]
   - name: hudba.zoznam.sk
     url: https://hudba.zoznam.sk/akordy/
-    about: Slovak and foreign songs, folk songs and carols, in a music magazine; in Slovak
+    about:
+      en: "Slovak and foreign songs, folk songs and carols, in a music magazine; in Slovak"
+      cs: "Slovenské i zahraniční písně, lidové písně a koledy v hudebním magazínu; slovensky"
     run_by: MADWIRE, s. r. o.
     kind: company
     checked: 2026-12-27
@@ -130,14 +197,18 @@ sites:
     no: [no_ads]
   - name: pesnicky.orava.sk
     url: https://pesnicky.orava.sk/
-    about: Slovak, Moravian and Czech folk songs, mostly as sheet music; in Slovak
-    songs: thousands
+    about:
+      en: "Slovak, Moravian and Czech folk songs, mostly as sheet music; in Slovak"
+      cs: "Slovenské, moravské a české lidové písně, většinou jako noty; slovensky"
+    songs: {en: thousands, cs: tisíce}
     checked: 2026-12-27
     yes: [free, no_account, print]
     no: [licence]
   - name: ultimate-guitar.com
     url: https://www.ultimate-guitar.com/
-    about: The largest source of the English songs here; transposing, autoscroll and the official tabs need the paid plan
+    about:
+      en: "The largest source of the English songs here; transposing, autoscroll and the official tabs need the paid plan"
+      cs: "Největší zdroj zdejších anglických písní; transpozice, posouvání a oficiální taby jsou v placené verzi"
     songs: "800,000"
     run_by: Ultimate Guitar
     kind: company

@@ -68,7 +68,7 @@ def main(argv):
                 broken += 1
                 print(f'error: {path.relative_to(site)}: {link}: {problem}')
     print(f'{len(pages)} pages checked, {broken} broken links')
-    return 1 if broken else 0
+    return 1 if broken or not pages else 0
 
 
 if __name__ == '__main__':

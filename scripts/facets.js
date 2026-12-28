@@ -84,6 +84,16 @@
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
+  // arrows also move among the options that are checkboxes
+  document.addEventListener('keydown', function (event) {
+    var g = event.target.matches('.facets fieldset input[type=checkbox]') && event.target.closest('fieldset');
+    var move = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!g || !move) return;
+    event.preventDefault();
+    var row = inputs(g);
+    row[(row.indexOf(event.target) + move + row.length) % row.length].focus();
+  });
+
   // capture: before the page reads the choice
   document.addEventListener('input', function (event) {
     var input = event.target;
