@@ -3,6 +3,9 @@ title: Plakala
 artist: Divokej Bill
 capo: 0
 pitch: 0
+time: 4/4
+status:
+    checked: [time, tuning, key]
 tuning: standard
 key: Am
 source:
@@ -10,44 +13,51 @@ source:
 ---
 
 [Verse 1]
-    Am
+    Am               Am
     toužila kroužila kryla mi záda
-    Am
+    Am                   Am
     souložila kouřila mě měla mě ráda
-    Am
+    Am                   Am
     poháněná chtíčem vrněla jak káča
     Am.       C.     G
     moje milá plakala
 
 [Verse 2]
-    Am
+    Am               Am
     utíkala pryč nevěděla kam
-    Am
+    Am                  Am
     pletla na mě bič já byl na to sám
-    Am
+    Am                   Am
     poháněná chtíčem vrněla jak káča
     Am.       C.     G
     moje milá plakala
 
 [Verse 3]
-    Am
+    Am                    Am
     modlila se hlásila se o svý práva
-    Am
+    Am                    Am
     motala se na mý trase byla to tráva
-    Am
+    Am                   Am
     poháněná chtíčem vrněla jak káča
     Am.       C.     G
     moje milá plakala
 
 [Bridge]
     Am.       C.     G
-    moje milá plakala  [4x]
+    moje milá plakala
+    Am.       C.     G
+    moje milá plakala
+    Am.       C.     G
+    moje milá plakala
+    Am.       C.     G
+    moje milá plakala
 
 [Chorus]
     Am        C        G             Am.       G.
     pozdravuj pocestný svět je malej dokonalej
     Am        C        G                       Am.     G.
     pozdravuj pocestný svět je zlej co když se nevrátí
+
     co když se nevrátí
     Am.       C.     G
     moje milá plakala

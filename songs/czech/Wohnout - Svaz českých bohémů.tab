@@ -7,14 +7,15 @@ tuning: standard
 key: C
 status:
   notes:
-    - "[Intro] and [Picking]: rewrite the picking (Czech string letters e/h/g/d with fret numbers) as ASCII tab"
+    - "[Tablature] is wrong: fix the timing by the recording (the source gives only the order of the notes)"
+    - "[Picking]: line 6 of the source has one note fewer than line 2 (the last B3), check with the recording"
     - check the section names (verses are named by the stanza layout of the source)
 source:
   - url: https://pisnicky-akordy.cz/wohnout/svaz-ceskych-bohemu
+    note: the source writes the intro and the picking 12 frets higher (frets 12-15)
 ---
 
-[Intro]
-    G Dm  Am  F C       h12,h13,h13,e12,h12
+[Intro] G Dm Am F C
 
 [Chorus]
     G                     Dm                      Am
@@ -24,15 +25,7 @@ source:
     Vedle mě zvrací princezna, nastavím dlaň a požehnám, 
     pro všechny jasný poselství - tomu se říká přátelství. 
 
-[Picking] G Dm Am F C  
-    brnkání:         h15,15,15,15,15,13,15,13,15, e13
-                     h15,15,15,15,15,13,15,13,15, g14
-                     g14,14,14,14,14,12,14,12,14. h13
-                     g14,14,14,14,14,12,14,12,14. d14
-                     h15,15,15,15,15,13,15,13,15, e13
-                     h15,15,15,15,15,13,15,13     e13
-                     g14,14,14,14,14,12,14,12,14. h13
-                     g14,14,14,14,14,12,14,12,14. d14
+[Picking] G Dm Am F C
 
 [Verse 1]
     Mám tisíc otázek na žádnou vzpomínku,       
@@ -54,15 +47,7 @@ source:
     Vedle mě zvrací princezna, nastavím dlaň a požehnám, 
     pro všechny jasný poselství - tomu se říká přátelství. 
 
-[repeat Picking] G Dm Am F C  
-    brnkání:         h15,15,15,15,15,13,15,13,15, e13
-                     h15,15,15,15,15,13,15,13,15, g14
-                     g14,14,14,14,14,12,14,12,14. h13
-                     g14,14,14,14,14,12,14,12,14. d14
-                     h15,15,15,15,15,13,15,13,15, e13
-                     h15,15,15,15,15,13,15,13     e13
-                     g14,14,14,14,14,12,14,12,14. h13
-                     g14,14,14,14,14,12,14,12,14. d14
+[repeat Picking] G Dm Am F C
 
 [Verse 3]
     Stačí pár večírků, společně s bohémy, 
@@ -84,15 +69,7 @@ source:
     Vedle mě zvrací princezna, nastavím dlaň a požehnám, 
     pro všechny jasný poselství - tomu se říká přátelství. 
 
-[repeat Picking] G Dm Am F C  
-    brnkání:         h15,15,15,15,15,13,15,13,15, e13
-                     h15,15,15,15,15,13,15,13,15, g14
-                     g14,14,14,14,14,12,14,12,14. h13
-                     g14,14,14,14,14,12,14,12,14. d14
-                     h15,15,15,15,15,13,15,13,15, e13
-                     h15,15,15,15,15,13,15,13     e13
-                     g14,14,14,14,14,12,14,12,14. h13
-                     g14,14,14,14,14,12,14,12,14. d14
+[repeat Picking] G Dm Am F C
 
 [Verse 5]  (lehce)
     Svět zrychluje svý otáčky, sousedka peče koláčky. 
@@ -105,3 +82,44 @@ source:
     Na to nelze říci než "Co je ti do toho?" 
     Tak jsme se tu všichni sešli, co myslíš, osude? 
     Na to nelze říci než "Jinak to nebude." 
+
+[Tablature]
+
+Written 12 frets lower than the source; add 12 to every fret for the original pitch.
+
+[Intro]
+e|-------0---|
+B|-0-1-1---0-|
+G|-----------|
+D|-----------|
+A|-----------|
+E|-----------|
+
+[Picking]
+e|-------------------1-|---------------------|
+B|-3-3-3-3-3-1-3-1-3---|-3-3-3-3-3-1-3-1-3---|
+G|---------------------|-------------------2-|
+D|---------------------|---------------------|
+A|---------------------|---------------------|
+E|---------------------|---------------------|
+
+e|---------------------|---------------------|
+B|-------------------1-|---------------------|
+G|-2-2-2-2-2-0-2-0-2---|-2-2-2-2-2-0-2-0-2---|
+D|---------------------|-------------------2-|
+A|---------------------|---------------------|
+E|---------------------|---------------------|
+
+e|-------------------1-|-----------------1-|
+B|-3-3-3-3-3-1-3-1-3---|-3-3-3-3-3-1-3-1---|
+G|---------------------|-------------------|
+D|---------------------|-------------------|
+A|---------------------|-------------------|
+E|---------------------|-------------------|
+
+e|---------------------|---------------------|
+B|-------------------1-|---------------------|
+G|-2-2-2-2-2-0-2-0-2---|-2-2-2-2-2-0-2-0-2---|
+D|---------------------|-------------------2-|
+A|---------------------|---------------------|
+E|---------------------|---------------------|

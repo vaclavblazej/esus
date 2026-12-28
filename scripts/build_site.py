@@ -55,6 +55,7 @@ CATEGORIES = [
 # each song is tagged with the folders of its path (extras/czech: extras, czech);
 # the search on the home page filters by these tags
 SITE_NAME = 'Ešus'
+SITE_LOGO = 'Ešus<span class="ext">4</span>'  # only drawn in the top bar
 EXTRAS = 'extras'
 # folder: (lang attribute of its songs, string key of the search choice)
 LANGUAGES = {'czech': ('cs', 'list.czech'), 'english': ('en', 'list.english')}
@@ -87,7 +88,7 @@ def page(title, body, depth, scripts=(), *, title_key=None, song=False, descript
             '<ellipse cx="9" cy="18" rx="4.5" ry="3.5" transform="rotate(-20 9 18)"/>'
             '<path d="M11.5 2h2c.3 3.5 6 4.5 5 11-.8-3-2.8-4.3-5-4.8V18h-2z"/></svg>')
     home = (f'<a class="site-title" href="{up}index.html"{i18n.attrs(title="nav.songs", aria_label="nav.songs")}>{note}</a>' if song
-            else f'<a class="site-title" href="{up}index.html">{note}<span>{SITE_NAME}</span></a>')
+            else f'<a class="site-title" href="{up}index.html">{note}<span>{SITE_LOGO}</span></a>')
     # "/" goes to the page's own search if it has one; on song pages the button opens the field
     shortcut = '' if 'aria-keyshortcuts="/"' in body else ' aria-keyshortcuts="/"'
     search_text = i18n.attrs(placeholder='list.searchPlaceholder', aria_label='list.searchLabel')

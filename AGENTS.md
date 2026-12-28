@@ -132,7 +132,7 @@ reference, is built by CI on every push to `main`. Python deps:
   Every page starts with the same sticky top bar (`<header class="bar">`),
   whose content (`.bar-in`) is at most `60rem` wide, however wide the page
   is (on song pages everything but the tab lines up with it; only the tab
-  uses the whole width): `♪ Ešus`, on the right the links Chords, Tempo and Docs (`.pages`) and
+  uses the whole width): `♪ Ešus⁴` (the logo, `SITE_LOGO`; everywhere else the name is `Ešus`, and `esus` only where `š` cannot be used, like URLs), on the right the links Chords, Tempo and Docs (`.pages`) and
   a `.tools` box that the scripts fill with their buttons. Between them is
   the song search (`.site-search`), on every page: a field with a magnifying
   glass button, on song pages only the button until the search opens in
@@ -142,7 +142,7 @@ reference, is built by CI on every push to `main`. Python deps:
   moves them into the first section of the Settings menu. On song pages the `♪` leads back to the
   song list, the song name and the artist (which moves below it or is cut
   off first on narrow screens; it links to the list searched for the
-  artist, `?q=`) stand in place of `Ešus`.
+  artist, `?q=`) stand in place of the logo.
   `style.css` ends with the print rules.
 - `strings.json`, `i18n.py`, `i18n.js` — the site in English (US) or
   Czech. `strings.json` holds every UI text under a key, in both languages

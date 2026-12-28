@@ -3,6 +3,9 @@ title: Jdou po mně jdou
 artist: Jaromír Nohavica
 capo: 0
 pitch: 0
+time: 3/4
+status:
+    checked: [time]
 tuning: standard
 key: D
 source:
@@ -22,9 +25,14 @@ media:
        G         D        G         D
        svět fackuje tě, a tak mu to vrať. :]
 
-    Když mi dát nechceš, já vezmu si sám,
+[Verse 2]
+    -               D       G        D
+    Když nechceš mi dát, já vezmu si sám,
+    D         F#m     Bm     A
     zámek jde lehce a adresu znám.
+       G         D      A        Bm
     [: Zlato jak zlato, dolar či frank,
+       G            D        G        D
        tak jsem šel na to do National Bank. :]
 
 [Chorus]
@@ -34,18 +42,27 @@ media:
     na každým rohu mají fotku mou.
     G        D       A          Bm
     Kdyby mě chytli, jó, byl by ring,
-    G          D          C           G     A   D  G  D -
+    G          D          C           G     A   D  G  D' -.
     tma jako v pytli je v celách Sing-Sing, jé, jé ...
 
-[Verse 2]
+[Verse 3]
+    -        D           G     D
     Ve státě Iowa byl od poldů klid,
+    D        F#m      Bm      A
     chudinká vdova mi nabídla byt.
+       G       D          A       Bm
     [: Byla to kráska, já měl peníze,
+       G         D         G       D
        tak začla láska jak z televize. :]
 
+[Verse 4]
+    -             D    G        D
     Však půl roku nato řekla mi dost,
+      D        F#m        Bm    A
     tobě došlo zlato, mně trpělivost.
+       G              D         A           Bm
     [: Sbal svých pár švestek a běž si, kam chceš!
+       G           D       G         D
        Tak jsem na cestě a chudý jak veš.: ]
 
 [repeat Chorus]
@@ -55,18 +72,25 @@ media:
     na každým rohu mají fotku mou.
     G        D       A          Bm
     Kdyby mě chytli, jó, byl by ring,
-    G          D          C           G     A   D  G  D -
+    G          D          C           G     A   D  G  D' -.
     tma jako v pytli je v celách Sing-Sing, jé, jé ...
 
-[Verse 3]
+[Verse 5]
+    -            D      G       D
     Teď ve státě Utah žiju spokojen,
+    D         F#m    Bm         A
     pípu jsem utáh a straním se žen.
+       G         D       A        Bm
     [: Kladou mi pasti a do pastí špek,
+       G        D           G       D
        já na ně mastím, jen ať mají vztek. :]
 
 [Chorus]
+    -            D     G     D
     Jdou po mně, jdou, jdou, jdou,
+    D          F#m        Bm       A
     na nočních stolcích mají fotku mou.
+    G        D       A          Bm
     Kdyby mě klofli, jó, byl by ring,
-    G          D        C              G     A   D  G  D -
+    G          D        C              G     A   D  G  D' -.
     žít pod pantoflí je hůř než v Sing-Sing, jé, jé ...

@@ -3,8 +3,11 @@ title: Hvězdář
 artist: UDG
 capo: 0
 pitch: 0
+time: 4/4
 tuning: standard
 key: D
+status:
+    checked: [time, tuning]
 source:
   - url: https://pisnicky-akordy.cz/udg/hvezdar
 media:
@@ -33,16 +36,16 @@ media:
 [Solo]  D A Em G D A Em G
 
 [Verse 2]
-                |                          |
+                D                          A
     Na chodbách v bludných kruzích zářivka vyhasíná,
-          |                     |
+          Em                    G
     já ti do infuzí chci přilít trochu vína.
-            |                         |
+            D                         A
     Na nebi jiných sluncí, jak se tam asi cítíš,
-               |                    |
+               Em                   G
     s nebeskou interpunkcí, jiným tulákům svítíš.
 
-               |                 |                   |     |
+               D                 A                   Em G
     [: Ve vínu dávno nic nehledám (dávno nic) nehledám. :]
 
 [Chorus]
