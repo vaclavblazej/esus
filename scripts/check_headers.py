@@ -40,6 +40,8 @@ class Checker:
             return
         expected = node.get('type')
         if expected and not self.has_type(value, expected):
+            if expected == 'string' and isinstance(value, dict):
+                fix = 'put the whole text in quotes, as it contains ": "'
             self.warn(path, f'should be {expected}, got {type(value).__name__} {value!r}', fix, 'bad type')
             return
         if node.get('format') == 'uri' and not re.match(r'https?://', value):

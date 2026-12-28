@@ -1,84 +1,32 @@
 #!/usr/bin/env python3
 
-# Convert a .tab (stdin) to an HTML fragment of its body; validate the YAML header.
+# Convert a .tab (stdin) to an HTML fragment of its body; tab_parser.py reads the file.
 
 import re
 import sys
-from fractions import Fraction
 from html import escape
 from itertools import groupby
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import i18n  # noqa: E402
-
-
-class ParseError(Exception):
-    def __init__(self, line_no, msg):
-        super().__init__(line_no, msg)
-        self.line_no, self.msg = line_no, msg
-
-REPEAT = 'repeat '
-REPEAT_ANY_CASE = re.compile(r'repeat\s', re.IGNORECASE)
-COUNT_IN_LABEL = re.compile(r'(?<!\w)(\d+\s*[xX×]|[xX×]\s*\d+)(?!\w)')
-COUNT_IN_PARENS = re.compile(r'\(\s*(\d+\s*[xX×]|[xX×]\s*\d+)\s*\)')
-# a chord name: root, quality, optional bass ("C#m7", "Am(maj7)", "D6/9", "F#/C#")
-CHORD_NAME = r"[A-G][#b]?(?:maj|min|dim|aug|sus|add|-dim|[mM]|[#b]?\d+)*(?:\((?:maj|add|sus|[#b]|\d)+\))?(?:/(?:[A-G][#b]?|\d+))?"
-CHORD_ITEM = re.compile(rf"(?P<chord>{CHORD_NAME})(?![\w#])|[.;'\"*?+]|(?<!\S)\|+(?!\S)|(?<![^\s.;'\"])-+[.;'\"]*(?!\S)|\s+")
-SKIPPED_CHORD = re.compile(rf"\[({CHORD_NAME}) skipped\]")
-GROUPS = {'(': ')', '[': ']', '{': '}'}
-TAB_LINE = re.compile(r'\|-|-\||^\s*\S?\s?\|\S')
-TABLATURE = '[Tablature]'
-GROUP = re.compile(r'\([^)]*\)|\[[^\]]*\]|\{[^}]*\}')
-# a word that starts like a chord, e.g. "Fm#", "Cad2", "g"; not "verse:", "day" or picking "g14,12"
-NEAR_CHORD = re.compile(r"(?!.*[a-z]{3})(?![a-z]{2,}$)(?![a-g]\d)[A-Ga-g][\w#/'.;\"+*-]*")
-
-def chord_spans(text):
-    """Spans of the chord names if text is only chords and fillers, else None.
-
-    Fillers: duration suffixes (. ; ' "), ?, *, +, standalone | and -, and
-    notes in (), [] or {} such as (quietly) or [2x]; a group holding only
-    chords, like (Am B7) or the tuplet {Em. Bm'}', is scanned as chords.
-    """
-    spans, pos = [], 0
-    while pos < len(text):
-        end = text.find(GROUPS[text[pos]], pos) if text[pos] in GROUPS else -1
-        if end > pos:
-            inner = chord_spans(text[pos + 1:end])
-            spans += [(pos + 1 + a, pos + 1 + b) for a, b in inner or []]
-            pos = end + 1
-            continue
-        m = CHORD_ITEM.match(text, pos)
-        if not m:
-            return None
-        if m.group('chord'):
-            spans.append(m.span('chord'))
-        pos = m.end()
-    return spans
-
-SUFFIX = re.compile(r"[.;'\"]+")
-TUPLET = re.compile(r"\{([^{}]*)\}([.;'\"]*)")
-HALF_BEATS = {'.': 4, ';': 6, "'": 2, '"': 1}
-REST = re.compile(r"(?<![^\s.;'\"{])-+(?=[.;'\"]*(?![^\s}]))")
-
-def half_beats(suffix):
-    """The length of a duration suffix; its marks add up."""
-    return sum(HALF_BEATS[c] for c in suffix)
-
-class Item:
-    """A chord or rest of a chord line with its duration suffix, if any."""
-    def __init__(self, text, a, b, kind):
-        self.a, self.b, self.kind = a, b, kind
-        m = SUFFIX.match(text, b)
-        self.suffix = m.group() if m else ''
-        self.end = m.end() if m else b
-        self.units = half_beats(self.suffix)
-        self.in_tuplet = False
-
-    @property
-    def beams(self):
-        # 1 beam from 2 beats, 2 from 1 beat, 3 below
-        return 0 if not self.units else 1 if self.units >= 4 else 2 if self.units >= 2 else 3
+from tab_parser import (  # noqa: E402
+    above_tab,
+    BARE_LYRICS,  # noqa: F401 (progress.py)
+    body_lines,
+    chord_spans,
+    fit_tuplets,
+    INDENT,
+    is_chord_line,
+    Item,
+    parse_song_from_tab,
+    REPEAT,
+    REST,
+    SKIPPED_CHORD,
+    split_lines,
+    TAB_LINE,
+    TABLATURE,
+)
 
 def beam_groups(text, items, size=4):
     """Split the beamed items into groups like beamed notes: neighbours with only
@@ -100,21 +48,6 @@ def beam_groups(text, items, size=4):
     if group:
         groups.append(group)
     return groups
-
-def fit_tuplets(text, items, bar):
-    """Scale the items in each {...} so they fill the length after it, keeping
-    their ratios; returns the tuplets as (match, items). bar is in half beats."""
-    tuplets = []
-    for m in TUPLET.finditer(text):
-        inside = [item for item in items if m.start() < item.a < m.end(1)]
-        if not chord_spans(m.group(1)):
-            continue
-        total = sum(item.units or bar for item in inside)
-        for item in inside:
-            item.units = Fraction((item.units or bar) * (half_beats(m.group(2)) or bar), total)
-            item.in_tuplet = True
-        tuplets.append((m, inside))
-    return tuplets
 
 def mark_chords(text, beam_size=8):
     """Escaped text of a chord line: chord names in <span class="chord">, rests
@@ -179,45 +112,6 @@ def mark_chords(text, beam_size=8):
     out.append(between(pos, len(text)))
     return ''.join(out)
 
-def unknown_chord(text):
-    """The odd token of a line that is chords except for chord-like typos, else None."""
-    if chord_spans(text) is not None:
-        return None
-    chords, unknown = 0, []
-    for token in GROUP.sub(' ', text).split():
-        spans = chord_spans(token)
-        if spans is None:
-            if not NEAR_CHORD.fullmatch(token):
-                return None
-            unknown.append(token)
-        elif spans:
-            chords += 1
-    if unknown and (chords or re.search(r'[#\d/]', unknown[0])):
-        return unknown[0]
-    return None
-
-def above_tab(lines, i):
-    # chord names above ASCII tab name the fixed frets below; they are not transposed
-    following = next((line for line in lines[i + 1:] if line.strip()), '')
-    return bool(TAB_LINE.search(following))
-
-class Section:
-    def __init__(self, line_no, label, rest):
-        self.line_no = line_no
-        self.label = label
-        self.rest = rest
-        self.lines = []
-
-class Song:
-    def __init__(self):
-        self.sections = []
-        self.error: ParseError | None = None
-        self.beam_size = 8
-        self.warnings = []
-
-    def warn(self, line_no, msg):
-        self.warnings.append(f'warning: {line_no}: {msg}')
-
 def print_parse_error(song, lines):
     html_string = []
     html_string.append(i18n.tag('p', 'song.parseError', line=song.error.line_no, msg=song.error.msg))
@@ -225,16 +119,6 @@ def print_parse_error(song, lines):
     html_string.append(escape('\n'.join(lines)))
     html_string.append('</pre>')
     return '\n'.join(html_string)
-
-def body_lines(song):
-    """(section, line number, text, transposable) of each label line rest and body line."""
-    tablature = False
-    for section in song.sections:
-        tablature = tablature or section.label == TABLATURE
-        yield section, section.line_no, section.rest, not tablature
-        for i, line in enumerate(section.lines):
-            plain = tablature or TAB_LINE.search(line) or above_tab(section.lines, i)
-            yield section, section.line_no + 1 + i, line, not plain
 
 STAFF_PART = re.compile(r'(-+)|(\|)')
 
@@ -261,7 +145,6 @@ STANDARD_NAMES = {i18n.text(key).lower(): key for key in i18n.STRINGS if key.sta
 STYLES = {i18n.text(key).lower(): key for key in i18n.STRINGS if key.startswith('style.')}
 STYLE_NOTE = re.compile(r'\(([^()<>]+)\)')
 TIMES = re.compile(r'\[(\d+)x\]')
-INDENT = 4
 
 def name_html(name):
     """The section name; the part to translate keeps the text of the file in data-written, for suggest.js."""
@@ -286,7 +169,7 @@ def label_html(label):
     repeat = name.startswith(REPEAT)
     start = '[' + REPEAT * repeat
     attrs = f' class="again"{i18n.attrs(title="song.repeat")}' if repeat else ''
-    return f'<b{attrs}><span class="br">{start}</span>{name_html(name[len(start) - 1:])}<span class="br">]</span></b>'
+    return f'<b role="heading" aria-level="2"{attrs}><span class="br">{start}</span>{name_html(name[len(start) - 1:])}<span class="br">]</span></b>'
 
 def common_indent(section):
     """(how much of the indent to hide in the section, the indexes of its lines that have it):
@@ -348,160 +231,11 @@ def song_to_html(song, lines):
     parts.append('</pre>')
     return ''.join(parts)
 
-def check_chords(song):
-    for _, no, text, transposable in body_lines(song):
-        token = transposable and unknown_chord(text)
-        if token:
-            song.warn(no, f'chord line not transposed: unknown token "{token}"')
-
-def is_chord_line(text):
-    # a lone "-" means no chords play over the lyric line below
-    spans = chord_spans(text)
-    if spans is None:
-        return bool(unknown_chord(text))
-    return bool(spans) or bool(re.search(r'(?<!\S)(?:-+|\?)(?!\S)', GROUP.sub(' ', text)))
-
-NO_CHORDS = 'lyric line(s) without a chord line above'
-# the section label of that warning (progress.py)
-BARE_LYRICS = re.compile(rf'warning: \d+: (\[.*\]): \d+ {re.escape(NO_CHORDS)}')
-
-def check_lyrics(song):
-    for section in song.sections:
-        if section.label == TABLATURE:
-            return
-        if is_chord_line(section.rest):
-            continue
-        missing, prev = [], None
-        for i, line in enumerate(section.lines):
-            if not line.strip():
-                kind = None
-            elif TAB_LINE.search(line) or above_tab(section.lines, i):
-                kind = 'tab'
-            elif is_chord_line(line):
-                kind = 'chord'
-            elif chord_spans(line) is not None:
-                kind = 'note'
-            else:
-                kind = 'lyric' if prev in ('chord', 'tab') else 'missing'
-                if kind == 'missing':
-                    missing.append(section.line_no + 1 + i)
-            prev = kind
-        if missing:
-            song.warn(missing[0], f'{section.label}: {len(missing)} {NO_CHORDS}; add the chords, or "-" where no chords play')
-
-def content(lines):
-    lines = [line for line in lines if not line.startswith('+')]
-    while lines and not lines[-1].strip():
-        lines.pop()
-    return lines
-
-def check_repeats(song):
-    sections = {}
-    for section in song.sections:
-        name = section.label[1:-1].strip()
-        if not name.startswith(REPEAT):
-            sections[name] = section
-            continue
-        target = name[len(REPEAT):].strip()
-        if target not in sections:
-            song.warn(section.line_no, f'[{name}]: no section [{target}] before this line')
-        elif any(TAB_LINE.search(line) for line in sections[target].lines):
-            if content(section.lines):
-                song.warn(section.line_no, f'[{name}]: [{target}] has ASCII tab, which is not copied; leave only the label (and "+" lines)')
-        elif content(section.lines) != content(sections[target].lines):
-            song.warn(section.line_no, f'[{name}]: the text differs from [{target}]; repeat it word for word with its chords (extra lines marked "+"), or name the section differently')
-
-def check_line(song, no, line):
-    if COUNT_IN_PARENS.search(line):
-        song.warn(no, 'write the repeat count as [Nx], not (Nx)')
-    if re.match(r' +\+', line):
-        song.warn(no, 'write "+" at column 0 in place of the indent: "+   text"')
-    elif line.startswith('+') and not line.startswith('+   '):
-        song.warn(no, 'put 3 spaces after "+" so the text stays at column 4: "+   text"')
-
-def parse_label(song, no, line):
-    end = line.find(']')
-    if end < 0:
-        raise ParseError(no, 'section label without "]"')
-    name = line[1:end].strip()
-    if COUNT_IN_LABEL.search(name):
-        song.warn(no, 'repeat count inside the label; write it after the label as [Nx]: "[repeat Chorus]  [2x]"')
-        name = ' '.join(COUNT_IN_LABEL.sub(' ', name).split())
-    song.sections.append(Section(no, line[:end + 1], line[end + 1:]))
-    return name
-
-def looks_aligned(rest):
-    # chords spread out to sit above lyric syllables
-    return (bool(chord_spans(rest))
-            and bool(re.match(r' {4}', rest) or re.search(r'\S {4,}\S', rest)))
-
-def parse_body(song, lines, start):
-    aligned_at = None
-    for no, line in enumerate(lines[start:], start + 1):
-        if line.startswith('['):
-            name = parse_label(song, no, line)
-            check_line(song, no, line)
-            aligned_at = no if looks_aligned(song.sections[-1].rest) else None
-            if REPEAT_ANY_CASE.match(name) and not name.startswith(REPEAT):
-                song.warn(no, 'write "repeat" in lowercase: "[repeat Chorus]"')
-            continue
-        if not song.sections:
-            if line.strip():
-                raise ParseError(no, 'text before the first section label')
-            continue
-        check_line(song, no, line)
-        if aligned_at is not None and line.strip():
-            if '|' not in line:
-                song.warn(aligned_at, 'chords on the label line seem aligned above the first lyric line; put them on their own line (label chords are a pattern for the whole section)')
-            aligned_at = None
-        song.sections[-1].lines.append(line)
-    if song.sections:
-        last = song.sections[-1].lines
-        while last and not last[-1].strip():
-            last.pop()
-
-def parse_header(lines):
-    if not lines or lines[0] != '---':
-        return 0, {}
-    try:
-        end = lines.index('---', 1)
-    except ValueError:
-        raise ParseError(1, 'header has no closing "---"')
-    import yaml
-    try:
-        data = yaml.safe_load('\n'.join(lines[1:end])) or {}
-    except yaml.YAMLError as e:
-        raise ParseError(1, 'header is not valid YAML: ' + ' '.join(str(e).split()))
-    if not isinstance(data, dict):
-        raise ParseError(1, 'header is not a YAML mapping')
-    return end + 1, data
-
-def parse_song_from_tab(lines):
-    song = Song()
-    try:
-        start, header = parse_header(lines)
-        # a beam group holds one bar
-        m = re.match(r'(\d+)/', str(header.get('time', '')))
-        if m:
-            song.beam_size = 2 * int(m.group(1))
-        parse_body(song, lines, start)
-        check_chords(song)
-        check_lyrics(song)
-        check_repeats(song)
-    except ParseError as e:
-        song.error = e
-    return song
-
 def convert(source):
     """(HTML fragment, warning and error lines) of the text of a .tab file"""
-    lines = [line.rstrip('\r') for line in source.split('\n')]
-    if lines[-1] == '':
-        lines.pop()
+    lines = split_lines(source)
     song = parse_song_from_tab(lines)
-    messages = list(song.warnings)
-    if song.error is not None:
-        messages.append(f'error: {song.error.line_no}: {song.error.msg}')
-    return song_to_html(song, lines) + '\n', messages
+    return song_to_html(song, lines) + '\n', song.messages()
 
 def main():
     html, messages = convert(sys.stdin.read())
