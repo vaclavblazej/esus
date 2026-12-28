@@ -105,7 +105,9 @@
       });
     });
     pres.forEach(function (pre) {
-      var width = Math.max.apply(null, pre.textContent.split('\n').map(function (line) {
+      var seen = pre.cloneNode(true);
+      seen.querySelectorAll('.ind, .br').forEach(function (hidden) { hidden.remove(); });
+      var width = Math.max.apply(null, seen.textContent.split('\n').map(function (line) {
         return Array.from(line).length;
       }));
       pre.style.setProperty('--cols', width);

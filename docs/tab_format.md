@@ -123,8 +123,8 @@ level, each needing all of the one before:
 |---|---|
 | draft | something is missing: a part, chords above lyrics, or a chord is unknown (`?`, `X?`) |
 | written | everything is written down, but not all of it is checked |
-| checked | `source`, `artist`, `capo`, `pitch`, `tuning`, `key`, `time` and `tempo` are filled in and checked |
-| done | the whole tab was played through and no `notes` in `status` are left |
+| checked | `source`, `artist`, `tuning`, `key` and `time` are filled in, the last three also checked; `capo`, `pitch`, `tempo`, playing it through and `notes` may be left |
+| done | the whole header is filled in and checked, the whole tab was played through and no `notes` in `status` are left |
 
 The rank, from 1 to 10, has one point for being in the repository and one for
 each of these, in any order:
@@ -166,12 +166,13 @@ use `[Verse 1]`, `[Chorus]`, `[repeat Chorus]` and so on.
 
 After the closing `]` a label line may carry chords (a pattern for the whole
 section, see [B](#b-chords-on-the-section-header-line-compact)), repeat counts
-`[Nx]` and notes in parentheses. The website shows the label line as written.
+`[Nx]` and notes in parentheses. The website shows the rest of the label line as written,
+except known styles (see [Styles](#styles)).
 
 ```
 [Intro] A7 D7 E A7
 [Solo]  Am F C G  [3x]
-[Chorus]  (quietly)
+[Chorus]  (quiet)
 [repeat Chorus]  [2x]
 ```
 
@@ -181,16 +182,38 @@ section, see [B](#b-chords-on-the-section-header-line-compact)), repeat counts
 - `[Verse]`, `[Verse 1]`, `[Verse 2]`, …
 - `[Chorus]`, `[Pre-Chorus]`, `[Bridge]`
 - `[Solo]`, `[Guitar Solo]`, `[Instrumental]`, `[Interlude]`, `[Break]`
+- `[Melody]`, `[Motive]`, `[Chords]`, `[Tablature]`
+
+The Czech version of the website translates these names, also with a number or
+in `[repeat X]`. Files always use the English ones; qualified names are shown
+as written.
 
 **Qualified names** — freeform words can be added to describe variants:
 
 ```
-[loud Chorus]
 [last Chorus]
-[Verse calm]
-[Guitar Solo]
-[Verse 3 intense]
+[Chorus end]
 ```
+
+How a section is sung or played is not part of its name; write it as a style.
+
+#### Styles
+
+A note in parentheses after the label that holds only these words, separated by
+commas, is shown in small italics beside the section name, translated in the Czech version:
+
+- voice: `male`, `female`, `both`
+- dynamics: `quiet`, `loud`, `calm`, `intense`, `fading`
+- way of playing: `a cappella`, `whistling`, `chords only`
+
+```
+[Verse 1]  (female)
+[Chorus]  (loud)  C G Am F  [2x]
+[repeat Chorus]  (female, quiet)
+```
+
+Any other note stays plain text. If one word of a note is not in the list, the
+whole note is plain text.
 
 **Numbered sections** — use numbers when the same section type has different content:
 

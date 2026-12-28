@@ -3,7 +3,7 @@
   color-scheme: light dark;
   --sand: #ecd9b8; --bg: #fbf4e8; --fg: #3d3833; --muted: #6e655c; --soft: #564d45; --border: #d6c4a6;
   --rule: #6e655c; --link: #8f3a07; --hover-bg: #ffcf9e; --badge: #f1e4cf;
-  --accent: #b8500f; --on-accent: #fff;
+  --accent: #b8500f; --verse: #2c6e72; --on-accent: #fff;
   --ok-bg: #d9ecd0; --ok-fg: #2b5a1d; --review-bg: #fbe8b0; --review-fg: #6a4a00;
   --bad-bg: #f7d4c8; --bad-fg: #8a2a0f; --chord: #a8400c;
   --head-font: "Raleway", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -14,7 +14,7 @@
   :root:not([data-theme="light"]) {
     --sand: #120f0c; --bg: #1f1a16; --fg: #ebe1d3; --muted: #a89a89; --soft: #cbbfae; --border: #4a3f35;
     --rule: #8a7c6b; --link: #f3a462; --hover-bg: #6b3410; --badge: #2e2620;
-    --accent: #e07a2e; --on-accent: #1a120b;
+    --accent: #e07a2e; --verse: #6db0ad; --on-accent: #1a120b;
     --ok-bg: #233a1e; --ok-fg: #b5e0a4; --review-bg: #40330e; --review-fg: #f5dc8d;
     --bad-bg: #4a2016; --bad-fg: #ffb8a3; --chord: #ffa868;
     --shadow: 0 0 16px -6px rgb(0 0 0 / .9);
@@ -26,7 +26,7 @@
     color-scheme: dark;
     --sand: #120f0c; --bg: #1f1a16; --fg: #ebe1d3; --muted: #a89a89; --soft: #cbbfae; --border: #4a3f35;
     --rule: #8a7c6b; --link: #f3a462; --hover-bg: #6b3410; --badge: #2e2620;
-    --accent: #e07a2e; --on-accent: #1a120b;
+    --accent: #e07a2e; --verse: #6db0ad; --on-accent: #1a120b;
     --ok-bg: #233a1e; --ok-fg: #b5e0a4; --review-bg: #40330e; --review-fg: #f5dc8d;
     --bad-bg: #4a2016; --bad-fg: #ffb8a3; --chord: #ffa868;
     --shadow: 0 0 16px -6px rgb(0 0 0 / .9);
@@ -170,10 +170,36 @@ pre code { font-size: inherit; }
    a vertical scroller that caught the page's wheel scrolling */
 pre.tab { --tab-size: .875rem; overflow-y: hidden; margin: .25rem 0 0; line-height: 1.15; font-size: calc(var(--tab-size) * var(--text-size, 1)); }
 @supports (width: 1cqi) {
-  pre.tab { font-size: calc(clamp(.6875rem, 100cqi / (var(--cols) + 1) / .61, var(--tab-size)) * var(--text-size, 1)); }
+  pre.tab { font-size: calc(clamp(.6875rem, 100cqi / (var(--cols) + 3) / .61, var(--tab-size)) * var(--text-size, 1)); }
 }
-.tab-section { display: block; break-inside: avoid; }
+/* each section has a bar at the left, a chorus a colored one and a tint; they end before the empty lines (--after)
+   that follow in the file. The bar and its gap take 2ch, counted in the widths from --cols */
+.tab-section { display: block; break-inside: avoid; box-sizing: border-box; padding: .3em 0 0 2ch; position: relative; z-index: 0; }
+.tab-section::before { content: ""; position: absolute; z-index: -1; inset: 0 0 calc(var(--after, 0) * 1lh - .35em); border-left: 3px solid var(--border); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.tab-section:last-child { padding-bottom: .35em; }
+.tab-section:last-child::before { bottom: calc(var(--after, 0) * 1lh); }
+.tab-section.chorus::before { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+/* the section names; the file's brackets, "repeat" and indent stay in the text, only hidden */
+.tab-section > b { font-family: var(--head-font); font-size: .8em; line-height: 1; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tab-section.chorus > b { color: var(--accent); }
+.tab-section.verse::before { border-color: var(--verse); }
+.tab-section.verse > b { color: var(--verse); }
+.tab-section > b.again::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .4em; vertical-align: -.12em; background: currentColor; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.5-5.8L20 8.5M20 3v5.5h-5.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ind, .br { display: none; }
+/* how a section is sung or played: "(female, quiet)" after its name */
+.style { font-family: var(--head-font); font-size: .85em; line-height: 1; font-style: italic; }
+.chorus > .style { color: var(--accent); }
+.verse > .style { color: var(--verse); }
+.style + .br + .style::before { content: ", "; }
+/* an extra line of a repeated section */
+.plus { position: relative; }
+.plus::before { content: "+"; position: absolute; right: 0; color: var(--muted); }
+/* [2x] shown as 2× in the same place */
+.times { position: relative; visibility: hidden; }
+.times::after { content: attr(data-times) "×"; visibility: visible; position: absolute; inset: 0; color: var(--muted); font-weight: 700; }
 .chord, .skipped-chord { color: var(--chord); }
+pre .chord { font-weight: 700; }
 /* a chord line sits close to the lyric below it, with the space above it instead */
 .above { display: inline-block; margin-top: .4em; }
 .above.lyric { position: relative; top: .15em; }
@@ -268,7 +294,7 @@ pre .chord, pre .rest, pre .dur { cursor: help; }
   pre.tab {
     --tab-size: clamp(.8125rem, 1.75vh, .875rem);
     line-height: 1.12;
-    column-width: calc((var(--cols) + 1) * 1ch);
+    column-width: calc((var(--cols) + 3) * 1ch);
     column-count: var(--columns);
     column-gap: 1.5rem;
   }
@@ -276,7 +302,7 @@ pre .chord, pre .rest, pre .dur { cursor: help; }
 /* fit.js picks the columns and the font size */
 @media screen {
   pre.tab.fitted {
-    --column: calc((var(--cols) + 1) * 1ch);
+    --column: calc((var(--cols) + 3) * 1ch);
     font-size: var(--fit-size);
     column-width: auto;
     column-count: var(--fit-columns);
@@ -450,19 +476,25 @@ hr.more { border: 0; border-top: 1px solid var(--border); margin: .75rem 0; }
 .chord-diagram .dot-label.root { fill: var(--on-accent); }
 
 /* the beat of a song (bars.js); sizes are in half beats */
-.song-bars { display: grid; gap: 1rem; max-width: 46rem; margin: 1.25rem 0; }
-.bars-title { display: block; margin-bottom: .25rem; }
-.bars-times { color: var(--accent); font-weight: 700; }
+.song-bars { display: grid; gap: .75rem; max-width: 46rem; margin: 1.25rem 0; }
+.song-bars { --kind: var(--muted); }
+/* like the sections of the tab (.tab-section) */
+.song-bars section { padding: .4rem .5rem .5rem .75rem; border-left: 3px solid var(--border); }
+.song-bars .verse { --kind: var(--verse); border-color: var(--kind); }
+.song-bars .chorus { --kind: var(--accent); border-color: var(--kind); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.bars-title { display: block; margin-bottom: .4rem; font-family: var(--head-font); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--kind); }
+.bars-times { color: var(--kind); font-weight: 700; }
 .bars-block { display: flex; align-items: center; gap: .5rem; }
 .bars-block + .bars-block { margin-top: .4rem; }
 .bars-rows { flex: 1; min-width: 0; }
-.bars-block.again .bars-rows { border-right: 3px solid var(--accent); }
+.bars-block.again .bars-rows { border-right: 3px solid var(--kind); }
 .bars-block > .bars-times { flex: none; width: 2rem; }
 .bars-block:not(.again) { padding-right: calc(2.5rem + 3px); }
 .bars-row { display: flex; flex-wrap: wrap; row-gap: .4rem; }
 .bars-row + .bars-row { margin-top: .4rem; }
 .song-bar { box-sizing: border-box; flex: none; width: calc(100% / var(--row) * var(--size) / var(--bar)); display: grid; grid-template-columns: repeat(var(--size), minmax(0, 1fr)); padding: 0 2px; border-left: 2px solid var(--rule); }
 .bar-chord { margin: 0 1px; padding: .3rem 0 .3rem .3rem; border-radius: .2rem; background: var(--badge); color: var(--chord); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.song-bars .chorus .bar-chord:not(.silent) { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
 .bar-chord.silent { background: none; color: var(--muted); }
 .bar-chord.tied { color: var(--muted); font-weight: 400; }
 .bar-beat { grid-column: span 2; padding-left: .35rem; font-size: .7rem; line-height: 1.3; color: var(--muted); }

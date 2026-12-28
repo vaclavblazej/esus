@@ -3,10 +3,15 @@ title: Anděl
 artist: Karel Kryl
 capo: 0
 pitch: 0
+time: 4/4
+tempo: 134
 tuning: standard
 key: C
 status:
-  checked: [tuning, key, tab]
+  checked: [tuning, key, tab, time, tempo]
+source:
+  - url: https://pisnicky-akordy.cz/karel-kryl/andel
+    used: [chords, lyrics]
 media:
   - url: https://www.youtube.com/watch?v=jIPwzMgPVqE
     type: audio

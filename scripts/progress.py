@@ -5,8 +5,8 @@ Usage: progress.py             counts of all songs by level, by rank and by what
        progress.py --next      the first song that is not done, and what is left
        progress.py PATH...     the same for the given files
 
-level: draft (parts or chords missing), written (all there), checked (the header is filled in and checked),
-done (played through, nothing left open). Each needs all of the one before.
+level: draft (parts or chords missing), written (all there), checked (only details of the header, playing it
+through or notes are left), done (nothing left open). Each needs all of the one before.
 rank: 1 for being here and 1 for each of the steps in assess(), up to 10.
 """
 
@@ -26,6 +26,8 @@ import convert  # noqa: E402
 LEVELS = ('draft', 'written', 'checked', 'done')
 MAX_RANK = 10
 FIELDS = ('capo', 'pitch', 'tuning', 'key', 'time', 'tempo')
+# details that only the level done needs
+MINOR = ('capo', 'pitch', 'tempo')
 TAB = 'tab'
 FOLDERS = ('songs/czech', 'songs/english', 'extras/czech', 'extras/english', 'extras/melodies')
 UNKNOWN = re.compile(r'(?<!\S)(?:[A-G]\S*)?\?(?!\S)')
@@ -77,7 +79,8 @@ def assess(data, fragment, messages):
     header = [ready('source', 'artist'), ready('key'), ready('capo', 'pitch', 'tuning'), ready('time'), ready('tempo')]
     steps = [*written, *header, TAB in checked]
     done = all(steps) and not notes
-    level = 'done' if done else 'draft' if not all(written) else 'checked' if all(header) else 'written'
+    settled = not {*absent, *unchecked} - {*MINOR}
+    level = 'done' if done else 'draft' if not all(written) else 'checked' if settled else 'written'
     return Progress(level, 1 + sum(steps) + done, todo, missing, notes, unchecked)
 
 

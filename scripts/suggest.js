@@ -13,7 +13,10 @@
   // so these are the lines as written in the file, before any transposition.
   var original = new Map();
   document.querySelectorAll('pre.tab .tab-section[data-line]').forEach(function (section) {
-    var lines = section.textContent.split('\n');
+    var written = section.cloneNode(true);
+    // the section name may be translated
+    written.querySelectorAll('[data-written]').forEach(function (name) { name.textContent = name.dataset.written; });
+    var lines = written.textContent.split('\n');
     if (lines[lines.length - 1] === '') lines.pop();
     original.set(section, lines);
   });

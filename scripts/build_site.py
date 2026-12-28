@@ -237,9 +237,10 @@ def fit_tabs(fragment, lang=None):
 
     def mark(m):
         kind, content = m.groups()
-        lines = unescape(re.sub(r'<[^>]*>', '', content)).splitlines()
+        # without what CSS hides (.ind, .br)
+        lines = unescape(re.sub(r'<span class="(?:ind|br)">[^<]*</span>|<[^>]*>', '', content)).splitlines()
         width = max(map(len, lines), default=0)
-        sections = content.count('<span class="tab-section"')
+        sections = content.count('<span class="tab-section')
         columns = max(1, min(sections, ceil(len(lines) / 24)))
         return (f'<pre class="{f"tab {kind}" if kind else "tab"}" tabindex="0" role="region"{i18n.attrs(aria_label="song.tab")}{lang} '
                 f'style="--cols:{width};--columns:{columns}">{content}</pre>')

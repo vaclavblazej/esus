@@ -123,5 +123,6 @@
   if (toolbar) watch.observe(toolbar);
   // the tab's text changed (transpose.js), its text size (textsize.js) or the shown parts (notation.js)
   document.addEventListener('songchords', fit);
+  document.addEventListener('langchange', fit); // the section names
   new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ['data-display', 'data-autosize', 'style'] });
 })();

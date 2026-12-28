@@ -110,13 +110,14 @@
     var observer = new MutationObserver(function (records) {
       records.forEach(function (record) {
         // text added to an element translated before it was complete
-        var owner = record.target.nodeType === 1 && record.target.closest(CONTENT);
+        var target = record.target.nodeType === 3 ? record.target.parentElement : record.target;
+        var owner = target && target.closest(CONTENT);
         if (owner) translate(owner);
         Array.prototype.forEach.call(record.addedNodes, translateAll);
       });
       observer.takeRecords(); // the changes made here
     });
-    observer.observe(root, { childList: true, subtree: true });
+    observer.observe(root, { childList: true, characterData: true, subtree: true });
     document.addEventListener('DOMContentLoaded', function () {
       observer.disconnect();
       translateAll(document);

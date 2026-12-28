@@ -82,6 +82,9 @@ a new language directory also goes in `LANGUAGES` there.
   with spaces so later chords keep their columns. A plain `B` in a Czech file
   may mean B flat: convert it to `Bb` only when the key shows it; otherwise
   keep it and add a note to `status` to check it.
+- How a section is sung or played goes after the label, not in the name:
+  `[Verse 1]  (female, quiet)`; known words are listed in `docs/tab_format.md`
+  (Styles).
 - `?` = unknown chord, `X?` = uncertain chord, `[3x]` = repeat count (only this
   spelling, after the label or after a chord sequence:
   `[repeat Chorus]  [2x]`).
@@ -152,7 +155,7 @@ reference, is built by CI on every push to `main`. Python deps:
   Language section of the Settings menu (Auto/English/Čeština; Auto is
   Czech for Czech or Slovak browsers) switches every text at once and fires
   `langchange`; scripts make their texts with `i18n.t()` or `i18n.bind()`.
-  Song content, notes, missing parts, build warnings and the docs text stay as
+  Song content (except standard section names and styles), notes, missing parts, build warnings and the docs text stay as
   written (the docs pages say so in Czech); tabs of Czech/English songs
   get `lang="cs"`/`lang="en"`. A new UI text goes into `strings.json` in
   both languages.
@@ -221,6 +224,19 @@ reference, is built by CI on every push to `main`. Python deps:
   chord missing from the table counts as its plain triad). Rewrites the
   `<span class="chord">` that `convert.py` puts around the chords of chord
   lines and label patterns (not above ASCII tab or in `[Tablature]`).
+- Sections: `convert.py` makes each a `.tab-section` with a bar at the left
+  (`.chorus`: orange bar and tint, `.verse`: blue-green bar, others gray;
+  `KINDS`), its name as a small
+  heading (`<b>`; `.again` with a sign for `[repeat X]`), `[2x]` as `2×`
+  (`.times`) and extra lines with a `+` in the margin (`.plus`). A standard
+  section name (`section.*` in `strings.json`), alone or with a number, is
+  translated; `data-written` keeps the name from the file. Known styles in
+  parentheses after the label (`style.*` in `strings.json`), like
+  `[Verse 1]  (female, quiet)`, are shown in small italics (`.style`), translated in the same way. The rest of the page text
+  stays that of the file, which `suggest.js` counts lines in and copies:
+  the brackets and "repeat" (`.br`) and the indent common to the section
+  (`.ind`, at most 4 spaces, not beside ASCII tab) are only hidden by CSS and
+  left out of `--cols`. `--after` is the number of empty lines after a section.
 - ASCII tab lines are drawn like a typeset staff: `convert.py` wraps their
   dashes (`.st`) and bars (`.bl`, with `top`/`bottom` on the outer strings)
   in spans, and `style.css` hides those characters and draws lines instead;
@@ -244,7 +260,8 @@ reference, is built by CI on every push to `main`. Python deps:
   (`#how`, `#info`).
 - `bars.js` — under How to play on songs with a `time`: each section as bars
   with counted beats, every chord as wide as it lasts. Equal sections share
-  one table, `[repeat X]` is left out and repeated rows get a count (`3×`).
+  one table, styled like the sections of the tab (gray when a verse and a
+  chorus share it), `[repeat X]` is left out and repeated rows get a count (`3×`).
 - `suggest.js` — the feedback panel on every page, opened by the Feedback
   button in the top bar (an icon on narrow screens) or by the button shown beside selected text,
   which adds the selection to the panel as a part. It takes the right third

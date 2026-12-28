@@ -206,18 +206,77 @@ def staff_line(text, edge):
     out.append(escape(text[pos:]))
     return ''.join(out)
 
+# the kinds of sections with a color of their own; the first that matches counts
+KINDS = [(kind, re.compile(rf'(?<!pre[ -])(?<!post[ -]){kind}', re.IGNORECASE)) for kind in ('chorus', 'verse')]
+# the standard section names, which the site translates; a number may follow
+STANDARD_NAMES = {i18n.text(key).lower(): key for key in i18n.STRINGS if key.startswith('section.')}
+# styles in the parentheses after a label, e.g. "(female, quiet)", which the site translates
+STYLES = {i18n.text(key).lower(): key for key in i18n.STRINGS if key.startswith('style.')}
+STYLE_NOTE = re.compile(r'\(([^()<>]+)\)')
+TIMES = re.compile(r'\[(\d+)x\]')
+INDENT = 4
+
+def name_html(name):
+    """The section name; the part to translate keeps the text of the file in data-written, for suggest.js."""
+    word, number = re.fullmatch(r'(.*?)((?: \d+)?)', name).groups()
+    key = STANDARD_NAMES.get(word.lower().replace('pre ', 'pre-'))
+    return i18n.tag('span', key, f' data-written="{escape(word)}"') + number if key else escape(name)
+
+def style_html(m):
+    """A note after the label, translated if all of it is known styles; its punctuation is hidden by CSS (.br)."""
+    parts = re.split(r'(\s*,\s*)', m.group(1))
+    keys = [STYLES.get(part.strip().lower()) for part in parts[::2]]
+    if None in keys:
+        return m.group()
+    out = [i18n.tag('span', key, f' class="style" data-written="{part}"') for key, part in zip(keys, parts[::2])]
+    for i, comma in enumerate(parts[1::2]):
+        out[i] += f'<span class="br">{comma}</span>'
+    return f'<span class="br">(</span>{"".join(out)}<span class="br">)</span>'
+
+def label_html(label):
+    """The section label as a heading: its brackets and "repeat" are hidden by CSS (.br), a repeat gets a sign."""
+    name = label[1:-1]
+    repeat = name.startswith(REPEAT)
+    start = '[' + REPEAT * repeat
+    attrs = f' class="again"{i18n.attrs(title="song.repeat")}' if repeat else ''
+    return f'<b{attrs}><span class="br">{start}</span>{name_html(name[len(start) - 1:])}<span class="br">]</span></b>'
+
+def common_indent(section):
+    """(how much of the indent to hide in the section, the indexes of its lines that have it):
+    all but the lines next to ASCII tab, whose columns count from the edge."""
+    if section.label == TABLATURE:
+        return 0, set()
+    inside = set()
+    for blank, block in groupby(range(len(section.lines)), key=lambda i: not section.lines[i].strip()):
+        block = list(block)
+        if not blank and not any(TAB_LINE.search(section.lines[i]) for i in block):
+            inside.update(i for i in block if not above_tab(section.lines, i))
+    indents = [len(m.group()) for m in (re.match(r'\+? *', section.lines[i]) for i in inside)]
+    return min([INDENT, *indents]), inside
+
 def song_to_html(song, lines):
     if song.error:
         return print_parse_error(song, lines)
     parts = ['<pre>']
+    tablature = False
     for section, rows in groupby(body_lines(song), key=lambda row: row[0]):
         if section.label == TABLATURE and section is not song.sections[0]:
             # a block of its own, which build_site.py puts under How to play
             parts.append('</pre>\n<pre class="tablature">')
-        parts.append(f'<span class="tab-section" data-line="{section.line_no}">')
+        kind = next((f' {kind}' for kind, name in KINDS if name.search(section.label)), '')
+        after = next((n for n, line in enumerate(reversed(section.lines)) if line.strip()), len(section.lines))
+        parts.append(f'<span class="tab-section{kind}" data-line="{section.line_no}" style="--after:{after}">')
+        tablature = tablature or section.label == TABLATURE
+        hide, indented = (0, set()) if tablature else common_indent(section)
         rows = list(rows)
         staff = [no != section.line_no and bool(TAB_LINE.search(text)) for _, no, text, _ in rows]
         for i, (_, no, text, transposable) in enumerate(rows):
+            indent = ''
+            if hide and i - 1 in indented:
+                # stays in the text, so its lines are those of the file
+                extra = '<span class="plus"></span>' if text[0] == '+' else ''
+                indent = f'<span class="ind">{text[:hide]}</span>{extra}'
+                text = text[hide:]
             if staff[i]:
                 top = i == 0 or not staff[i - 1]
                 bottom = i == len(rows) - 1 or not staff[i + 1]
@@ -226,11 +285,13 @@ def song_to_html(song, lines):
             elif transposable and no != section.line_no and text.strip() and chord_spans(text) is not None:
                 below = rows[i + 1][2] if i + 1 < len(rows) else ''
                 lyric = below.strip() and not staff[i + 1] and chord_spans(below) is None
-                line = f'<span class="above{" lyric" if lyric else ""}">{mark_chords(text, song.beam_size)}</span>'
+                line = f'<span class="above{" lyric" if lyric else ""}">{indent}{mark_chords(text, song.beam_size)}</span>'
             else:
-                line = mark_chords(text, song.beam_size) if transposable else escape(text)
+                line = indent + (mark_chords(text, song.beam_size) if transposable else escape(text))
+            if not staff[i]:
+                line = TIMES.sub(r'<span class="times" data-times="\1">\g<0></span>', line)
             if no == section.line_no:
-                line = f'<b>{escape(section.label)}</b>{line}'
+                line = label_html(section.label) + STYLE_NOTE.sub(style_html, line)
             if transposable and no != section.line_no and is_chord_line(text):
                 # with its line break, so the whole line can be hidden
                 parts.append(f'<span class="chord-line">{line}\n</span>')

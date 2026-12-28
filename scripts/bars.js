@@ -17,7 +17,7 @@
     while (walker.nextNode()) {
       var text = walker.currentNode.textContent;
       var kind = walker.currentNode.parentNode.classList;
-      if (walker.currentNode.parentNode.nodeName === 'B') continue;
+      if (walker.currentNode.parentNode.closest('b')) continue;
       if (kind.contains('chord') || kind.contains('rest')) {
         last = { name: text, rest: kind.contains('rest'), size: BAR };
         lines[lines.length - 1].chords.push(last);
@@ -193,11 +193,16 @@
       var blocks = toBlocks(lines);
       var key = JSON.stringify([blocks, blocks.all]);
       var known = parts.filter(function (p) { return p.key === key; })[0];
-      if (known) known.names.push(name);
-      else parts.push({ key: key, names: [name], blocks: blocks });
+      var kind = ['chorus', 'verse'].filter(function (k) { return section.classList.contains(k); })[0] || '';
+      if (known) {
+        known.names.push(name);
+        if (known.kind !== kind) known.kind = ''; // shared by a verse and a chorus: no color
+      } else {
+        parts.push({ key: key, names: [name], blocks: blocks, kind: kind });
+      }
     });
     box.replaceChildren.apply(box, parts.map(function (part) {
-      var node = el('section');
+      var node = el('section', part.kind);
       var heading = el('b', 'bars-title', title(part.names));
       if (part.blocks.all) heading.append(el('span', 'bars-times', ' ' + part.blocks.all + '×'));
       node.append(heading);
@@ -220,5 +225,6 @@
   box.style.setProperty('--bar', BAR);
   box.style.setProperty('--row', ROW);
   document.addEventListener('songchords', draw);
+  document.addEventListener('langchange', draw); // the section names
   draw();
 })();
