@@ -8,66 +8,69 @@ key: C
 status:
   state: review
   todo:
-    - check capo, pitch and tuning against the recording (defaults)
-    - review the whole tab against the recording
-    - chords in [Verse 2], [Verse 3] copied automatically from [Verse 1] (same number of lines, placed by word position); check them against the recording
-    - check key (guessed from the chords)
+    - check capo and pitch against the recording (defaults)
 media:
   - url: https://www.youtube.com/watch?v=jIPwzMgPVqE
     type: audio
-    note: with capo 2, or D Hm D A7
+    note: with capo 2, or D Bm D A7
 ---
 
 [Verse 1]
-    C         Am           C         G7
-    Z rozmlácenýho kostela v krabici s kusem mýdla
-    C       Am             C      G7.   C.
-    přinesl jsem si anděla, polámali mu křídla,
-    C        Am           C            G7
-    díval se na mě oddaně, já měl jsem trochu trému,
-    C          Am              C         G7.  C.
-    tak vtiskl jsem mu do dlaně lahvičku od parfému.
+    C          Am            C         G7
+     Z rozmlácenýho kostela  v krabici s kusem mýdla
+    C        Am              C      G7.   C.
+     přinesl jsem si anděla,  polámali mu křídla,
+    C         Am            C            G7
+     díval se na mě oddaně,  já měl jsem trochu trému,
+    C           Am               C         G7.  C.
+     tak vtiskl jsem mu do dlaně  lahvičku od parfému.
 
 [Chorus]
-    C        Am              C             G7
-    A proto, prosím, věř mi, chtěl jsem ho žádat,
-    C      Am          C      G7
-    aby mi mezi dveřmi pomohl hádat,
-    C           Am  G7       C   C          Am G7       C
-    co mě čeká         a nemine, co mě čeká        a nemine.
+    C         Am              C              G7
+     A proto, prosím, věř mi,  chtěl jsem ho žádat,
+    C       Am           C      G7
+     aby mi mezi dveřmi  pomohl hádat,
+    C          Am G7     C
+    co mě čeká     a nemineeeeee,
+    C          Am G7     C
+    co mě čeká     a nemine.
 
 [Verse 2]
-    C        Am      C                  G7
-    Pak hlídali jsme oblohu, pozorujíce ptáky,
-    C          Am      C    G7.  C.
-    debatujíce o Bohu a hraní na vojáky,
-    C        Am              C               G7
-    do tváře jsem mu neviděl, pokoušel se ji schovat,
-    C      Am                      C           G7. C.
-    to asi ptákům záviděl, že mohou poletovat.
+    C         Am              C      G7
+     Pak hlídali jsme oblohu,  pozorujíce ptáky,
+    C      Am          C       G7.   C.
+     debatujíce o Bohu  a hraní na vojáky,
+    C         Am               C         G7
+     do tváře jsem mu neviděl,  pokoušel se ji schovat,
+    C       Am              C        G7.  C.
+     to asi ptákům záviděl,  že mohou poletovat.
 
 [repeat Chorus]
-    C        Am              C             G7
-    A proto, prosím, věř mi, chtěl jsem ho žádat,
-    C      Am          C      G7
-    aby mi mezi dveřmi pomohl hádat,
-    C           Am  G7       C   C          Am G7       C
-    co mě čeká         a nemine, co mě čeká        a nemine.
+    C         Am              C              G7
+     A proto, prosím, věř mi,  chtěl jsem ho žádat,
+    C       Am           C      G7
+     aby mi mezi dveřmi  pomohl hádat,
+    C          Am G7     C
+    co mě čeká     a nemineeeeee,
+    C          Am G7     C
+    co mě čeká     a nemine.
 
 [Verse 3]
-    C         Am    C          G7
-    Když novinky mi sděloval u okna do ložnice,
-    C  Am            C    G7.  C.
-    já křídla jsem mu ukoval z mosazný nábojnice,
-    C     Am                 C                 G7
-    a tak jsem pozbyl anděla, on oknem odletěl mi,
-    C           Am                 C  G7.    C.
-    však přítel prý mi udělá novýho z mojí helmy.
+    C          Am             C       G7
+     Když novinky mi sděloval  u okna do ložnice,
+    C          Am             C         G7.   C.
+     já křídla jsem mu ukoval  z mosazný nábojnice,
+    C           Am             C         G7
+     a tak jsem pozbyl anděla,  on oknem odletěl mi,
+    C            Am           C         G7.  C.
+     však přítel prý mi udělá  novýho z mojí helmy.
 
 [repeat Chorus]
-    C        Am              C             G7
-    A proto, prosím, věř mi, chtěl jsem ho žádat,
-    C      Am          C      G7
-    aby mi mezi dveřmi pomohl hádat,
-    C           Am  G7       C   C          Am G7       C
-    co mě čeká         a nemine, co mě čeká        a nemine.
+    C         Am              C              G7
+     A proto, prosím, věř mi,  chtěl jsem ho žádat,
+    C       Am           C      G7
+     aby mi mezi dveřmi  pomohl hádat,
+    C          Am G7     C
+    co mě čeká     a nemineeeeee,
+    C          Am G7     C
+    co mě čeká     a nemine.

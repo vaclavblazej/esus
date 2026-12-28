@@ -27,6 +27,9 @@
 - Owner reviews songs one by one with the `review-song` skill, driven by
   each song's `todo`, filling in `time` and `tempo`.
 - Site work: pick from To decide.
+- Infer how complete a song is from its properties (missing header fields,
+  unknown chords, lyrics without chords, open `todo`), not just from
+  `status.state`.
 - Add a media field for who uploaded a recording (an official recording
   uploaded by a fan), e.g. `upload: official | unofficial`.
 
