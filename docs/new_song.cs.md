@@ -91,7 +91,7 @@ umí zase ukázat jako `H` a `B`.
 
 ## 5. Vyznačte, jak dlouho akordy trvají
 
-Akord trvá celý takt. Když je kratší, přidejte hned za něj značku: `C'` je 1 doba,
+Akord trvá celý takt. Když trvá dva takty, napište ho dvakrát: `D D`. Když je kratší, přidejte hned za něj značku: `C'` je 1 doba,
 `C.` 2 doby, `C;` 3 doby, `C"` půl doby. Tady se `C` a `D` dělí o jeden takt:
 
 ```

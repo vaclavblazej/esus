@@ -5,6 +5,14 @@ the format and its [parser](https://github.com/vaclavblazej/esus#use-the-format-
 (MIT license). This page holds the exact rules; to write your first song, start with the
 step-by-step guide [Write a song](new_song.md).
 
+Compared with usual chord sheets:
+
+- **Chords are counted in beats.** A chord lasts one bar unless marked shorter, and one
+  held for longer is written again for each bar: `C G D D`. Usual sheets write `C G D`
+  and leave the length to you.
+- **Everything is written out.** Every verse has its chords and every repeat its full
+  text, so nothing is implied and the player never jumps back.
+
 ---
 
 ## File Naming

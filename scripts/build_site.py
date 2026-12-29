@@ -40,7 +40,7 @@ SONG_SCRIPTS = ('chords.js', 'transpose.js', 'textsize.js', 'beats.js', 'bars.js
 LIST_SCRIPTS = ('facets.js', 'search.js')
 TEMPO_SCRIPTS = ('metronome.js', 'tempo.js')
 CHORD_SCRIPTS = ('facets.js', 'chords.js')
-ASSETS = ('style.css', 'theme.js', 'notation.js', 'keys.js', 'offline.js', 'suggest.js', 'overlay.js', 'sw.js', 'manifest.webmanifest', 'favicon.svg')
+ASSETS = ('style.css', 'theme.js', 'notation.js', 'keys.js', 'offline.js', 'suggest.js', 'overlay.js', 'other_sites.js', 'sw.js', 'manifest.webmanifest', 'favicon.svg')
 SITE_URL = 'https://vaclavblazej.github.io/esus/'
 MARKER = '.build_site'
 SONG_CACHE = {}
@@ -515,10 +515,10 @@ def doc_html(text, prefix=''):
     return re.sub(r'href="([^":/#]+)\.md(#[^"]*)?"', r'href="\1.html\2"', html)
 
 
-def write_both(out, name, title_key, texts):
+def write_both(out, name, title_key, texts, scripts=()):
     """A page of docs/ that holds its text in both languages; CSS shows the one chosen."""
     body = '\n'.join(f'<div lang="{lang}" class="only-{lang}">\n{html}\n</div>' for lang, html in texts.items())
-    (out / 'docs' / f'{name}.html').write_text(page(None, body, 1, title_key=title_key), encoding='utf-8')
+    (out / 'docs' / f'{name}.html').write_text(page(None, body, 1, scripts, title_key=title_key), encoding='utf-8')
 
 
 def build_guide(out):
@@ -533,7 +533,9 @@ def build_guide(out):
 
 def build_other_sites(out):
     text = other_sites.PATH.read_text(encoding='utf-8')
-    write_both(out, 'other_sites', 'docs.otherSites', {lang: other_sites.generate(text, lang) for lang in i18n.LANGS})
+    quality = other_sites.QUALITY_PATH.read_text(encoding='utf-8')
+    write_both(out, 'other_sites', 'docs.otherSites', {lang: other_sites.generate(text, quality, lang) for lang in i18n.LANGS},
+               ('other_sites.js',))
 
 
 def build_docs(out):

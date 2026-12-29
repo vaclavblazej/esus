@@ -1,18 +1,31 @@
 # Websites with songs, shown at docs/other_sites.html (scripts/other_sites.py).
-# Each facet is yes, no or unknown; say no only when the site shows it, not when nothing was found.
 # Texts are in English and Czech (en, cs).
-# checked: the day the facts of that site were last looked up; change it whenever they are.
+# A claim is null (unknown) until someone supports it:
+#   {is: yes, on: 2026-12-27, why: {en: "...", cs: "..."}, link: "https://..."}
+#   is: yes or no, or one of the levels of the facet, listed from worst to best;
+#     for songs and run_by a text, for kind individual or company
+#   on: the day it was last checked; change it with every check
+#   why: what was seen that shows it; say no only when the site shows it, not when nothing was found
+#   link: the page that shows it, left out when there is none
 facets:
   access:
     free:
       name: {en: "Free", cs: "Zdarma"}
-      about: {en: "every song can be read without paying", cs: "všechny písně jdou číst bez placení"}
+      about: {en: "songs can be read without paying", cs: "písně jdou číst bez placení"}
+      levels:
+        no: {en: "every song needs payment", cs: "všechny písně jsou placené"}
+        partly: {en: "some songs, or a limited number, are free", cs: "zdarma je část písní nebo jen omezený počet"}
+        yes: {en: "every song is free", cs: "všechny písně jsou zdarma"}
     no_account:
       name: {en: "No account", cs: "Bez účtu"}
       about: {en: "songs can be read without signing in", cs: "písně jdou číst bez přihlášení"}
     no_ads:
       name: {en: "No ads", cs: "Bez reklam"}
       about: {en: "the pages have no advertising", cs: "na stránkách není reklama"}
+      levels:
+        no: {en: "adverts from an ad network", cs: "reklamy z reklamní sítě"}
+        partly: {en: "only own or single banners, no ad network", cs: "jen vlastní nebo jednotlivé bannery, žádná reklamní síť"}
+        yes: {en: "no advertising", cs: "žádná reklama"}
     code:
       name: {en: "Public code", cs: "Veřejný kód"}
       about: {en: "anyone can read the source code of the website", cs: "zdrojový kód webu si může přečíst kdokoli"}
@@ -26,6 +39,10 @@ facets:
     checked_songs:
       name: {en: "Chords rated", cs: "Ověření akordů"}
       about: {en: "a song shows whether its chords were checked or how users rate them", cs: "u písně je vidět, zda někdo akordy zkontroloval nebo jak je hodnotí uživatelé"}
+      levels:
+        no: {en: "nothing shown", cs: "nic není vidět"}
+        votes: {en: "users rate the song", cs: "píseň hodnotí uživatelé"}
+        checked: {en: "shows which songs were checked", cs: "ukazuje, které písně někdo zkontroloval"}
     tabs:
       name: {en: "Tabs", cs: "Tabulatury"}
       about: {en: "has tablature, not only chords", cs: "má tabulatury, nejen akordy"}
@@ -41,12 +58,26 @@ facets:
     easy:
       name: {en: "Easy songs", cs: "Lehké písně"}
       about: {en: "lists songs that are easy to play", cs: "vypíše písně, které se snadno hrají"}
+      levels:
+        no: {en: "no way to find them", cs: "nejdou najít"}
+        list: {en: "a list of easy songs", cs: "seznam lehkých písní"}
+        levels: {en: "songs sorted by levels of difficulty", cs: "písně podle úrovní obtížnosti"}
     autoscroll:
       name: {en: "Autoscroll", cs: "Posouvání"}
       about: {en: "the text moves by itself", cs: "text se posouvá sám"}
+      levels:
+        no: {en: "none", cs: "žádné"}
+        speed: {en: "at a set speed", cs: "nastavenou rychlostí"}
+        follows: {en: "follows the singing or the timing of the song", cs: "sleduje zpěv nebo časování písně"}
     recording:
       name: {en: "Play along", cs: "S nahrávkou"}
-      about: {en: "plays a recording with the text", cs: "přehraje k textu nahrávku"}
+      about: {en: "helps to play with a recording", cs: "pomůže hrát s nahrávkou"}
+      levels:
+        no: {en: "nothing", cs: "nic"}
+        link: {en: "only a link to a recording", cs: "jen odkaz na nahrávku"}
+        player: {en: "a player beside the text", cs: "přehrávač u textu"}
+        follows: {en: "the text follows the recording", cs: "text sleduje nahrávku"}
+        syllables: {en: "the text follows the recording by syllables", cs: "text sleduje nahrávku po slabikách"}
     songbook:
       name: {en: "Songbooks", cs: "Zpěvníky"}
       about: {en: "keeps own collections of songs", cs: "uchová vlastní sbírky písní"}
@@ -56,12 +87,24 @@ facets:
     print:
       name: {en: "Print", cs: "Tisk"}
       about: {en: "has a print version or a PDF", cs: "má verzi pro tisk nebo PDF"}
+      levels:
+        no: {en: "none", cs: "žádný"}
+        print: {en: "a version for print", cs: "verze pro tisk"}
+        pdf: {en: "a PDF to download", cs: "PDF ke stažení"}
     offline:
       name: {en: "Offline", cs: "Offline"}
       about: {en: "works without internet", cs: "funguje bez internetu"}
+      levels:
+        no: {en: "does not work offline", cs: "offline nefunguje"}
+        saved: {en: "songs the user saved", cs: "písně, které si uživatel uložil"}
+        all: {en: "all songs", cs: "všechny písně"}
     contribute:
       name: {en: "Contribute", cs: "Přispívání"}
       about: {en: "anyone can send in a song", cs: "píseň může poslat kdokoli"}
+      levels:
+        no: {en: "songs are not accepted", cs: "písně nepřijímá"}
+        message: {en: "by a message or a pull request", cs: "zprávou nebo přes pull request"}
+        form: {en: "by a form on the website", cs: "formulářem na webu"}
 
 sites:
   - name: Ešus
@@ -69,149 +112,446 @@ sites:
     about:
       en: "Hand-kept songs with chords, tablature and beats, fitted to the screen"
       cs: "Ručně spravované písně s akordy, tabulaturami a dobami, přizpůsobené obrazovce"
-    songs: "~190"
-    run_by: Václav Blažej
-    kind: individual
-    checked: 2026-12-27
-    yes: [free, no_account, no_ads, code, data, licence, checked_songs, tabs, transpose, diagrams, names, easy, print, offline, contribute]
-    no: [autoscroll, recording, songbook, live]
+    claims:
+      songs: {is: "192", on: 2026-12-29, why: {en: "The song list on the home page has 192 songs", cs: "Seznam na úvodní stránce má 192 písní"}, link: "https://vaclavblazej.github.io/esus/"}
+      run_by: {is: "Václav Blažej", on: 2026-12-29, why: {en: "Named in the MIT license and owner of the GitHub repository", cs: "Uveden v licenci MIT a vlastník repozitáře na GitHubu"}, link: "https://github.com/vaclavblazej/esus/blob/main/scripts/LICENSE"}
+      kind: {is: individual, on: 2026-12-29, why: {en: "The license names one person, no company", cs: "Licence uvádí jednu osobu, žádnou firmu"}, link: "https://github.com/vaclavblazej/esus/blob/main/scripts/LICENSE"}
+      free: {is: yes, on: 2026-12-29, why: {en: "Every song page opens in full and the site sells nothing", cs: "Každá stránka s písní se otevře celá a web nic neprodává"}, link: "https://vaclavblazej.github.io/esus/about.html"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "The site has no accounts or sign-in", cs: "Web nemá účty ani přihlášení"}, link: "https://vaclavblazej.github.io/esus/"}
+      no_ads: {is: yes, on: 2026-12-29, why: {en: "The home page, the About page and three song pages load scripts only from this site, none of them for ads", cs: "Úvodní stránka, stránka O Ešusu a tři stránky s písněmi načítají jen skripty tohoto webu, žádné reklamní"}, link: "https://vaclavblazej.github.io/esus/about.html"}
+      code: {is: yes, on: 2026-12-29, why: {en: "The scripts that build the site are in a public GitHub repository", cs: "Skripty, které web tvoří, jsou ve veřejném repozitáři na GitHubu"}, link: "https://github.com/vaclavblazej/esus"}
+      data: {is: yes, on: 2026-12-29, why: {en: "GitHub offers the whole repository with every .tab file as one ZIP", cs: "GitHub nabízí celý repozitář se všemi soubory .tab jako jeden ZIP"}, link: "https://github.com/vaclavblazej/esus/archive/refs/heads/main.zip"}
+      licence: {is: yes, on: 2026-12-29, why: {en: "The code is under MIT and the transcriptions under CC0; the songs themselves belong to their authors", cs: "Kód je pod licencí MIT a přepisy pod CC0; samotné písně patří svým autorům"}, link: "https://github.com/vaclavblazej/esus#license"}
+      checked_songs: {is: checked, on: 2026-12-29, why: {en: "Each song shows its state, from draft to done", cs: "Každá píseň ukazuje svůj stav od návrhu po hotovou"}, link: "https://vaclavblazej.github.io/esus/about.html"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "Some songs have tablature, such as František by Buty", cs: "Některé písně mají tabulaturu, třeba František od Buty"}, link: "https://vaclavblazej.github.io/esus/czech/Buty%20-%20Franti%C5%A1ek.html"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "Song pages have −1 and +1 buttons and a menu of keys", cs: "Stránky písní mají tlačítka −1 a +1 a nabídku tónin"}, link: "https://vaclavblazej.github.io/esus/english/Frank%20Sinatra%20-%20My%20Way.html"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "The Chords page draws the holds, and so does How to play on a song page", cs: "Hmaty kreslí stránka Akordy i část Jak hrát u písně"}, link: "https://vaclavblazej.github.io/esus/chords.html"}
+      names: {is: yes, on: 2026-12-29, why: {en: "Settings offer English and German chord names", cs: "Nastavení nabízí anglické a německé názvy akordů"}, link: "https://vaclavblazej.github.io/esus/"}
+      easy: {is: levels, on: 2026-12-29, why: {en: "The song list can be filtered by five levels of chord difficulty", cs: "Seznam písní jde filtrovat podle pěti úrovní obtížnosti akordů"}, link: "https://vaclavblazej.github.io/esus/?level=1"}
+      autoscroll: {is: no, on: 2026-12-29, why: {en: "No script of the site scrolls the song by itself", cs: "Žádný skript webu neposouvá píseň sám"}, link: "https://github.com/vaclavblazej/esus/tree/main/scripts"}
+      recording: {is: link, on: 2026-12-29, why: {en: "Songs only link to recordings on other websites", cs: "Písně na nahrávky jen odkazují na jiné weby"}, link: "https://vaclavblazej.github.io/esus/english/Frank%20Sinatra%20-%20My%20Way.html"}
+      songbook: {is: no, on: 2026-12-29, why: {en: "No script of the site keeps own lists of songs", cs: "Žádný skript webu neukládá vlastní seznamy písní"}, link: "https://github.com/vaclavblazej/esus/tree/main/scripts"}
+      live: {is: no, on: 2026-12-29, why: {en: "The site is static files without a server that could connect screens", cs: "Web jsou statické soubory bez serveru, který by obrazovky propojil"}, link: "https://github.com/vaclavblazej/esus/tree/main/scripts"}
+      print: {is: print, on: 2026-12-29, why: {en: "The stylesheet has rules for print that leave only the song", cs: "Styl webu má pravidla pro tisk, která nechají jen píseň"}, link: "https://github.com/vaclavblazej/esus/blob/main/scripts/style.css"}
+      offline: {is: all, on: 2026-12-29, why: {en: "Download all in Settings saves every song in the browser", cs: "Tlačítko Stáhnout vše v Nastavení uloží všechny písně do prohlížeče"}, link: "https://vaclavblazej.github.io/esus/"}
+      contribute: {is: message, on: 2026-12-29, why: {en: "The README explains how anyone can send a song as a pull request", cs: "README vysvětluje, jak může kdokoli poslat píseň jako pull request"}, link: "https://github.com/vaclavblazej/esus#add-or-fix-a-song"}
   - name: pisnicky-akordy.cz
     url: https://pisnicky-akordy.cz/
     about:
-      en: "Mostly Czech songs by artist; the most common source of the tabs here. It blocks automatic checks, so these facts come from search results and old reviews"
-      cs: "Hlavně české písně podle interpretů; nejčastější zdroj zdejších tabů. Blokuje automatické kontroly, proto údaje pocházejí z výsledků vyhledávání a starých recenzí"
-    run_by: Vlastimil Vašek
-    kind: individual
-    checked: 2026-12-27
-    yes: [free, no_account, transpose, songbook, print]
+      en: "Mostly Czech songs by artist; the most common source of the tabs here. It blocks automatic checks, so these facts come from copies in the Internet Archive"
+      cs: "Hlavně české písně podle interpretů; nejčastější zdroj zdejších tabů. Blokuje automatické kontroly, proto údaje pocházejí z kopií v Internet Archive"
+    claims:
+      songs: null
+      run_by: {is: "Vlastimil Vašek", on: 2026-12-29, why: {en: "An archived song page from April 2026 has the footer \"© 2007 - 2026 Vlastimil Vašek\"", cs: "Archivovaná stránka písně z dubna 2026 má v patičce „© 2007 - 2026 Vlastimil Vašek“"}, link: "https://web.archive.org/web/20260415032806/https://pisnicky-akordy.cz/karel-kryl/andel"}
+      kind: {is: individual, on: 2026-12-29, why: {en: "An archived song page from April 2026 names a person, not a company, as the copyright holder in the footer", cs: "Archivovaná stránka písně z dubna 2026 uvádí v patičce jako držitele práv osobu, ne firmu"}, link: "https://web.archive.org/web/20260415032806/https://pisnicky-akordy.cz/karel-kryl/andel"}
+      free: null
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Two archived song pages show the whole text with chords to a visitor who is not signed in", cs: "Dvě archivované stránky písní ukazují celý text s akordy nepřihlášenému návštěvníkovi"}, link: "https://web.archive.org/web/20260415032806/https://pisnicky-akordy.cz/karel-kryl/andel"}
+      no_ads: {is: no, on: 2026-12-29, why: {en: "An archived song page from April 2026 loads adverts from Google AdSense and Adform", cs: "Archivovaná stránka písně z dubna 2026 načítá reklamy z Google AdSense a Adform"}, link: "https://web.archive.org/web/20260415032806/https://pisnicky-akordy.cz/karel-kryl/andel"}
+      code: null
+      data: null
+      licence: null
+      checked_songs: null
+      tabs: null
+      transpose: {is: yes, on: 2026-12-29, why: {en: "An archived song page from April 2026 has buttons for keys from C to H and loads the script transposition.min.js", cs: "Archivovaná stránka písně z dubna 2026 má tlačítka tónin od C po H a načítá skript transposition.min.js"}, link: "https://web.archive.org/web/20260415032806/https://pisnicky-akordy.cz/karel-kryl/andel"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "An archived song page from April 2026 has a section \"Akordy\" and loads a chord script, and the menu links to a catalog of guitar chords", cs: "Archivovaná stránka písně z dubna 2026 má oddíl „Akordy“ a načítá skript s akordy, nabídka odkazuje na katalog kytarových akordů"}, link: "https://web.archive.org/web/20260415032806/https://pisnicky-akordy.cz/karel-kryl/andel"}
+      names: {is: no, on: 2026-12-29, why: {en: "Two archived song pages were inspected: the controls are print, PDF, songbook, favourites and key buttons, with no switch of chord names", cs: "Prohlédli jsme dvě archivované stránky písní: ovládání tvoří tisk, PDF, zpěvník, oblíbené a tlačítka tónin, přepínač názvů akordů chybí"}, link: "https://web.archive.org/web/20251108213609/https://pisnicky-akordy.cz/nedvedi/stanky"}
+      easy: null
+      autoscroll: {is: no, on: 2026-12-29, why: {en: "Two archived song pages were inspected: the controls are print, PDF, songbook, favourites and key buttons, with no autoscroll", cs: "Prohlédli jsme dvě archivované stránky písní: ovládání tvoří tisk, PDF, zpěvník, oblíbené a tlačítka tónin, posouvání chybí"}, link: "https://web.archive.org/web/20251108213609/https://pisnicky-akordy.cz/nedvedi/stanky"}
+      recording: {is: player, on: 2026-12-29, why: {en: "An archived song page from April 2026 has a section \"Video\" with an embedded YouTube player", cs: "Archivovaná stránka písně z dubna 2026 má oddíl „Video“ s vloženým přehrávačem YouTube"}, link: "https://web.archive.org/web/20260415032806/https://pisnicky-akordy.cz/karel-kryl/andel"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "An archived page of the working songbook says songs are added with an icon on the song page and the songbook is then named and saved", cs: "Archivovaná stránka pracovního zpěvníku uvádí, že se písně přidávají ikonkou na stránce písně a zpěvník se pak pojmenuje a uloží"}, link: "https://web.archive.org/web/20251009065233/https://pisnicky-akordy.cz/pracovni-zpevnik"}
+      live: null
+      print: {is: pdf, on: 2026-12-29, why: {en: "An archived song page from April 2026 has the menu items \"Tisk\" and \"Formát PDF\"", cs: "Archivovaná stránka písně z dubna 2026 má v nabídce položky „Tisk“ a „Formát PDF“"}, link: "https://web.archive.org/web/20260415032806/https://pisnicky-akordy.cz/karel-kryl/andel"}
+      offline: null
+      contribute: null
   - name: supermusic.cz
     url: https://www.supermusic.cz/
     about:
-      en: "Lyrics, chords and tabs of Czech, Slovak and foreign songs; in Slovak"
-      cs: "Texty, akordy a taby českých, slovenských i zahraničních písní; slovensky"
-    songs: "328,000"
-    checked: 2026-12-27
-    yes: [free, no_account, tabs, diagrams, songbook]
-    no: [no_ads, licence]
+      en: "Lyrics, chords and tabs of Czech, Slovak and foreign songs; in Slovak, Czech, English and German"
+      cs: "Texty, akordy a taby českých, slovenských i zahraničních písní; slovensky, česky, anglicky a německy"
+    claims:
+      songs: {is: "328,000+", on: 2026-12-29, why: {en: "The title of the home page says \"328 000+ piesní\"", cs: "Titulek úvodní stránky uvádí „328 000+ piesní“"}, link: "https://www.supermusic.cz/"}
+      run_by: null
+      kind: null
+      free: null
+      no_account: null
+      no_ads: {is: no, on: 2026-12-29, why: {en: "The home page, the songbooks and the chord catalog load Google AdSense", cs: "Úvodní stránka, zpěvníky a katalog akordů načítají Google AdSense"}, link: "https://www.supermusic.cz/"}
+      code: null
+      data: null
+      licence: {is: no, on: 2026-12-29, why: {en: "The footer says \"© 2001 SuperMusic - Všetky práva vyhradené\" (all rights reserved)", cs: "V patičce stojí „© 2001 SuperMusic - Všetky práva vyhradené“"}, link: "https://www.supermusic.cz/"}
+      checked_songs: {is: votes, on: 2026-12-29, why: {en: "The site's script for song pages shows star ratings with a value and a number of votes", cs: "Skript webu pro stránky písní zobrazuje hodnocení hvězdičkami s hodnotou a počtem hlasů"}, link: "https://www.supermusic.cz/js/script2026.js"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The title of the home page offers \"Texty piesní, akordy a taby\" (lyrics, chords and tabs)", cs: "Titulek úvodní stránky nabízí „Texty piesní, akordy a taby“"}, link: "https://www.supermusic.cz/"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "A search result for a song page says \"Transponuj online, tlač\", and the site's script has a function that transposes the chords", cs: "Výsledek vyhledávání stránky písně uvádí „Transponuj online, tlač“ a skript webu má funkci pro transpozici akordů"}, link: "https://www.supermusic.cz/piesen.php?idpiesne=103"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "The chord catalog lists fingerings, such as 332010 for C, and opens a chord panel on click", cs: "Katalog akordů uvádí hmaty, třeba 332010 pro C, a po kliknutí otevře panel s akordem"}, link: "https://www.supermusic.cz/akordy.php"}
+      names: {is: no, on: 2026-12-29, why: {en: "The site's script for song pages was inspected: it has transposition, rating, autoscroll and print, and writes transposed chords only with the German H", cs: "Prohlédli jsme skript webu pro stránky písní: má transpozici, hodnocení, posouvání a tisk a transponované akordy píše jen s německým H"}, link: "https://www.supermusic.cz/js/script2026.js"}
+      easy: {is: no, on: 2026-12-29, why: {en: "The menu and the list of 13 public songbooks were inspected: they are sorted by artist, popularity, period and occasion, none by difficulty", cs: "Prohlédli jsme nabídku a seznam 13 veřejných zpěvníků: řadí se podle interpretů, oblíbenosti, období a příležitosti, žádný podle obtížnosti"}, link: "https://www.supermusic.cz/spevniky"}
+      autoscroll: {is: speed, on: 2026-12-29, why: {en: "The site's script for song pages has autoscroll with a start button and a set speed", cs: "Skript webu pro stránky písní má automatické posouvání se spouštěcím tlačítkem a nastavenou rychlostí"}, link: "https://www.supermusic.cz/js/script2026.js"}
+      recording: {is: player, on: 2026-12-29, why: {en: "The list of changes says a video plays beside a song and that a YouTube link can be added when sending a song in", cs: "Přehled novinek uvádí, že se při písni přehraje video a že při posílání písně jde přidat odkaz na YouTube"}, link: "https://www.supermusic.cz/changelog.php"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The songbook page lets signed-in users make their own songbook and lists 13 public ones", cs: "Stránka zpěvníků dovoluje přihlášeným vytvořit vlastní zpěvník a vypisuje 13 veřejných"}, link: "https://www.supermusic.cz/spevniky"}
+      live: null
+      print: {is: print, on: 2026-12-29, why: {en: "The site's script opens a print version of the song in the chosen key", cs: "Skript webu otevírá verzi písně pro tisk ve zvolené tónině"}, link: "https://www.supermusic.cz/js/script2026.js"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The home page, songbooks, chord catalog and the script shared by all pages were inspected: no service worker is registered, and the list of changes names no offline use", cs: "Prohlédli jsme úvodní stránku, zpěvníky, katalog akordů a společný skript všech stránek: neregistrují service worker a přehled novinek offline použití neuvádí"}, link: "https://www.supermusic.cz/changelog.php"}
+      contribute: {is: form, on: 2026-12-29, why: {en: "The list of changes describes the form for adding a song and links to it in the user account", cs: "Přehled novinek popisuje formulář na přidání písně a odkazuje na něj v uživatelském účtu"}, link: "https://www.supermusic.cz/changelog.php"}
   - name: velkyzpevnik.cz
     url: https://www.velkyzpevnik.cz/
     about:
-      en: "Czech and foreign songs, with a section of tramp songs"
-      cs: "České i zahraniční písně, s oddílem trampských písní"
-    songs: "17,600"
-    run_by: FOLK ŽIJE! s.r.o.
-    kind: company
-    checked: 2026-12-27
-    yes: [free, no_account, transpose, diagrams, print, contribute]
-    no: [no_ads, licence]
+      en: "Czech and foreign songs, also by occasion, such as campfire, scout and canoeing songs"
+      cs: "České i zahraniční písně, také podle příležitosti, třeba k táboráku, skautské a vodácké"
+    claims:
+      songs: {is: "17,000+", on: 2026-12-29, why: {en: "The news page says the database has more than 17,000 songs", cs: "Stránka s novinkami uvádí, že databáze obsahuje více než 17 000 písní"}, link: "https://www.velkyzpevnik.cz/stranka/co-je-noveho"}
+      run_by: {is: "FOLK ŽIJE! s.r.o.", on: 2026-12-29, why: {en: "The terms name FOLK ŽIJE! s.r.o. as the operator", cs: "Podmínky uvádějí jako provozovatele FOLK ŽIJE! s.r.o."}, link: "https://www.velkyzpevnik.cz/stranka/Podm%C3%ADnky%20slu%C5%BEby"}
+      kind: {is: company, on: 2026-12-29, why: {en: "The operator named in the terms is a limited company (s.r.o.)", cs: "Provozovatel uvedený v podmínkách je společnost s ručením omezeným"}, link: "https://www.velkyzpevnik.cz/stranka/Podm%C3%ADnky%20slu%C5%BEby"}
+      free: {is: yes, on: 2026-12-29, why: {en: "The terms say the services are provided free of charge", cs: "Podmínky uvádějí, že služby jsou poskytovány bezúplatně"}, link: "https://www.velkyzpevnik.cz/stranka/Podm%C3%ADnky%20slu%C5%BEby"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Song pages show the whole text with chords without signing in, and the news page says search and print work without it too", cs: "Stránky písní ukazují celý text s akordy bez přihlášení a podle novinek bez něj funguje i vyhledávání a tisk"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      no_ads: {is: no, on: 2026-12-29, why: {en: "The home page and the song pages load Google adverts", cs: "Úvodní stránka i stránky písní načítají reklamy Google"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The menu, footer, terms and news page were inspected: only single songs and own song lists can be printed, with no download of all songs", cs: "Prohlédli jsme nabídku, patičku, podmínky a novinky: vytisknout jdou jen jednotlivé písně a vlastní seznamy, stažení všech písní chybí"}, link: "https://www.velkyzpevnik.cz/stranka/co-je-noveho"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The terms forbid commercial use of the content and the footer reserves all rights", cs: "Podmínky zakazují užívat obsah ke komerčním účelům a patička uvádí „Všechna práva vyhrazena“"}, link: "https://www.velkyzpevnik.cz/stranka/Podm%C3%ADnky%20slu%C5%BEby"}
+      checked_songs: {is: no, on: 2026-12-29, why: {en: "Three song pages were inspected: the controls are print, chord diagrams, instrument and transposition, with no rating or check mark", cs: "Prohlédli jsme tři stránky písní: ovládání tvoří tisk, hmaty, nástroj a transpozice, chybí hodnocení i označení kontroly"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The site search finds 86 songs with tablature lines in the text, such as the opening of a Green Day song", cs: "Vyhledávání na webu najde 86 písní s řádky tabulatury v textu, třeba úvod písně od Green Day"}, link: "https://www.velkyzpevnik.cz/green-day/21th-century-breakdown-uvodni-cast"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "A song page has the menu \"Transponovat\" with twelve keys", cs: "Stránka písně má nabídku „Transponovat“ s dvanácti tóninami"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "A song page has a button for chords and shows fingerings for guitar or piano", cs: "Stránka písně má tlačítko pro akordy a ukazuje hmaty pro kytaru nebo klavír"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      names: {is: no, on: 2026-12-29, why: {en: "Three song pages were inspected: the controls are print, chord diagrams, instrument and transposition, with no switch of chord names", cs: "Prohlédli jsme tři stránky písní: ovládání tvoří tisk, hmaty, nástroj a transpozice, chybí přepínač názvů akordů"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      easy: {is: no, on: 2026-12-29, why: {en: "The menu, the list of artists and all 16 tags were inspected: the tags are genres and occasions, none is about difficulty", cs: "Prohlédli jsme nabídku, seznam interpretů a všech 16 štítků: jsou to žánry a příležitosti, žádný se netýká obtížnosti"}, link: "https://www.velkyzpevnik.cz/"}
+      autoscroll: {is: no, on: 2026-12-29, why: {en: "Three song pages were inspected: the controls are print, chord diagrams, instrument and transposition, with no autoscroll", cs: "Prohlédli jsme tři stránky písní: ovládání tvoří tisk, hmaty, nástroj a transpozice, chybí automatické posouvání"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      recording: {is: no, on: 2026-12-29, why: {en: "18 song pages were inspected: their controls are print, chord diagrams, instrument and transposition, with no player or link to a recording", cs: "Prohlédli jsme 18 stránek písní: ovládání tvoří tisk, hmaty, nástroj a transpozice, chybí přehrávač i odkaz na nahrávku"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The news page says signed-in users can keep favourites and song lists, and print a list as a songbook", cs: "Podle novinek si přihlášení ukládají oblíbené písně a seznamy písní, které jdou vytisknout jako zpěvník"}, link: "https://www.velkyzpevnik.cz/stranka/co-je-noveho"}
+      live: {is: no, on: 2026-12-29, why: {en: "The song page controls and the news page, which lists what signed-in users can do, were inspected: they have favourites and song lists, but no live sharing", cs: "Prohlédli jsme ovládání stránek písní a novinky, které vypisují možnosti přihlášených: jsou tu oblíbené a seznamy písní, ale ne sdílení živě"}, link: "https://www.velkyzpevnik.cz/stranka/co-je-noveho"}
+      print: {is: pdf, on: 2026-12-29, why: {en: "The print button on a song page returns a PDF", cs: "Tlačítko tisku na stránce písně vrátí PDF"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The song pages and the scripts of the site were inspected: no service worker is registered, so pages are not kept for use offline", cs: "Prohlédli jsme stránky písní a skripty webu: neregistrují service worker, takže se stránky neukládají pro použití offline"}, link: "https://www.velkyzpevnik.cz/danek-wabi/rosa-na-kolejich"}
+      contribute: {is: form, on: 2026-12-29, why: {en: "The menu has \"Přidat píseň\" for registered users, and the news page says an administrator does not approve new songs", cs: "Nabídka má položku „Přidat píseň“ pro registrované a podle novinek nové písně neschvaluje administrátor"}, link: "https://www.velkyzpevnik.cz/stranka/co-je-noveho"}
   - name: akordy.kytary.cz
     url: https://akordy.kytary.cz/
     about:
       en: "Songs for guitar, ukulele and piano, from a music shop; the text can follow the singing"
       cs: "Písně pro kytaru, ukulele a klavír od obchodu s hudebninami; text může sledovat zpěv"
-    run_by: Kytary.cz
-    kind: company
-    checked: 2026-12-27
-    yes: [free, no_account, transpose, diagrams, names, autoscroll, recording, songbook, print]
+    claims:
+      songs: {is: "8,106", on: 2026-12-29, why: {en: "The sitemap of the site lists 8,106 Czech addresses of songs; the pages themselves give no total", cs: "Mapa webu obsahuje 8 106 českých adres písní; samotné stránky celkový počet neuvádějí"}, link: "https://akordy.kytary.cz/sitemaps/sitemap_songs_0.xml"}
+      run_by: {is: "AUDIO PARTNER s.r.o.", on: 2026-12-29, why: {en: "The terms name AUDIO PARTNER s.r.o. as the operator", cs: "Podmínky uvádějí jako provozovatele AUDIO PARTNER s.r.o."}, link: "https://akordy.kytary.cz/terms"}
+      kind: {is: company, on: 2026-12-29, why: {en: "The operator named in the terms is a limited company (s.r.o.)", cs: "Provozovatel uvedený v podmínkách je společnost s ručením omezeným"}, link: "https://akordy.kytary.cz/terms"}
+      free: {is: yes, on: 2026-12-29, why: {en: "The terms say the service is provided free of charge", cs: "Podmínky uvádějí, že služba je poskytována bezplatně"}, link: "https://akordy.kytary.cz/terms"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "The terms say public content can be viewed without registration, and song pages open that way", cs: "Podmínky uvádějí, že veřejný obsah jde prohlížet bez registrace, a stránky písní se tak otevřou"}, link: "https://akordy.kytary.cz/terms"}
+      no_ads: {is: partly, on: 2026-12-29, why: {en: "A song page shows goods from the Kytary.cz shop with discount codes and \"Koupit na Kytary.cz\" links", cs: "Stránka písně ukazuje zboží z obchodu Kytary.cz se slevovými kódy a odkazy „Koupit na Kytary.cz“"}, link: "https://akordy.kytary.cz/song/ach-synku-synku"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The terms forbid extracting the database beyond normal use", cs: "Podmínky zakazují vytěžovat databázi nad rámec běžného užití"}, link: "https://akordy.kytary.cz/terms"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The terms give users no licence to the content and forbid extracting the database", cs: "Podmínky nedávají uživatelům k obsahu žádnou licenci a zakazují vytěžovat databázi"}, link: "https://akordy.kytary.cz/terms"}
+      checked_songs: {is: no, on: 2026-12-29, why: {en: "Two song pages were inspected: the only mark, \"Kvalita 100 %\" or \"97 %\", is about autoscroll, not the chords", cs: "Prohlédli jsme dvě stránky písní: jediný údaj, „Kvalita 100 %“ nebo „97 %“, se týká autoposunu, ne akordů"}, link: "https://akordy.kytary.cz/song/ach-synku-synku"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The print settings of a song have a switch \"Tabulatury\"", cs: "Nastavení tisku písně má přepínač „Tabulatury“"}, link: "https://akordy.kytary.cz/song/ach-synku-synku"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "The help says the key is changed in the bar above the song and the chords are recalculated at once", cs: "Nápověda uvádí, že tónina se mění v liště nad písní a akordy se hned přepočítají"}, link: "https://akordy.kytary.cz/faq"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "The help says a fingering appears when the pointer is over a chord, with variants for guitar, ukulele and piano", cs: "Nápověda uvádí, že po najetí na akord se zobrazí hmat, s variantami pro kytaru, ukulele i klavír"}, link: "https://akordy.kytary.cz/faq"}
+      names: {is: yes, on: 2026-12-29, why: {en: "The menu of a song has the setting \"Notace\" with the choices H and Bb", cs: "Nabídka písně má nastavení „Notace“ s volbami H a Bb"}, link: "https://akordy.kytary.cz/song/ach-synku-synku"}
+      easy: null
+      autoscroll: {is: follows, on: 2026-12-29, why: {en: "The help describes scrolling at a constant speed and scrolling that follows the singing through the microphone", cs: "Nápověda popisuje posun stálou rychlostí i posun, který přes mikrofon sleduje zpěv"}, link: "https://akordy.kytary.cz/faq"}
+      recording: {is: syllables, on: 2026-12-29, why: {en: "A song page has the button \"Hrát s videem\", and the owner of Ešus saw the text follow the recording by syllables", cs: "Stránka písně má tlačítko „Hrát s videem“ a autor Ešusu viděl, že text sleduje nahrávku po slabikách"}, link: "https://akordy.kytary.cz/song/ach-synku-synku"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The help says a songbook is kept in the browser without an account, and any number of them with one", cs: "Nápověda uvádí, že bez účtu se zpěvník ukládá v prohlížeči a s účtem jich může být libovolně mnoho"}, link: "https://akordy.kytary.cz/faq"}
+      live: null
+      print: {is: pdf, on: 2026-12-29, why: {en: "The terms list printing and export to PDF, and a song page has print settings", cs: "Podmínky uvádějí tisk a export do PDF a stránka písně má nastavení tisku"}, link: "https://akordy.kytary.cz/terms"}
+      offline: {is: no, on: 2026-12-29, why: {en: "A comment in the site's service worker says there is no offline mode yet, only installation", cs: "Komentář ve skriptu service workeru uvádí, že offline režim zatím není, jen instalace"}, link: "https://akordy.kytary.cz/sw.js"}
+      contribute: {is: form, on: 2026-12-29, why: {en: "The terms say users with a free account can write their own songs, which are approved before publishing", cs: "Podmínky uvádějí, že uživatelé s bezplatným účtem mohou tvořit vlastní skladby, které procházejí schvalováním"}, link: "https://akordy.kytary.cz/terms"}
   - name: zpevnik.wz.cz
     url: https://zpevnik.wz.cz/
     about:
       en: "Songs by genre, from campfire to musicals; many entries of foreign artists"
       cs: "Písně podle žánrů, od táboráku po muzikály; mnoho zahraničních interpretů"
-    songs: "142,000"
-    checked: 2026-12-27
-    yes: [free, no_account, songbook, print, contribute]
-    no: [no_ads]
+    claims:
+      songs: {is: "141,944", on: 2026-12-29, why: {en: "The statistics page says 141,944 songs, of which 24,810 have chords", cs: "Stránka statistik uvádí 141 944 písniček, z toho 24 810 s akordy"}, link: "https://zpevnik.wz.cz/?pg=statistika_zpevniku"}
+      run_by: null
+      kind: {is: individual, on: 2026-12-29, why: {en: "The author writes in the first person about their oldest website and paying for its hosting", cs: "Autor píše v první osobě o svém nejstarším webu a o placení jeho hostingu"}, link: "https://zpevnik.wz.cz/?pg=co_je_noveho"}
+      free: {is: yes, on: 2026-12-29, why: {en: "The menu, registration, help and about 100 song pages were inspected: every song opened in full, with no price or paid offer", cs: "Prohlédli jsme nabídku, registraci, návod a asi 100 stránek písní: každá píseň se otevřela celá, bez ceny a placené nabídky"}, link: "https://zpevnik.wz.cz/"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Two song pages show the whole text with chords without signing in", cs: "Dvě stránky písní ukazují celý text s akordy bez přihlášení"}, link: "https://zpevnik.wz.cz/?id=2463"}
+      no_ads: {is: no, on: 2026-12-29, why: {en: "The home page and the song pages contain Google AdSense adverts", cs: "Úvodní stránka i stránky písní obsahují reklamy Google AdSense"}, link: "https://zpevnik.wz.cz/?id=2463"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The menu, footer and help were inspected: only a songbook of songs the user added can be downloaded, not all songs", cs: "Prohlédli jsme nabídku, patičku a návod: stáhnout jde jen zpěvník z písní, které si uživatel přidal, ne všechny písně"}, link: "https://zpevnik.wz.cz/?pg=pdf_jak_na_to"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The menu, all its pages and the footer were inspected: there is only \"© Zpěvník s akordy 2004–2026\", with no licence or terms", cs: "Prohlédli jsme nabídku, její stránky a patičku: je tu jen „© Zpěvník s akordy 2004–2026“, bez licence a podmínek"}, link: "https://zpevnik.wz.cz/"}
+      checked_songs: {is: no, on: 2026-12-29, why: {en: "About 100 song pages were inspected: they have only a Facebook like for the song as a whole, nothing about its chords", cs: "Prohlédli jsme asi 100 stránek písní: mají jen tlačítko To se mi líbí z Facebooku pro celou píseň, o akordech nic"}, link: "https://zpevnik.wz.cz/?id=2463"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The site search finds 49 songs with tablature lines in the text, such as this one", cs: "Vyhledávání na webu najde 49 písní s řádky tabulatury v textu, třeba tuto"}, link: "https://zpevnik.wz.cz/?id=23117"}
+      transpose: {is: no, on: 2026-12-29, why: {en: "Two song pages were inspected: they have only a Facebook like button, a link to the artist and print, with no transposition", cs: "Prohlédli jsme dvě stránky písní: mají jen tlačítko To se mi líbí z Facebooku, odkaz na interpreta a tisk, chybí transpozice"}, link: "https://zpevnik.wz.cz/?id=2463"}
+      diagrams: {is: no, on: 2026-12-29, why: {en: "Two song pages were inspected: they have only a Facebook like button, a link to the artist and print, with no chord diagrams", cs: "Prohlédli jsme dvě stránky písní: mají jen tlačítko To se mi líbí z Facebooku, odkaz na interpreta a tisk, chybí hmaty akordů"}, link: "https://zpevnik.wz.cz/?id=2463"}
+      names: {is: no, on: 2026-12-29, why: {en: "Two song pages were inspected: they have only a Facebook like button, a link to the artist and print, with no switch of chord names", cs: "Prohlédli jsme dvě stránky písní: mají jen tlačítko To se mi líbí z Facebooku, odkaz na interpreta a tisk, chybí přepínač názvů akordů"}, link: "https://zpevnik.wz.cz/?id=2463"}
+      easy: {is: no, on: 2026-12-29, why: {en: "The menu, the search form and the groups of songs were inspected: the groups are genres and occasions, none is about difficulty", cs: "Prohlédli jsme nabídku, vyhledávání a skupiny písní: jsou to žánry a příležitosti, žádná se netýká obtížnosti"}, link: "https://zpevnik.wz.cz/"}
+      autoscroll: {is: no, on: 2026-12-29, why: {en: "Two song pages were inspected: they have only a Facebook like button, a link to the artist and print, with no autoscroll", cs: "Prohlédli jsme dvě stránky písní: mají jen tlačítko To se mi líbí z Facebooku, odkaz na interpreta a tisk, chybí automatické posouvání"}, link: "https://zpevnik.wz.cz/?id=2463"}
+      recording: {is: player, on: 2026-12-29, why: {en: "A YouTube player stands below the text on 52 of 97 random song pages, such as this one", cs: "Pod textem je přehrávač YouTube na 52 z 97 náhodných stránek písní, třeba na této"}, link: "https://zpevnik.wz.cz/?id=105635"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The help says signed-in users add songs to their own songbook and can download it", cs: "Návod uvádí, že přihlášení si přidávají písničky do vlastního zpěvníku a mohou si ho stáhnout"}, link: "https://zpevnik.wz.cz/?pg=pdf_jak_na_to"}
+      live: {is: no, on: 2026-12-29, why: {en: "The song pages and the help, which describes what signed-in users can do, were inspected: they have an own songbook, but no live sharing", cs: "Prohlédli jsme stránky písní a návod, který popisuje možnosti přihlášených: je tu vlastní zpěvník, ale ne sdílení živě"}, link: "https://zpevnik.wz.cz/?pg=pdf_jak_na_to"}
+      print: {is: print, on: 2026-12-29, why: {en: "A song page links to a print version", cs: "Stránka písně odkazuje na verzi pro tisk"}, link: "https://zpevnik.wz.cz/tisk.php?id=2463"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The home page, the song pages and their scripts were inspected: no service worker is registered; only a downloaded songbook can be read offline", cs: "Prohlédli jsme úvodní stránku, stránky písní a jejich skripty: neregistrují service worker; offline jde číst jen stažený zpěvník"}, link: "https://zpevnik.wz.cz/?pg=pdf_jak_na_to"}
+      contribute: {is: form, on: 2026-12-29, why: {en: "The page \"Vložit píseň\" shows a form for a new song without signing in", cs: "Stránka „Vložit píseň“ ukazuje formulář pro novou píseň i bez přihlášení"}, link: "https://zpevnik.wz.cz/?pg=vlozit_pisen"}
   - name: akordy.net
     url: https://akordy.net/
     about:
       en: "Songbook with nearly the same artists and song counts as zpevnik.wz.cz"
       cs: "Zpěvník s téměř stejnými interprety a počty písní jako zpevnik.wz.cz"
-    songs: "134,000"
-    checked: 2026-12-27
-    yes: [free, no_account, checked_songs, songbook, print]
+    claims:
+      songs: {is: "133,684", on: 2026-12-29, why: {en: "The statistics page says 133 684 songs, 23 085 of them with chords", cs: "Stránka statistiky uvádí 133 684 písniček, z toho 23 085 s akordy"}, link: "https://akordy.net/statistika"}
+      run_by: null
+      kind: null
+      free: {is: yes, on: 2026-12-29, why: {en: "Song pages show the full text and chords, and neither the features page nor the registration page mentions any payment", cs: "Stránky písní ukazují celý text i akordy a stránka funkcí ani registrace nezmiňuje žádnou platbu"}, link: "https://akordy.net/cohen-leonard/11523-hallelujah"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Song pages open in full without signing in", cs: "Stránky písní se otevřou celé bez přihlášení"}, link: "https://akordy.net/cohen-leonard/11523-hallelujah"}
+      no_ads: {is: no, on: 2026-12-29, why: {en: "The HTML of the home and song pages loads Google AdSense", cs: "HTML úvodní stránky i stránek písní načítá Google AdSense"}, link: "https://akordy.net/"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The page that lists the features offers a PDF only for single songs and for an own songbook", cs: "Stránka s přehledem funkcí nabízí PDF jen pro jednotlivé písně a vlastní zpěvník"}, link: "https://akordy.net/funkce"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The footer says \"Všechny práva vyhrazena\" (all rights reserved)", cs: "V patičce stojí „Všechny práva vyhrazena“"}, link: "https://akordy.net/"}
+      checked_songs: {is: votes, on: 2026-12-29, why: {en: "Each song shows its counts of likes and dislikes from visitors", cs: "U každé písně jsou počty „Líbí se“ a „Nelíbí se“ od návštěvníků"}, link: "https://akordy.net/cohen-leonard/11523-hallelujah"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The page of Mama Said has tablature below the text; other checked songs have only chords", cs: "Stránka písně Mama Said má pod textem tabulaturu, ostatní prohlédnuté písně jen akordy"}, link: "https://akordy.net/metallica/14728-mama-said"}
+      transpose: {is: no, on: 2026-12-29, why: {en: "The song page has only like, dislike, PDF, print, report and songbook icons, and its scripts add no transposing", cs: "Stránka písně má jen ikony pro hodnocení, PDF, tisk, nahlášení chyby a zpěvník a její skripty transpozici nepřidávají"}, link: "https://akordy.net/cohen-leonard/11523-hallelujah"}
+      diagrams: {is: no, on: 2026-12-29, why: {en: "The song page shows chord names as plain text, and its controls and scripts have no chord diagrams", cs: "Stránka písně ukazuje názvy akordů jako prostý text a její ovládání ani skripty nemají hmaty"}, link: "https://akordy.net/cohen-leonard/11523-hallelujah"}
+      names: {is: no, on: 2026-12-29, why: {en: "The complete row of song page controls has no switch of chord names, and the scripts add none", cs: "Úplná řada ovládacích prvků u písně nemá přepínač názvů akordů a skripty žádný nepřidávají"}, link: "https://akordy.net/cohen-leonard/11523-hallelujah"}
+      easy: {is: no, on: 2026-12-29, why: {en: "The menu, side panels, features page and song pages have no list of easy songs and no difficulty", cs: "Menu, postranní panely, stránka funkcí ani stránky písní nemají seznam lehkých písní ani obtížnost"}, link: "https://akordy.net/funkce"}
+      autoscroll: {is: no, on: 2026-12-29, why: {en: "The complete row of song page controls has no autoscroll, and the scripts add none", cs: "Úplná řada ovládacích prvků u písně nemá posouvání a skripty žádné nepřidávají"}, link: "https://akordy.net/cohen-leonard/11523-hallelujah"}
+      recording: {is: player, on: 2026-12-29, why: {en: "Songs marked \"Video\" have a YouTube player on the page with the text; other songs have none", cs: "Písně označené „Video“ mají na stránce s textem přehrávač YouTube, ostatní ne"}, link: "https://akordy.net/vanocni-koledy-1/14946-vanoce-vanoce-prichazeji"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The features page says a registered user can create a songbook and put songs in it", cs: "Stránka funkcí uvádí, že si registrovaný uživatel může vytvořit vlastní zpěvník a vkládat do něj písně"}, link: "https://akordy.net/funkce"}
+      live: {is: no, on: 2026-12-29, why: {en: "The page that lists the features of the site has no live sharing", cs: "Stránka s přehledem funkcí webu sdílení živě neuvádí"}, link: "https://akordy.net/funkce"}
+      print: {is: pdf, on: 2026-12-29, why: {en: "Each song has a print version and a PDF to download", cs: "Každá píseň má verzi pro tisk a PDF ke stažení"}, link: "https://akordy.net/cohen-leonard/11523-hallelujah"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The checked pages and their scripts register no service worker, and the features page mentions no offline use", cs: "Prohlédnuté stránky ani jejich skripty neregistrují service worker a stránka funkcí použití offline neuvádí"}, link: "https://akordy.net/funkce"}
+      contribute: {is: form, on: 2026-12-29, why: {en: "Each artist page links to a form for a new song, which opens without signing in", cs: "Stránka každého autora odkazuje na formulář pro novou píseň, který se otevře bez přihlášení"}, link: "https://akordy.net/vlozit-pisen/cechomor"}
   - name: brnkni.cz
     url: https://www.brnkni.cz/
     about:
       en: "Czech and foreign songs with chords and tabs, and a chord catalog"
       cs: "České i zahraniční písně s akordy a taby a katalog akordů"
-    run_by: Lamazen s.r.o.
-    kind: company
-    checked: 2026-12-27
-    yes: [free, no_account, checked_songs, tabs, transpose, diagrams, autoscroll, print, contribute]
+    claims:
+      songs: {is: "2,107", on: 2026-12-29, why: {en: "The sitemap lists 2 107 song pages; the text of the site gives no number", cs: "Mapa webu obsahuje 2 107 stránek písní; v textu webu číslo není"}, link: "https://www.brnkni.cz/sitemap.xml"}
+      run_by: {is: "Lamazen s.r.o.", on: 2026-12-29, why: {en: "The contact page names Lamazen s.r.o. as the operator", cs: "Stránka s kontakty uvádí jako provozovatele Lamazen s.r.o."}, link: "https://www.brnkni.cz/kontakt/"}
+      kind: {is: company, on: 2026-12-29, why: {en: "The operator is a limited company (s.r.o.) with a company number", cs: "Provozovatelem je společnost s ručením omezeným s vlastním IČ"}, link: "https://www.brnkni.cz/kontakt/"}
+      free: {is: yes, on: 2026-12-29, why: {en: "Song pages show the full text with chords or tabs, and the site rules mention no payment", cs: "Stránky písní ukazují celý text s akordy nebo taby a pravidla serveru nezmiňují žádnou platbu"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Song pages open in full without signing in", cs: "Stránky písní se otevřou celé bez přihlášení"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      no_ads: {is: partly, on: 2026-12-29, why: {en: "Every checked page has banners for the Mango Zpěvník app; no advert network was found in the HTML and scripts", cs: "Každá prohlédnutá stránka má bannery na aplikaci Mango Zpěvník; reklamní síť v HTML ani skriptech není"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The menu, footer, site rules and song page controls offer no download of songs", cs: "Menu, patička, pravidla serveru ani ovládání písně nenabízejí stažení písní"}, link: "https://www.brnkni.cz/"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The footer has only \"© 2008 - 2026\", and the site rules give no permission to reuse songs or code", cs: "V patičce je jen „© 2008 - 2026“ a pravidla serveru nedávají svolení použít písně ani kód"}, link: "https://www.brnkni.cz/pravidla/"}
+      checked_songs: {is: votes, on: 2026-12-29, why: {en: "A song shows its average rating and the number of votes", cs: "U písně je průměrné hodnocení a počet hlasů"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The page of Nothing Else Matters has full tablature", cs: "Stránka písně Nothing Else Matters obsahuje celou tabulaturu"}, link: "https://www.brnkni.cz/m/metallica/nothing-else-matters-taby/"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "The song page has a control named \"Transponovat\"", cs: "Stránka písně má ovládací prvek „Transponovat“"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "The song page draws a diagram for each chord, and there is a chord catalog", cs: "Stránka písně kreslí schéma každého akordu a web má katalog akordů"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      names: {is: no, on: 2026-12-29, why: {en: "The song page controls are autoscroll, transpose, show chords, print and tuner; none switches chord names", cs: "Ovládání písně tvoří autoscroll, transpozice, zobrazení akordů, tisk a ladička; názvy akordů nepřepíná nic"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      easy: {is: no, on: 2026-12-29, why: {en: "The menu, home page, footer and song pages have no list of easy songs and no difficulty", cs: "Menu, úvodní stránka, patička ani stránky písní nemají seznam lehkých písní ani obtížnost"}, link: "https://www.brnkni.cz/"}
+      autoscroll: {is: speed, on: 2026-12-29, why: {en: "The song page has an \"Autoscroll\" control with a speed setting", cs: "Stránka písně má ovládací prvek „Autoscroll“ s nastavením rychlosti"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      recording: {is: no, on: 2026-12-29, why: {en: "The song page controls are autoscroll, transpose, show chords, print and tuner; its HTML has no player of the song", cs: "Ovládání písně tvoří autoscroll, transpozice, zobrazení akordů, tisk a ladička; přehrávač písně v HTML není"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      songbook: {is: no, on: 2026-12-29, why: {en: "The menu, footer and song page controls have no own songbook and no sign-in", cs: "Menu, patička ani ovládání písně nemají vlastní zpěvník ani přihlášení"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      live: {is: no, on: 2026-12-29, why: {en: "The song page controls are autoscroll, transpose, show chords, print and tuner; none shares the song", cs: "Ovládání písně tvoří autoscroll, transpozice, zobrazení akordů, tisk a ladička; píseň nesdílí nic"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      print: {is: print, on: 2026-12-29, why: {en: "The song page has a \"Tisknout píseň\" (print song) button", cs: "Stránka písně má tlačítko „Tisknout píseň“"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The song page and its scripts register no service worker", cs: "Stránka písně ani její skripty neregistrují service worker"}, link: "https://www.brnkni.cz/k/karel-kryl/andel/"}
+      contribute: {is: form, on: 2026-12-29, why: {en: "The form for adding a song opens without signing in and asks for a name and an e-mail", cs: "Formulář pro přidání písně se otevře bez přihlášení a chce jméno a e-mail"}, link: "https://www.brnkni.cz/pridat-pisen/"}
   - name: brnkani.cz
     url: https://brnkani.cz/
     about:
       en: "Songbook and playlists for playing live with a band; not looked at after signing in"
       cs: "Zpěvník a playlisty pro živé hraní s kapelou; po přihlášení jsme ho nezkoumali"
-    songs: {en: thousands, cs: tisíce}
-    run_by: Tomáš Suchánek
-    kind: individual
-    checked: 2026-12-27
-    yes: [free, transpose, diagrams, names, recording, songbook, live]
-    no: [no_account, offline]
+    claims:
+      songs: {is: {en: "thousands", cs: "tisíce"}, on: 2026-12-29, why: {en: "The home page says the search goes through thousands of songs and gives no exact number", cs: "Úvodní stránka uvádí, že našeptávač prohledává tisíce písniček, přesné číslo nedává"}, link: "https://brnkani.cz/"}
+      run_by: {is: "Tomáš Suchánek", on: 2026-12-29, why: {en: "The about page names Tomáš Suchánek as the person behind the site", cs: "Stránka O projektu uvádí, že za webem stojí Tomáš Suchánek"}, link: "https://brnkani.cz/o-projektu"}
+      kind: {is: individual, on: 2026-12-29, why: {en: "The about page is written by one musician who made the site for himself", cs: "Stránku O projektu píše jeden muzikant, který si zpěvník vytvořil sám"}, link: "https://brnkani.cz/o-projektu"}
+      free: {is: yes, on: 2026-12-29, why: {en: "The FAQ says the whole app is free: account, playlists and broadcasting", cs: "Časté otázky uvádějí, že celá aplikace je zdarma: účet, playlisty i vysílání"}, link: "https://brnkani.cz/faq"}
+      no_account: {is: no, on: 2026-12-29, why: {en: "The songbook opens only after signing in; without an account there are only sample songs on the home page and broadcasts of others", cs: "Zpěvník se otevře až po přihlášení; bez účtu jsou jen ukázky písní na úvodní stránce a vysílání ostatních"}, link: "https://brnkani.cz/"}
+      no_ads: {is: yes, on: 2026-12-29, why: {en: "The HTML of seven public pages and their main scripts contain no advert network or banner; pages after signing in were not checked", cs: "HTML sedmi veřejných stránek a jejich hlavní skripty neobsahují reklamní síť ani banner; stránky po přihlášení jsme nekontrolovali"}, link: "https://brnkani.cz/"}
+      code: null
+      data: null
+      licence: {is: no, on: 2026-12-29, why: {en: "The footer has only \"© 2026 Brnkání\", and none of the seven public pages has terms or a licence", cs: "V patičce je jen „© 2026 Brnkání“ a žádná ze sedmi veřejných stránek nemá podmínky ani licenci"}, link: "https://brnkani.cz/"}
+      checked_songs: null
+      tabs: null
+      transpose: {is: yes, on: 2026-12-29, why: {en: "The help page says songs can be edited and transposed", cs: "Stránka Jak to funguje uvádí, že písničky jdou editovat a transponovat"}, link: "https://brnkani.cz/jak-to-funguje"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "The chord script of the site draws diagrams for guitar and ukulele", cs: "Skript webu pro akordy kreslí hmaty pro kytaru a ukulele"}, link: "https://brnkani.cz/chords.js"}
+      names: {is: yes, on: 2026-12-29, why: {en: "The news of 28 November 2026 says H or B can be set in the profile and for each song", cs: "Novinka z 28. 11. 2026 uvádí, že zápis H, nebo B jde nastavit v profilu i u jednotlivé písně"}, link: "https://brnkani.cz/novinky"}
+      easy: null
+      autoscroll: {is: follows, on: 2026-12-29, why: {en: "The viewer script scrolls the text by itself during a broadcast of a song that has timing data", cs: "Skript prohlížeče písní při vysílání sám posouvá text písně, která má časové značky"}, link: "https://brnkani.cz/broadcast-viewer.js"}
+      recording: {is: follows, on: 2026-12-29, why: {en: "The news of 1 December 2026 says some songs can play a recording while the text is highlighted", cs: "Novinka z 1. 12. 2026 uvádí, že u části písní jde pustit nahrávku a text se během ní zvýrazňuje"}, link: "https://brnkani.cz/novinky"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The home page describes an own collection of songs and playlists made from it", cs: "Úvodní stránka popisuje vlastní zásobník písniček a playlisty z něj"}, link: "https://brnkani.cz/"}
+      live: {is: yes, on: 2026-12-29, why: {en: "A musician can broadcast the open song, and others see it on their phones without an account", cs: "Hudebník může vysílat otevřenou píseň a ostatní ji vidí na telefonech bez účtu"}, link: "https://brnkani.cz/jak-to-funguje"}
+      print: null
+      offline: {is: no, on: 2026-12-29, why: {en: "The FAQ says an internet connection is needed", cs: "Časté otázky uvádějí, že je potřeba připojení k internetu"}, link: "https://brnkani.cz/faq"}
+      contribute: null
   - name: mangozpevnik.cz
     url: https://mangozpevnik.cz/
     about:
       en: "Songbook app that takes songs from other websites; free up to 20 songs, then 80 Kč a month"
       cs: "Aplikace se zpěvníkem, která bere písně z jiných webů; do 20 písní zdarma, pak 80 Kč měsíčně"
-    songs: "50,000"
-    checked: 2026-12-27
-    yes: [transpose, songbook]
-    no: [free]
+    claims:
+      songs: {is: "50,000+", on: 2026-12-29, why: {en: "The home page says \"Přes 50 000 písniček\" (over 50 000 songs)", cs: "Úvodní stránka uvádí „Přes 50 000 písniček“"}, link: "https://mangozpevnik.cz/"}
+      run_by: {is: "Adam Motvička", on: 2026-12-29, why: {en: "The footer names Adam Motvička as the operator of the app", cs: "Patička uvádí jako provozovatele aplikace Adama Motvičku"}, link: "https://mangozpevnik.cz/"}
+      kind: {is: individual, on: 2026-12-29, why: {en: "The operator is a person with a trade number, and the home page says he programmed the app himself", cs: "Provozovatelem je člověk s IČ a na úvodní stránce píše, že si aplikaci naprogramoval sám"}, link: "https://mangozpevnik.cz/"}
+      free: {is: partly, on: 2026-12-29, why: {en: "The songbook is free up to 20 saved songs, then it costs 80 Kč a month", cs: "Zpěvník je zdarma do 20 uložených písní, pak stojí 80 Kč měsíčně"}, link: "https://mangozpevnik.cz/"}
+      no_account: {is: no, on: 2026-12-29, why: {en: "The terms say the app is entered with the e-mail and password of the user", cs: "Obchodní podmínky uvádějí, že vstup do aplikace je přes e-mail a heslo uživatele"}, link: "https://mangozpevnik.cz/obchodni-podminky"}
+      no_ads: {is: yes, on: 2026-12-29, why: {en: "The HTML and scripts of the website and the main script of the app contain no advert network; the app itself was not opened after signing in", cs: "HTML a skripty webu ani hlavní skript aplikace neobsahují reklamní síť; aplikaci po přihlášení jsme neprohlíželi"}, link: "https://mangozpevnik.cz/"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The export in the texts of the app covers single songs and the own songbook, not the whole catalog", cs: "Export v textech aplikace se týká jednotlivých písniček a vlastního zpěvníku, ne celého katalogu"}, link: "https://app.mangozpevnik.cz/locales/cs/translation.json"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The terms give the user only a limited, personal, non-transferable licence to use the app", cs: "Obchodní podmínky dávají uživateli jen omezenou, osobní a nepřenosnou licenci k používání aplikace"}, link: "https://mangozpevnik.cz/obchodni-podminky"}
+      checked_songs: {is: checked, on: 2026-12-29, why: {en: "The App Store notes to version 1.2 say songs checked by musicians have an icon in the search", cs: "Poznámky k verzi 1.2 v App Store uvádějí, že písničky zkontrolované muzikanty mají ve vyhledávání ikonku"}, link: "https://apps.apple.com/cz/app/id1462046181"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The news in the app of 6 October 2026 say tablature can be put into a song with chords", cs: "Novinka v aplikaci z 6. 10. 2026 uvádí, že do písničky s akordy jde vložit tabulatura"}, link: "https://app.mangozpevnik.cz/assets/index-DHa9VD7y.js"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "The home page lists transposing of chords", cs: "Úvodní stránka uvádí transponování akordů"}, link: "https://mangozpevnik.cz/"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "The news in the app describe chord shapes in the bottom bar of a song and drawing own ones", cs: "Novinky v aplikaci popisují hmaty akordů ve spodní liště písničky a kreslení vlastních"}, link: "https://app.mangozpevnik.cz/assets/index-DHa9VD7y.js"}
+      names: {is: yes, on: 2026-12-29, why: {en: "The app has a notation setting with \"H, B\" and \"B♭, B\"", cs: "Aplikace má nastavení notace s volbami „H, B“ a „B♭, B“"}, link: "https://app.mangozpevnik.cz/locales/cs/translation.json"}
+      easy: null
+      autoscroll: {is: speed, on: 2026-12-29, why: {en: "The App Store notes to version 1.0.4 describe automatic scrolling with adjustable speed", cs: "Poznámky k verzi 1.0.4 v App Store popisují automatický posun textu s nastavitelnou rychlostí"}, link: "https://apps.apple.com/cz/app/id1462046181"}
+      recording: {is: link, on: 2026-12-29, why: {en: "The script of the app finds a song on YouTube and Spotify and opens it there, not beside the text", cs: "Skript aplikace najde písničku na YouTube a Spotify a otevře ji tam, ne u textu"}, link: "https://app.mangozpevnik.cz/assets/index-DHa9VD7y.js"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The app keeps an own songbook with playlists, free up to 20 songs", cs: "Aplikace uchová vlastní zpěvník s playlisty, zdarma do 20 písniček"}, link: "https://mangozpevnik.cz/"}
+      live: {is: yes, on: 2026-12-29, why: {en: "The home page says people with access can join and see the song being played", cs: "Úvodní stránka uvádí, že kdo dostane přístup, může se připojit a vidí právě hranou písničku"}, link: "https://mangozpevnik.cz/"}
+      print: {is: pdf, on: 2026-12-29, why: {en: "The App Store notes to version 1.1.2 say songs and the whole songbook can be exported to PDF", cs: "Poznámky k verzi 1.1.2 v App Store uvádějí export písniček i celého zpěvníku do PDF"}, link: "https://apps.apple.com/cz/app/id1462046181"}
+      offline: {is: saved, on: 2026-12-29, why: {en: "The texts of the app say saved songs work offline and only searching for new ones needs internet", cs: "Texty aplikace uvádějí, že uložené písničky fungují i offline a jen hledání nových potřebuje internet"}, link: "https://app.mangozpevnik.cz/locales/cs/translation.json"}
+      contribute: null
   - name: kytaristka.cz
     url: https://kytaristka.cz/
     about:
-      en: "Songbook, guitar lessons and a community"
-      cs: "Zpěvník, lekce kytary a komunita"
-    checked: 2026-12-27
-    yes: [free, no_account, checked_songs, transpose, diagrams, print]
+      en: "Songbook, articles about playing the guitar and a list of teachers"
+      cs: "Zpěvník, články o hře na kytaru a seznam učitelů"
+    claims:
+      songs: {is: "1,051", on: 2026-12-29, why: {en: "The sitemap lists 1 051 song pages; the text of the site gives no number", cs: "Mapa webu obsahuje 1 051 stránek písní; v textu webu číslo není"}, link: "https://kytaristka.cz/sitemap.xml"}
+      run_by: null
+      kind: null
+      free: {is: yes, on: 2026-12-29, why: {en: "Song pages show the full text and chords, and no checked page asks for payment", cs: "Stránky písní ukazují celý text i akordy a žádná prohlédnutá stránka nechce platbu"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Song pages open in full without signing in", cs: "Stránky písní se otevřou celé bez přihlášení"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      no_ads: {is: partly, on: 2026-12-29, why: {en: "Every checked page has banners for the Mango Zpěvník app; no advert network was found in the HTML and scripts", cs: "Každá prohlédnutá stránka má bannery na aplikaci Mango Zpěvník; reklamní síť v HTML ani skriptech není"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The menu, footer, songbook page and song page controls offer no download of songs", cs: "Menu, patička, stránka zpěvníku ani ovládání písně nenabízejí stažení písní"}, link: "https://kytaristka.cz/zpevnik"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The footer has only a contact, and the menu links to no terms or licence", cs: "V patičce je jen kontakt a menu neodkazuje na podmínky ani licenci"}, link: "https://kytaristka.cz/"}
+      checked_songs: {is: checked, on: 2026-12-29, why: {en: "A song shows the note \"Zkontrolováno: Akordy jsou správně\" (checked) and a star rating of its chords", cs: "U písně je poznámka „Zkontrolováno: Akordy jsou správně“ a hodnocení akordů hvězdičkami"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      tabs: null
+      transpose: {is: yes, on: 2026-12-29, why: {en: "A row of keys from C to H above the song changes its chords", cs: "Řada tónin od C do H nad písní mění její akordy"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "The song page draws a diagram for each chord, and there is a page of chords", cs: "Stránka písně kreslí schéma každého akordu a web má stránku s akordy"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      names: {is: no, on: 2026-12-29, why: {en: "The song page controls are the key, YouTube, Spotify, rating and error report; none switches chord names", cs: "Ovládání písně tvoří tónina, YouTube, Spotify, hodnocení a nahlášení chyby; názvy akordů nepřepíná nic"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      easy: {is: list, on: 2026-12-29, why: {en: "The tag \"Začátečníci\" (beginners) lists songs", cs: "Štítek „Začátečníci“ vypíše písničky pro začátečníky"}, link: "https://kytaristka.cz/zpevnik/tag/zacatecnici"}
+      autoscroll: {is: no, on: 2026-12-29, why: {en: "The song page controls are the key, YouTube, Spotify, rating and error report, and its script has no autoscroll", cs: "Ovládání písně tvoří tónina, YouTube, Spotify, hodnocení a nahlášení chyby a skript stránky posouvání nemá"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      recording: {is: player, on: 2026-12-29, why: {en: "The button \"Přehrát na YouTube\" opens a player on the page with the text", cs: "Tlačítko „Přehrát na YouTube“ otevře přehrávač na stránce s textem"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      songbook: {is: no, on: 2026-12-29, why: {en: "The menu, footer and song page controls have no own songbook and no sign-in; banners offer the Mango Zpěvník app instead", cs: "Menu, patička ani ovládání písně nemají vlastní zpěvník ani přihlášení; bannery místo toho nabízejí aplikaci Mango Zpěvník"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      live: {is: no, on: 2026-12-29, why: {en: "The song page controls are the key, YouTube, Spotify, rating and error report; none shares the song", cs: "Ovládání písně tvoří tónina, YouTube, Spotify, hodnocení a nahlášení chyby; píseň nesdílí nic"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      print: {is: print, on: 2026-12-29, why: {en: "The song page has print styles that hide everything but the song and add a line naming the site", cs: "Stránka písně má styly pro tisk, které skryjí vše kromě písně a přidají řádek s názvem webu"}, link: "https://kytaristka.cz/zpevnik/beatles/let-it-be"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The scripts of the site register no service worker, and the address sw.js has none", cs: "Skripty webu neregistrují service worker a na adrese sw.js žádný není"}, link: "https://kytaristka.cz/sw.js"}
+      contribute: null
   - name: pisnicky.cz
     url: https://www.pisnicky.cz/
     about:
       en: "Songs with chords written by professional musicians, whom the site names"
       cs: "Písně s akordy od profesionálních hudebníků, které web jmenuje"
-    run_by: Deeplink s.r.o.
-    kind: company
-    checked: 2026-12-27
-    yes: [free, no_account, transpose, diagrams, songbook, print]
+    claims:
+      songs: {is: "4,610", on: 2026-12-29, why: {en: "The song list says \"Celkem 4610 pisnicek\"", cs: "Seznam písní uvádí „Celkem 4610 pisnicek“"}, link: "https://www.pisnicky.cz/songs/"}
+      run_by: {is: "Deeplink s.r.o.", on: 2026-12-29, why: {en: "The about page says the project is formally run as the company Deeplink s.r.o.", cs: "Stránka O nás uvádí, že projekt formálně vytváří firma Deeplink s.r.o."}, link: "https://www.pisnicky.cz/o-nas"}
+      kind: {is: company, on: 2026-12-29, why: {en: "The about page names the company Deeplink s.r.o.", cs: "Stránka O nás jmenuje firmu Deeplink s.r.o."}, link: "https://www.pisnicky.cz/o-nas"}
+      free: {is: yes, on: 2026-12-29, why: {en: "Two songs opened in full without paying, and the menu, registration and about pages offer no paid plan", cs: "Dvě písně se otevřely celé bez placení a menu, registrace ani stránka O nás nenabízejí placenou verzi"}, link: "https://www.pisnicky.cz/songs/detail/kde-zpivali-ptaci"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Two songs opened with full text and chords without signing in", cs: "Dvě písně se otevřely s celým textem a akordy bez přihlášení"}, link: "https://www.pisnicky.cz/songs/detail/kde-zpivali-ptaci"}
+      no_ads: {is: partly, on: 2026-12-29, why: {en: "The side menu shows an advertising banner for a wedding venue (reklamasvatby.png)", cs: "V postranním menu je reklamní banner na svatební prostor (reklamasvatby.png)"}, link: "https://www.pisnicky.cz/"}
+      code: null
+      data: null
+      licence: null
+      checked_songs: {is: no, on: 2026-12-29, why: {en: "The two song pages inspected show sharing, PDF, video, key, speed and fingerings, but no rating or check mark", cs: "Dvě prohlédnuté stránky písní mají sdílení, PDF, video, tóninu, rychlost a prstoklady, ale žádné hodnocení ani označení kontroly"}, link: "https://www.pisnicky.cz/songs/detail/kde-zpivali-ptaci"}
+      tabs: null
+      transpose: {is: yes, on: 2026-12-29, why: {en: "A song page has a key menu with all 12 keys", cs: "Stránka písně má nabídku „Tónina“ se všemi 12 tóninami"}, link: "https://www.pisnicky.cz/songs/detail/kde-zpivali-ptaci"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "A song page has a \"Prstoklady\" panel with chord fingerings", cs: "Stránka písně má panel „Prstoklady“ s hmaty akordů"}, link: "https://www.pisnicky.cz/songs/detail/kde-zpivali-ptaci"}
+      names: {is: yes, on: 2026-12-29, why: {en: "A web search summary of the settings page lists an option to show the chord H as B; the page itself was not opened", cs: "Shrnutí stránky Nastavení ve výsledcích vyhledávání uvádí volbu zobrazit akord H jako B; samotnou stránku jsme neotevřeli"}, link: "https://www.pisnicky.cz/nastaveni"}
+      easy: {is: no, on: 2026-12-29, why: {en: "The menu inspected has only charts, songs, artists, songbooks, chords and settings, with no list of easy songs", cs: "Prohlédnuté menu má jen žebříčky, písničky, interprety, zpěvníky, akordy a nastavení, žádný seznam lehkých písní"}, link: "https://www.pisnicky.cz/"}
+      autoscroll: {is: speed, on: 2026-12-29, why: {en: "A song page has play, pause and speed buttons, and its script scrolls the page", cs: "Stránka písně má tlačítka přehrát, pauza a rychlost a její skript posouvá stránku"}, link: "https://www.pisnicky.cz/songs/detail/kde-zpivali-ptaci"}
+      recording: {is: link, on: 2026-12-29, why: {en: "The song pages inspected only link to a YouTube video in a new tab and have no player", cs: "Prohlédnuté stránky písní jen odkazují na video na YouTube v nové kartě a přehrávač nemají"}, link: "https://www.pisnicky.cz/songs/detail/kde-zpivali-ptaci"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The songbooks page says songbooks are for signed-in users", cs: "Stránka Zpěvníky uvádí, že zpěvníky jsou pro přihlášené uživatele"}, link: "https://www.pisnicky.cz/songbooks/"}
+      live: null
+      print: {is: pdf, on: 2026-12-29, why: {en: "A song page has a PDF download, and the PDF of one song opened", cs: "Stránka písně nabízí stažení PDF a PDF jedné písně se otevřelo"}, link: "https://www.pisnicky.cz/songs/detail/kde-zpivali-ptaci"}
+      offline: null
+      contribute: {is: no, on: 2026-12-29, why: {en: "The about page says named professional musicians make the chords, and the menu has no form for sending a song", cs: "Stránka O nás uvádí, že akordy vytvářejí jmenovaní profesionální hudebníci, a v menu není formulář pro zaslání písně"}, link: "https://www.pisnicky.cz/o-nas"}
   - name: spisnickou.cz
     url: https://spisnickou.cz/
     about:
       en: "A small choice of popular songs: for beginners, children, the campfire"
       cs: "Malý výběr oblíbených písní: pro začátečníky, děti i k táboráku"
-    songs: ">100"
-    run_by: Jiří Kynčl
-    kind: individual
-    checked: 2026-12-27
-    yes: [free, no_account, transpose, diagrams, easy]
+    claims:
+      songs: {is: "100+", on: 2026-12-29, why: {en: "The home page says it has just over a hundred songs", cs: "Úvodní stránka uvádí „něco málo přes stovku skladeb“"}, link: "https://spisnickou.cz/"}
+      run_by: {is: "Jiří Kynčl", on: 2026-12-29, why: {en: "The page footer names Jiří Kynčl as the operator", cs: "Patička stránek uvádí jako provozovatele Jiřího Kynčla"}, link: "https://spisnickou.cz/"}
+      kind: {is: individual, on: 2026-12-29, why: {en: "The footer names a person with a business number as the operator, not a company", cs: "Patička uvádí jako provozovatele osobu s IČO, ne firmu"}, link: "https://spisnickou.cz/"}
+      free: {is: yes, on: 2026-12-29, why: {en: "Two songs opened in full without paying, and the menu has no paid plan", cs: "Dvě písně se otevřely celé bez placení a menu nenabízí placenou verzi"}, link: "https://spisnickou.cz/cesta"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Two songs opened in full, and the site has no sign-in link", cs: "Dvě písně se otevřely celé a web nemá odkaz na přihlášení"}, link: "https://spisnickou.cz/cesta"}
+      no_ads: {is: partly, on: 2026-12-29, why: {en: "The site script fills several places on song pages with banners for online guitar lessons (nanastroj.cz)", cs: "Skript webu vkládá na několik míst stránek písní bannery na online lekce kytary (nanastroj.cz)"}, link: "https://spisnickou.cz/cesta"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The full menu, the footer and 12 song pages were inspected and have no link to download songs as files", cs: "Prohlédli jsme celé menu, patičku a 12 stránek písní a není tam žádný odkaz na stažení písní jako souborů"}, link: "https://spisnickou.cz/"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The full menu, the footer and 12 song pages were inspected and state no licence or terms of reuse", cs: "Prohlédli jsme celé menu, patičku a 12 stránek písní a není tam žádná licence ani podmínky dalšího použití"}, link: "https://spisnickou.cz/"}
+      checked_songs: {is: no, on: 2026-12-29, why: {en: "The two song pages inspected show no rating or check mark; only the home page says the chords are correct", cs: "Dvě prohlédnuté stránky písní nemají hodnocení ani označení kontroly; jen úvodní stránka tvrdí, že akordy jsou správné"}, link: "https://spisnickou.cz/cesta"}
+      tabs: {is: no, on: 2026-12-29, why: {en: "The home page lists what every song contains: text, chords, details, transposing and videos, but no tablature", cs: "Úvodní stránka vypisuje, co každá píseň obsahuje: text, akordy, údaje, transpozici a videa, ale ne tabulatury"}, link: "https://spisnickou.cz/"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "A song page has buttons that move the chords by half a tone", cs: "Stránka písně má tlačítka, která posunou akordy o půltón"}, link: "https://spisnickou.cz/cesta"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "A song page has a \"Hmaty na kytaru\" section and can show fingerings in the text", cs: "Stránka písně má část „Hmaty na kytaru“ a umí ukázat hmaty v textu"}, link: "https://spisnickou.cz/cesta"}
+      names: {is: no, on: 2026-12-29, why: {en: "The song controls inspected are only transposing and three views: chords, fingerings, text only", cs: "Prohlédnuté ovládání písně má jen transpozici a tři zobrazení: akordy, hmaty a pouze text"}, link: "https://spisnickou.cz/cesta"}
+      easy: {is: list, on: 2026-12-29, why: {en: "The site has a list of songs for beginners", cs: "Web má seznam písniček pro začátečníky"}, link: "https://spisnickou.cz/pisnicky-pro-zacatecniky"}
+      autoscroll: {is: no, on: 2026-12-29, why: {en: "The song controls and the site script (main.js) inspected have only transposing and views, no scrolling", cs: "Prohlédnuté ovládání písně a skript webu (main.js) mají jen transpozici a zobrazení, žádné posouvání"}, link: "https://spisnickou.cz/cesta"}
+      recording: {is: player, on: 2026-12-29, why: {en: "A song page has the original as an embedded YouTube video", cs: "Stránka písně má originál jako vložené video z YouTube"}, link: "https://spisnickou.cz/cesta"}
+      songbook: {is: no, on: 2026-12-29, why: {en: "The menu and song pages inspected have no sign-in and no way to save songs", cs: "Prohlédnuté menu a stránky písní nemají přihlášení ani možnost písně ukládat"}, link: "https://spisnickou.cz/cesta"}
+      live: {is: no, on: 2026-12-29, why: {en: "The song controls inspected are only transposing and three views", cs: "Prohlédnuté ovládání písně má jen transpozici a tři zobrazení"}, link: "https://spisnickou.cz/cesta"}
+      print: {is: no, on: 2026-12-29, why: {en: "The song pages and the site script inspected have no print or PDF button", cs: "Prohlédnuté stránky písní a skript webu nemají tlačítko pro tisk ani PDF"}, link: "https://spisnickou.cz/cesta"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The menu offers no app, and the pages and the site's own scripts inspected register no service worker", cs: "Menu nenabízí aplikaci a prohlédnuté stránky ani vlastní skripty webu neregistrují service worker"}, link: "https://spisnickou.cz/"}
+      contribute: {is: no, on: 2026-12-29, why: {en: "The home page says the authors prepare the songs themselves and take only ideas by e-mail", cs: "Úvodní stránka uvádí, že písně připravují autoři osobně a e-mailem přijímají jen nápady"}, link: "https://spisnickou.cz/"}
   - name: hudba.zoznam.sk
     url: https://hudba.zoznam.sk/akordy/
     about:
       en: "Slovak and foreign songs, folk songs and carols, in a music magazine; in Slovak"
       cs: "Slovenské i zahraniční písně, lidové písně a koledy v hudebním magazínu; slovensky"
-    run_by: MADWIRE, s. r. o.
-    kind: company
-    checked: 2026-12-27
-    yes: [free, no_account, tabs, transpose, print]
-    no: [no_ads]
+    claims:
+      songs: {is: "24,812", on: 2026-12-29, why: {en: "The list of all chords has 248 full pages of 100 songs and 12 on page 249; the site itself gives no total", cs: "Seznam všech akordů má 248 plných stránek po 100 písních a 12 písní na stránce 249; web sám celkový počet neuvádí"}, link: "https://hudba.zoznam.sk/akordy/vsetky/?stranka=249"}
+      run_by: {is: "MADWIRE, s.r.o.", on: 2026-12-29, why: {en: "The site rules name Madwire, s.r.o. as the operator", cs: "Pravidla webu uvádějí jako provozovatele společnost Madwire, s.r.o."}, link: "https://cdn-hudba.zoznam.sk/static/4/pravidla_hudba.sk.pdf"}
+      kind: {is: company, on: 2026-12-29, why: {en: "The site rules name a limited company from the business register", cs: "Pravidla webu uvádějí společnost s ručením omezeným z obchodního rejstříku"}, link: "https://cdn-hudba.zoznam.sk/static/4/pravidla_hudba.sk.pdf"}
+      free: {is: yes, on: 2026-12-29, why: {en: "The site rules say the services are free, and two songs opened without paying", cs: "Pravidla webu uvádějí, že služby jsou zdarma, a dvě písně se otevřely bez placení"}, link: "https://cdn-hudba.zoznam.sk/static/4/pravidla_hudba.sk.pdf"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "Two chord pages opened without signing in, and the rules say registration is optional", cs: "Dvě stránky s akordy se otevřely bez přihlášení a podle pravidel není registrace povinná"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      no_ads: {is: no, on: 2026-12-29, why: {en: "The pages load Google ad scripts and have advert boxes, and the rules say adverts are shown", cs: "Stránky načítají reklamní skripty Googlu a mají reklamní boxy a pravidla uvádějí, že se reklama zobrazuje"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The menu, the footer, the site rules and 15 song pages were inspected and offer no download of songs as files", cs: "Prohlédli jsme menu, patičku, pravidla webu a 15 stránek písní a stažení písní jako souborů tam není"}, link: "https://hudba.zoznam.sk/akordy/"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The site rules and the footer were inspected: the services are free to use, but no licence to reuse the songs is given", cs: "Prohlédli jsme pravidla webu a patičku: služby jsou zdarma, ale licence k dalšímu použití písní tam není"}, link: "https://cdn-hudba.zoznam.sk/static/4/pravidla_hudba.sk.pdf"}
+      checked_songs: {is: no, on: 2026-12-29, why: {en: "The two chord pages inspected have only transposing, chord fingerings, a video and print, with no rating or check mark", cs: "Dvě prohlédnuté stránky s akordy mají jen transpozici, hmaty, video a tisk, žádné hodnocení ani označení kontroly"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The page of Come As You Are by Nirvana has lines of guitar tablature with fret numbers", cs: "Stránka písně Come As You Are od skupiny Nirvana má řádky kytarové tabulatury s čísly pražců"}, link: "https://hudba.zoznam.sk/nirvana/piesen/come-as-you-are/akordy/"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "A chord page has steps from -2 to +2 and a row of 12 keys", cs: "Stránka s akordy má kroky od -2 do +2 a řadu 12 tónin"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "A chord page has a guitar fingering panel and loads a script with chord fingerings", cs: "Stránka s akordy má panel s hmaty pro kytaru a načítá skript s hmaty akordů"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      names: {is: no, on: 2026-12-29, why: {en: "The controls on the two chord pages inspected are only transposing, key, instrument and print", cs: "Ovládání dvou prohlédnutých stránek s akordy má jen transpozici, tóninu, nástroj a tisk"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      easy: {is: no, on: 2026-12-29, why: {en: "The chords section inspected offers the alphabet, new, popular and six themes, none for easy songs", cs: "Prohlédnutá sekce akordů nabízí abecedu, nejnovější, nejpopulárnější a šest témat, žádné pro lehké písně"}, link: "https://hudba.zoznam.sk/akordy/"}
+      autoscroll: {is: no, on: 2026-12-29, why: {en: "The controls on the two chord pages inspected are only transposing, key, instrument and print", cs: "Ovládání dvou prohlédnutých stránek s akordy má jen transpozici, tóninu, nástroj a tisk"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      recording: {is: player, on: 2026-12-29, why: {en: "A chord page has the song as an embedded YouTube video", cs: "Stránka s akordy má píseň jako vložené video z YouTube"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      songbook: {is: no, on: 2026-12-29, why: {en: "The header, the menu and 15 song pages were inspected and have no sign-in and no button to save a song", cs: "Prohlédli jsme záhlaví, menu a 15 stránek písní a není tam přihlášení ani tlačítko pro uložení písně"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      live: {is: no, on: 2026-12-29, why: {en: "The controls on the two chord pages inspected are only transposing, key, instrument and print", cs: "Ovládání dvou prohlédnutých stránek s akordy má jen transpozici, tóninu, nástroj a tisk"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      print: {is: print, on: 2026-12-29, why: {en: "A chord page has a \"Vytlačiť\" button that opens printing", cs: "Stránka s akordy má tlačítko „Vytlačiť“, které otevře tisk"}, link: "https://hudba.zoznam.sk/elan/piesen/voda-co-ma-drzi-nad-vodou/akordy/"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The menu and footer offer no app, and the pages and the site's own scripts inspected register no service worker", cs: "Menu ani patička nenabízejí aplikaci a prohlédnuté stránky ani vlastní skripty webu neregistrují service worker"}, link: "https://hudba.zoznam.sk/akordy/"}
+      contribute: null
   - name: pesnicky.orava.sk
     url: https://pesnicky.orava.sk/
     about:
       en: "Slovak, Moravian and Czech folk songs, mostly as sheet music; in Slovak"
       cs: "Slovenské, moravské a české lidové písně, většinou jako noty; slovensky"
-    songs: {en: thousands, cs: tisíce}
-    checked: 2026-12-27
-    yes: [free, no_account, print]
-    no: [licence]
+    claims:
+      songs: {is: "13,585", on: 2026-12-29, why: {en: "The full song list says it shows 13585 songs", cs: "Úplný seznam uvádí, že je v něm 13585 písní"}, link: "https://pesnicky.orava.sk/noty?view=songs&filter_no=0&start=13550"}
+      run_by: {is: "Miroslav Jurči", on: 2026-12-29, why: {en: "The about page names Miroslav Jurči as the operator", cs: "Stránka O stránkach uvádí, že web provozuje Miroslav Jurči"}, link: "https://pesnicky.orava.sk/rozne/o-strankach"}
+      kind: {is: individual, on: 2026-12-29, why: {en: "The about page names a person, not a company, as the operator", cs: "Stránka O stránkach uvádí jako provozovatele osobu, ne firmu"}, link: "https://pesnicky.orava.sk/rozne/o-strankach"}
+      free: {is: yes, on: 2026-12-29, why: {en: "The Polish welcome page says there are no fees", cs: "Polská uvítací stránka uvádí, že se nic neplatí"}, link: "https://pesnicky.orava.sk/home/witajcie"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "The FAQ says there is no registration and no content only for registered visitors", cs: "FAQ uvádí, že registrace není a žádný obsah není jen pro registrované"}, link: "https://pesnicky.orava.sk/faq"}
+      no_ads: {is: partly, on: 2026-12-29, why: {en: "The pages have a banner of the web host that sponsors the site, and no ad network was found on about 25 of them", cs: "Na stránkách je banner webhostingu, který web sponzoruje, a asi na 25 z nich žádná reklamní síť není"}, link: "https://pesnicky.orava.sk/"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The page of songbooks to download was inspected: it has single collections, not all 13,585 songs", cs: "Prohlédli jsme stránku se zpěvníky ke stažení: jsou tam jednotlivé sbírky, ne všech 13 585 písní"}, link: "https://pesnicky.orava.sk/rozne/spevniky-v-pdf"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The copyright page allows printing for own use and asks for written consent for any other use", cs: "Stránka Copyright dovoluje tisk pro vlastní potřebu a k jinému využití žádá písemný souhlas"}, link: "https://pesnicky.orava.sk/rozne/copyright"}
+      checked_songs: {is: no, on: 2026-12-29, why: {en: "The song pages inspected show text, attachments and categories, but no rating or check mark", cs: "Prohlédnuté stránky písní mají text, přílohy a kategorie, ale žádné hodnocení ani označení kontroly"}, link: "https://pesnicky.orava.sk/component/mjoosic/?view=song&id=19711:medzi-troma-sliacami"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The song filter has button accordion tablature and lists 130 songs with it", cs: "Filtr písní má tabulkový zápis pro heligonku a vypíše s ním 130 písní"}, link: "https://pesnicky.orava.sk/noty?view=songs&cats%5B265%5D=1"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "The Polish welcome page says the sheet music can be played, transposed, downloaded and printed", cs: "Polská uvítací stránka uvádí, že noty jde přehrát, transponovat, stáhnout a vytisknout"}, link: "https://pesnicky.orava.sk/home/witajcie"}
+      diagrams: {is: no, on: 2026-12-29, why: {en: "The song pages inspected show text, attachments and categories, with no chord fingerings", cs: "Prohlédnuté stránky písní mají text, přílohy a kategorie, žádné hmaty akordů"}, link: "https://pesnicky.orava.sk/component/mjoosic/?view=song&id=19711:medzi-troma-sliacami"}
+      names: {is: no, on: 2026-12-29, why: {en: "The song pages inspected show text, attachments and categories, with no switch of chord names", cs: "Prohlédnuté stránky písní mají text, přílohy a kategorie, žádný přepínač názvů akordů"}, link: "https://pesnicky.orava.sk/component/mjoosic/?view=song&id=19711:medzi-troma-sliacami"}
+      easy: {is: levels, on: 2026-12-29, why: {en: "The song filter has three difficulty levels, and level 1 lists songs", cs: "Filtr písní má tři stupně obtížnosti a stupeň 1 vypíše písně"}, link: "https://pesnicky.orava.sk/noty?view=songs&cats%5B63%5D=1"}
+      autoscroll: null
+      recording: {is: player, on: 2026-12-29, why: {en: "A song page has an audio player with an MP3 under the text, and the MP3 filter lists 218 songs", cs: "Stránka písně má pod textem přehrávač s MP3 a filtr MP3 vypíše 218 písní"}, link: "https://pesnicky.orava.sk/noty?view=song&id=3849"}
+      songbook: {is: no, on: 2026-12-29, why: {en: "The FAQ says there is no registration, and the song pages inspected have no way to save songs", cs: "FAQ uvádí, že registrace není, a prohlédnuté stránky písní nemají možnost písně ukládat"}, link: "https://pesnicky.orava.sk/faq"}
+      live: {is: no, on: 2026-12-29, why: {en: "The full menu, the FAQ and four song pages were inspected and have no sharing of the open song to other screens", cs: "Prohlédli jsme celé menu, FAQ a čtyři stránky písní a sdílení otevřené písně na jiné obrazovky tam není"}, link: "https://pesnicky.orava.sk/faq"}
+      print: {is: pdf, on: 2026-12-29, why: {en: "The FAQ says sheet music can be opened as a PDF and printed", cs: "FAQ uvádí, že notový zápis jde otevřít jako PDF a vytisknout"}, link: "https://pesnicky.orava.sk/faq"}
+      offline: {is: no, on: 2026-12-29, why: {en: "The menu and the FAQ offer no app, and the pages and the site's own scripts inspected register no service worker", cs: "Menu ani FAQ nenabízejí aplikaci a prohlédnuté stránky ani vlastní skripty webu neregistrují service worker"}, link: "https://pesnicky.orava.sk/faq"}
+      contribute: {is: message, on: 2026-12-29, why: {en: "The help page asks visitors to send texts and sheet music of folk songs", cs: "Stránka Vaša pomoc žádá návštěvníky o zaslání textů a not lidových písní"}, link: "https://pesnicky.orava.sk/rozne/vasa-pomoc"}
   - name: ultimate-guitar.com
     url: https://www.ultimate-guitar.com/
     about:
       en: "The largest source of the English songs here; transposing, autoscroll and the official tabs need the paid plan"
       cs: "Největší zdroj zdejších anglických písní; transpozice, posouvání a oficiální taby jsou v placené verzi"
-    songs: "800,000"
-    run_by: Ultimate Guitar
-    kind: company
-    checked: 2026-12-27
-    yes: [checked_songs, tabs, transpose, diagrams, autoscroll, recording, songbook, offline, contribute]
-    no: [free, licence]
+    claims:
+      songs: {is: "1M+", on: 2026-12-29, why: {en: "The home page says \"1M+ songs catalog\"", cs: "Úvodní stránka uvádí „1M+ songs catalog“, tedy přes milion písní"}, link: "https://www.ultimate-guitar.com/"}
+      run_by: {is: "Ultimate Guitar USA LLC", on: 2026-12-29, why: {en: "The terms of service are an agreement with Ultimate Guitar USA LLC", cs: "Podmínky služby jsou smlouvou s Ultimate Guitar USA LLC"}, link: "https://www.ultimate-guitar.com/about/tos.htm"}
+      kind: {is: company, on: 2026-12-29, why: {en: "The terms of service name the company Ultimate Guitar USA LLC", cs: "Podmínky služby jmenují společnost Ultimate Guitar USA LLC"}, link: "https://www.ultimate-guitar.com/about/tos.htm"}
+      free: {is: partly, on: 2026-12-29, why: {en: "The help page lists access to the official tabs as part of the paid Pro plan", cs: "Nápověda uvádí přístup k oficiálním tabům jako součást placené verze Pro"}, link: "https://help.ultimate-guitar.com/en/articles/6741560-what-is-ultimate-guitar-pro-subscription"}
+      no_account: {is: yes, on: 2026-12-29, why: {en: "A page opened without signing in had the chords and text of the song in its data", cs: "Stránka otevřená bez přihlášení měla v datech akordy i text písně"}, link: "https://tabs.ultimate-guitar.com/tab/oasis/wonderwall-chords-27596"}
+      no_ads: {is: no, on: 2026-12-29, why: {en: "A song page has a list of advert places in its data, and the help has a page about too many ads", cs: "Stránka písně má v datech seznam reklamních ploch a nápověda má stránku o množství reklam"}, link: "https://help.ultimate-guitar.com/en/articles/6735627-website-why-am-i-seeing-so-many-ads"}
+      code: null
+      data: {is: no, on: 2026-12-29, why: {en: "The terms forbid copying or extracting tabs, chords and lyrics by automatic or manual means", cs: "Podmínky zakazují kopírovat nebo získávat taby, akordy a texty automaticky i ručně"}, link: "https://www.ultimate-guitar.com/about/tos.htm"}
+      licence: {is: no, on: 2026-12-29, why: {en: "The terms allow only personal, non-commercial use and forbid copying and redistribution", cs: "Podmínky dovolují jen osobní nekomerční použití a zakazují kopírování a další šíření"}, link: "https://www.ultimate-guitar.com/about/tos.htm"}
+      checked_songs: {is: votes, on: 2026-12-29, why: {en: "The data of a song page has a user rating of 4.81 from 11,662 votes", cs: "Data stránky písně obsahují hodnocení uživatelů 4,81 z 11 662 hlasů"}, link: "https://tabs.ultimate-guitar.com/tab/oasis/wonderwall-chords-27596"}
+      tabs: {is: yes, on: 2026-12-29, why: {en: "The catalogue filter counts 367,895 guitar tabs", cs: "Filtr katalogu uvádí 367 895 kytarových tabulatur"}, link: "https://www.ultimate-guitar.com/explore"}
+      transpose: {is: yes, on: 2026-12-29, why: {en: "The help page lists transposing any song in the paid Pro plan", cs: "Nápověda uvádí transpozici libovolné písně v placené verzi Pro"}, link: "https://help.ultimate-guitar.com/en/articles/6741560-what-is-ultimate-guitar-pro-subscription"}
+      diagrams: {is: yes, on: 2026-12-29, why: {en: "The help page on printing offers to include chord diagrams", cs: "Nápověda k tisku nabízí přidání diagramů akordů"}, link: "https://help.ultimate-guitar.com/en/articles/6735529-website-how-to-download-and-print-tabs"}
+      names: null
+      easy: {is: levels, on: 2026-12-29, why: {en: "The catalogue filter has the levels Absolute Beginner and Beginner", cs: "Filtr katalogu má úrovně Absolute Beginner a Beginner"}, link: "https://www.ultimate-guitar.com/explore"}
+      autoscroll: {is: speed, on: 2026-12-29, why: {en: "The help page lists auto-scroll in the paid Pro plan", cs: "Nápověda uvádí automatické posouvání v placené verzi Pro"}, link: "https://help.ultimate-guitar.com/en/articles/6741560-what-is-ultimate-guitar-pro-subscription"}
+      recording: {is: player, on: 2026-12-29, why: {en: "The about page says official tabs have backing tracks recorded by musicians", cs: "Stránka About uvádí, že oficiální taby mají doprovodné nahrávky od hudebníků"}, link: "https://www.ultimate-guitar.com/about/"}
+      songbook: {is: yes, on: 2026-12-29, why: {en: "The help says favourites and playlists are kept in the user account", cs: "Nápověda uvádí, že oblíbené písně a playlisty se ukládají k účtu uživatele"}, link: "https://help.ultimate-guitar.com/en/articles/6735587-website-how-does-ultimate-guitar-store-and-retrieve-your-favorites"}
+      live: null
+      print: {is: pdf, on: 2026-12-29, why: {en: "The help describes printing and PDF download in the paid Pro plan", cs: "Nápověda popisuje tisk a stažení PDF v placené verzi Pro"}, link: "https://help.ultimate-guitar.com/en/articles/6735529-website-how-to-download-and-print-tabs"}
+      offline: {is: saved, on: 2026-12-29, why: {en: "The help says favourites open in the mobile app without internet", cs: "Nápověda uvádí, že oblíbené písně jdou v mobilní aplikaci otevřít bez internetu"}, link: "https://help.ultimate-guitar.com/en/articles/7936845-mobile-how-to-access-favorites-offline"}
+      contribute: {is: form, on: 2026-12-29, why: {en: "The help describes how to submit a tab, which moderators then approve", cs: "Nápověda popisuje, jak poslat tab, který pak schválí moderátoři"}, link: "https://help.ultimate-guitar.com/en/articles/6748994-website-how-to-create-and-submit-your-tabs"}

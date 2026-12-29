@@ -1,0 +1,402 @@
+# How complete the songs of the websites are: random songs of each, checked for what you need to play
+# a song you know a little. Shown at docs/other_sites.html; scripts/other_sites.py works out the grades.
+# Every check of a song is one of:
+#   yes, partly, no: whether the page has it
+#   first: only for chords; every different part has them, but later verses are bare text
+#   said: it is missing or unsure, and the page says so
+#   na: it does not apply to the song
+# worse: how much each value adds to the grade, which starts at 1 and ends at 4.5; checks without it are only shown.
+# A song without any chords gets 5. A song that says its chords, their place or its structure are unfinished gets 2 at best.
+#   1 complete, sections nicely shown; missing timing is fine
+#   2 good chords, but not above every verse, or not so nicely shown
+#   3 chords are there, but unformatted or with more things missing
+#   4 quite unclear
+#   5 no chords
+# Whether the chords are right is not checked by ear.
+checks:
+  chords:
+    worse: {first: 1, partly: 1.5, said: 1}
+    name: {en: "Chords for every part", cs: "Akordy ke všem částem"}
+    about: {en: "every sung part has its chords or clearly repeats another part", cs: "každá zpívaná část má akordy nebo jasně opakuje jinou"}
+  placement:
+    worse: {partly: 0.5, said: 0.5, no: 1.5}
+    name: {en: "Chords in place", cs: "Akordy na svém místě"}
+    about: {en: "chords stand at the syllable where they change", cs: "akordy stojí u slabiky, na které se mění"}
+  structure:
+    worse: {partly: 0.5, said: 0.5, no: 2}
+    name: {en: "Structure", cs: "Stavba"}
+    about: {en: "verses, choruses, their order and repeats are clear", cs: "sloky, refrény, jejich pořadí a opakování jsou jasné"}
+  instrumental:
+    name: {en: "Without singing", cs: "Beze zpěvu"}
+    about: {en: "the intro, breaks and ending are written down; does not change the grade", cs: "předehra, mezihry a závěr jsou zapsané; známku nemění"}
+  key:
+    name: {en: "Key or capo", cs: "Tónina nebo kapodastr"}
+    about: {en: "says the key or the capo that matches the recording; does not change the grade", cs: "uvádí tóninu nebo kapodastr podle nahrávky; známku nemění"}
+  rhythm:
+    name: {en: "Rhythm", cs: "Rytmus"}
+    about: {en: "says how long chords last, the time signature, tempo or strumming; does not change the grade", cs: "uvádí délku akordů, takt, tempo nebo rytmus hraní; známku nemění"}
+
+# one entry for each website of other_sites.yaml; null until its songs are graded
+#   on: the day of the check; how: how the songs were picked
+#   songs: {name, link, checks: {...}, note: {en, cs}}; the note says what is missing
+sites:
+  Ešus:
+    on: 2026-12-29
+    how: {en: "10 of the 144 Czech and English songs outside the lesser known ones, picked at random, unfinished ones too; graded by the same rules, but on our own website", cs: "10 ze 144 českých a anglických písní mimo méně známé, vybraných náhodně, i nedokončených; podle stejných pravidel, ale na vlastním webu"}
+    songs:
+      - name: "Michal Tučný - Všichni jsou už v Mexiku"
+        link: "https://vaclavblazej.github.io/esus/czech/Michal%20Tu%C4%8Dn%C3%BD%20-%20V%C5%A1ichni%20jsou%20u%C5%BE%20v%20Mexiku.html"
+        checks: {chords: said, placement: yes, structure: yes, instrumental: no, key: yes, rhythm: yes}
+        note: {en: "Verses 2 to 4 have no chords and Info says so; nothing about the intro", cs: "Sloky 2 až 4 nemají akordy a Info to uvádí; o předehře tu nic není"}
+      - name: "Wabi Daněk - Hudsonský Šífy"
+        link: "https://vaclavblazej.github.io/esus/czech/Wabi%20Dan%C4%9Bk%20-%20Hudsonsk%C3%BD%20%C5%A0%C3%ADfy.html"
+        checks: {chords: yes, placement: said, structure: yes, instrumental: no, key: yes, rhythm: said}
+        note: {en: "Chords of later verses were copied from the first and a note says to check them; nothing about the intro", cs: "Akordy dalších slok jsou zkopírované z první a poznámka vyzývá k ověření; o předehře tu nic není"}
+      - name: "Karel Plíhal - Ráda se miluje"
+        link: "https://vaclavblazej.github.io/esus/czech/Karel%20Pl%C3%ADhal%20-%20R%C3%A1da%20se%20miluje.html"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: yes, rhythm: yes}
+        note: {en: "Complete with a checked capo, only the intro is not mentioned", cs: "Úplná a s ověřeným kapodastrem, jen předehra není zmíněná"}
+      - name: "Jim Croce - Time in a bottle"
+        link: "https://vaclavblazej.github.io/esus/extras-english/Jim%20Croce%20-%20Time%20in%20a%20bottle.html"
+        checks: {chords: said, placement: no, structure: yes, instrumental: yes, key: said, rhythm: said}
+        note: {en: "Tablature instead of chords; Info lists the missing chords, key and tempo", cs: "Místo akordů má tabulaturu; Info vypisuje chybějící akordy, tóninu a tempo"}
+      - name: "Katapult - Hlupák váhá"
+        link: "https://vaclavblazej.github.io/esus/czech/Katapult%20-%20Hlup%C3%A1k%20v%C3%A1h%C3%A1.html"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: yes, key: yes, rhythm: yes}
+        note: {en: "Everything is there, also the chords of the intro and solos", cs: "Je tu vše, i akordy předehry a sól"}
+      - name: "Transistor - The Spine"
+        link: "https://vaclavblazej.github.io/esus/extras-english/Transistor%20-%20The%20Spine.html"
+        checks: {chords: said, placement: no, structure: yes, instrumental: partly, key: yes, rhythm: said}
+        note: {en: "Chords are only listed by part, not above the text; Info says they are missing there", cs: "Akordy jsou jen vypsané podle částí, ne nad textem; Info uvádí, že tam chybí"}
+      - name: "Jiří Schelinger - Jahody mražený"
+        link: "https://vaclavblazej.github.io/esus/czech/Ji%C5%99%C3%AD%20Schelinger%20-%20Jahody%20mra%C5%BEen%C3%BD.html"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: yes, rhythm: said}
+        note: {en: "Chords for every line; nothing about the intro, and Info lists the missing tempo", cs: "Akordy ke každému řádku; o předehře tu nic není a Info vypisuje chybějící tempo"}
+      - name: "Buty - Tata"
+        link: "https://vaclavblazej.github.io/esus/czech/Buty%20-%20Tata.html"
+        checks: {chords: yes, placement: partly, structure: yes, instrumental: yes, key: yes, rhythm: yes}
+        note: {en: "Most verses have the chords only beside their name; a note gives the original key", cs: "Většina slok má akordy jen vedle názvu; poznámka uvádí původní tóninu"}
+      - name: "R.E.M. - Losing My Religion"
+        link: "https://vaclavblazej.github.io/esus/english/R.E.M.%20-%20Losing%20My%20Religion.html"
+        checks: {chords: yes, placement: partly, structure: yes, instrumental: yes, key: yes, rhythm: yes}
+        note: {en: "Verses have the chords only beside their name, one bar to a line of text", cs: "Sloky mají akordy jen vedle názvu, jeden takt na řádek textu"}
+      - name: "Kansas - Dust in the Wind"
+        link: "https://vaclavblazej.github.io/esus/english/Kansas%20-%20Dust%20in%20the%20Wind.html"
+        checks: {chords: said, placement: no, structure: yes, instrumental: yes, key: said, rhythm: said}
+        note: {en: "Tablature instead of chords above the text; Info lists the missing chords, key and tempo", cs: "Místo akordů nad textem má tabulaturu; Info vypisuje chybějící akordy, tóninu a tempo"}
+  pisnicky-akordy.cz: null
+  supermusic.cz: null
+  velkyzpevnik.cz:
+    on: 2026-12-29
+    how: {en: "The first 10 songs with chords among random picks by a script from the 18,660 song addresses in the site's sitemap; 3 of the 15 opened pages (20%) had no chords", cs: "Prvních 10 písní s akordy z náhodného výběru skriptem z 18 660 adres písní v mapě webu; 3 z 15 otevřených stránek (20 %) akordy neměly"}
+    songs:
+      - name: "Karel Hynek - Čekání na zázrak"
+        link: "https://www.velkyzpevnik.cz/karel-hynek/cekani-na-zazrak"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Chords run through all the verses, written inside the text; no intro or rhythm", cs: "Akordy jsou u všech slok, psané přímo v textu; chybí předehra i rytmus"}
+      - name: "Hudba Praha - Uprchlík"
+        link: "https://www.velkyzpevnik.cz/hudba-praha/uprchlik"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: yes, key: partly, rhythm: no}
+        note: {en: "The second verse is bare text; a line of chords closes the song", cs: "Druhá sloka je bez akordů; píseň uzavírá řádek akordů"}
+      - name: "Slunovrat - Na vandru"
+        link: "https://www.velkyzpevnik.cz/slunovrat/na-vandru"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: yes, key: yes, rhythm: no}
+        note: {en: "Chords for everything, also the intro, break and ending; only the rhythm is missing", cs: "Akordy jsou ke všemu, i k předehře, mezihře a dohře; chybí jen rytmus"}
+      - name: "Pavlů Hynek - Pravdě do očí"
+        link: "https://www.velkyzpevnik.cz/hynek-pavlu/pravde-do-oci"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: yes, key: yes, rhythm: no}
+        note: {en: "Gives the capo and opening chords, but the second verse is bare text", cs: "Uvádí kapodastr a úvodní akordy, ale druhá sloka je bez akordů"}
+      - name: "Zdeněk13 - Tramp samotář"
+        link: "https://www.velkyzpevnik.cz/zdenek13/tramp-samotar"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Verses 2 to 4 are bare text; no intro or rhythm", cs: "Sloky 2 až 4 jsou bez akordů; chybí předehra i rytmus"}
+      - name: "Trempská - Patrick a koleje"
+        link: "https://www.velkyzpevnik.cz/trempska/patrick-a-koleje"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Only the first verse and the chorus have chords; no intro or rhythm", cs: "Akordy má jen první sloka a refrén; chybí předehra i rytmus"}
+      - name: "Svou cestou - Domov"
+        link: "https://www.velkyzpevnik.cz/svou-cestou/domov"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: yes, key: yes, rhythm: no}
+        note: {en: "Has the capo and the intro, but the second verse is bare text", cs: "Má kapodastr i předehru, ale druhá sloka je bez akordů"}
+      - name: "Hluboké nedorozumění - Tichá"
+        link: "https://www.velkyzpevnik.cz/hluboke-nedorozumeni/ticha"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "The first verse and the chorus have chords, the other two verses are bare text; no intro or rhythm", cs: "Akordy má první sloka a refrén, další dvě sloky jsou bez nich; chybí předehra i rytmus"}
+      - name: "Brutus - Znáš tu dívku tam?"
+        link: "https://www.velkyzpevnik.cz/brutus/znas-tu-divku-tam"
+        checks: {chords: first, placement: yes, structure: partly, instrumental: yes, key: partly, rhythm: no}
+        note: {en: "Has the chords of the opening riff, but the second and third verse are bare text and no part is labelled", cs: "Má akordy úvodního riffu, ale druhá a třetí sloka jsou bez akordů a části nejsou označené"}
+      - name: "Cihelna & spol. - Mariáš blues"
+        link: "https://www.velkyzpevnik.cz/cihelna-spol/marias-blues"
+        checks: {chords: first, placement: yes, structure: partly, instrumental: no, key: yes, rhythm: no}
+        note: {en: "Gives the capo and drop D tuning, but only the first of five verses has chords", cs: "Uvádí kapodastr a ladění drop D, ale akordy má jen první z pěti slok"}
+  akordy.kytary.cz: null
+  zpevnik.wz.cz:
+    on: 2026-12-29
+    how: {en: "The first 10 songs with chords among random songs, one from each of 87 artist pages drawn at random by a script from 6,324; 76 of the 87 opened songs (87%) had no chords", cs: "Prvních 10 písní s akordy z náhodných písní, po jedné z 87 stránek interpretů vylosovaných skriptem z 6 324; 76 z 87 otevřených písní (87 %) akordy nemělo"}
+    songs:
+      - name: "Šakali - Nalej nám"
+        link: "https://zpevnik.wz.cz/?id=13906"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: yes, key: yes, rhythm: no}
+        note: {en: "Has the capo and the intro, but verses 2 and 3 are bare text", cs: "Má kapodastr i předehru, ale sloky 2 a 3 jsou bez akordů"}
+      - name: "Vlastní tvorba - Ospalé království"
+        link: "https://zpevnik.wz.cz/?id=25156"
+        checks: {chords: first, placement: partly, structure: partly, instrumental: no, key: no, rhythm: no}
+        note: {en: "One line of chords for the whole verse, and no part is labelled", cs: "Jeden řádek akordů na celou sloku a části nejsou označené"}
+      - name: "Bob a Bobci - Ve vzduchoprázdnu"
+        link: "https://zpevnik.wz.cz/?id=26271"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first verse and the chorus have chords; no intro, key or rhythm", cs: "Akordy má jen první sloka a refrén; chybí předehra, tónina i rytmus"}
+      - name: "Pavel Jim Macháček - Autobus 142"
+        link: "https://zpevnik.wz.cz/?id=32009"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "The first verse and the chorus have chords, the later verses are bare text", cs: "Akordy má první sloka a refrén, další sloky jsou bez nich"}
+      - name: "Michal Samir - Sčítací blues"
+        link: "https://zpevnik.wz.cz/?id=29393"
+        checks: {chords: first, placement: partly, structure: partly, instrumental: partly, key: no, rhythm: no}
+        note: {en: "One line of chords for the whole song; the fading ending is only named", cs: "Jeden řádek akordů na celou píseň; závěr do ztracena je jen zmíněný"}
+      - name: "Mirek Filsak - Padesát"
+        link: "https://zpevnik.wz.cz/?id=25556"
+        checks: {chords: yes, placement: partly, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Every part has chords, but some are visibly shifted from the text", cs: "Akordy mají všechny části, některé jsou ale vůči textu zjevně posunuté"}
+      - name: "Nadoraz - Pivní hlad"
+        link: "https://zpevnik.wz.cz/?id=47549"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: yes, key: no, rhythm: no}
+        note: {en: "Has the chords of the intro, but verses 2 and 3 are bare text", cs: "Má akordy předehry, ale sloky 2 a 3 jsou bez akordů"}
+      - name: "Petr Kůs - Jedinej jsem"
+        link: "https://zpevnik.wz.cz/?id=31232"
+        checks: {chords: first, placement: yes, structure: partly, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first of three verses has chords, and no part is labelled", cs: "Akordy má jen první ze tří slok a části nejsou označené"}
+      - name: "Nick Cave a Kylie Minogue - Říkaj mi divoká růže"
+        link: "https://zpevnik.wz.cz/?id=24030"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "The chorus and the first verse have chords, the other verses are bare text; it says who sings what", cs: "Akordy má refrén a první sloka, další sloky jsou bez nich; je uvedeno, kdo co zpívá"}
+      - name: "Miky Klobouk - Pohádka"
+        link: "https://zpevnik.wz.cz/?id=24625"
+        checks: {chords: first, placement: yes, structure: partly, instrumental: no, key: no, rhythm: no}
+        note: {en: "The middle verse is bare text, and no part is labelled", cs: "Prostřední sloka je bez akordů a části nejsou označené"}
+  akordy.net:
+    on: 2026-12-29
+    how: {en: "10 picked at random from 63 songs marked as having chords; the 63 are all such songs of 36 random artists from four random letters (F, H, L, W), 11 of whom had any", cs: "10 náhodně vybraných z 63 písní označených „S akordy“; těch 63 jsou všechny takové písně 36 náhodných autorů ze čtyř náhodných písmen (F, H, L, W), z nichž je mělo 11"}
+    songs:
+      - name: "Havana - Tak se mi zdá"
+        link: "https://akordy.net/havana/11590-tak-se-mi-zda"
+        checks: {chords: yes, placement: no, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only four chords to repeat through the whole song, none placed above the text", cs: "Jen čtyři akordy, které se opakují celou píseň, nad textem není žádný"}
+      - name: "Lenka Filipová - Už vím co se má"
+        link: "https://akordy.net/filipova-lenka/16874-uz-vim-co-se-ma"
+        checks: {chords: yes, placement: yes, structure: partly, instrumental: yes, key: no, rhythm: no}
+        note: {en: "Chords for every part and the interlude, but the parts have no labels and the last ones are shortened", cs: "Akordy má každá část i mezihra, ale části nejsou označené a poslední jsou zkrácené"}
+      - name: "Lignit - Línej"
+        link: "https://akordy.net/lignit/24843-linej"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: yes, key: yes, rhythm: no}
+        note: {en: "Chords everywhere, also for the intro, and the capo is given; only the rhythm is missing", cs: "Akordy jsou všude, i v předehře, a kapodastr je uvedený; chybí jen rytmus"}
+      - name: "Kamil Fano - Po daždi"
+        link: "https://akordy.net/fano-kamil-1/29266-po-dazdi"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first verse has chords; no key, intro or rhythm", cs: "Akordy má jen první sloka; chybí tónina, předehra i rytmus"}
+      - name: "Lojzíci - Vzpomínej"
+        link: "https://akordy.net/lojzici/2528-vzpominej"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "The second verse has no chords; no key, intro or rhythm", cs: "Druhá sloka nemá akordy; chybí tónina, předehra i rytmus"}
+      - name: "Štěpán Filčík - Po noci den"
+        link: "https://akordy.net/filcik-stepan/24729-po-noci-den"
+        checks: {chords: first, placement: yes, structure: partly, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first verse has chords, and the verses are divided just by blank lines", cs: "Akordy má jen první sloka a sloky dělí jen prázdné řádky"}
+      - name: "Kamil Fano - Tričko"
+        link: "https://akordy.net/fano-kamil-1/29263-tricko"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "The second verse has no chords; no key, intro or rhythm", cs: "Druhá sloka nemá akordy; chybí tónina, předehra i rytmus"}
+      - name: "Warren Zevon - Keep Me in Your Heart"
+        link: "https://akordy.net/warren-zevon/26394-keep-me-in-your-heart-for-a-while"
+        checks: {chords: yes, placement: yes, structure: partly, instrumental: no, key: no, rhythm: no}
+        note: {en: "Every part has chords, but the order is only hinted at by a note that something repeats", cs: "Akordy má každá část, ale pořadí naznačuje jen poznámka, že se něco opakuje"}
+      - name: "Lenka Filipová - Dobrý Bůh to ví"
+        link: "https://akordy.net/filipova-lenka/1222-dobry-buh-to-vi"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first verse and the first chorus have chords, and the last chorus has other words without them", cs: "Akordy má jen první sloka a první refrén, poslední refrén má jiný text bez akordů"}
+      - name: "Kamil Fano - Zo siedmeho poschodia"
+        link: "https://akordy.net/fano-kamil-1/29264-zo-siedmeho-poschodia"
+        checks: {chords: partly, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Verses 2 to 4 and some lines of the first verse and chorus have no chords", cs: "Sloky 2 až 4 a některé řádky první sloky a refrénu nemají akordy"}
+  brnkni.cz:
+    on: 2026-12-29
+    how: {en: "10 picked at random from the 2107 song pages in the sitemap", cs: "10 náhodně vybraných z 2107 stránek písní v mapě webu"}
+    songs:
+      - name: "Karel Plíhal - Podzimní"
+        link: "https://www.brnkni.cz/k/karel-plihal/podzimni/"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first verse has chords; the repeats of verses are written out clearly", cs: "Akordy má jen první sloka; opakování slok je vypsané jasně"}
+      - name: "Petr Muk - Bonsoir mademoiselle Paris"
+        link: "https://www.brnkni.cz/p/petr-muk/bonsoir-mademoiselle-paris/"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "The third verse has no chords; no key, intro or rhythm", cs: "Třetí sloka nemá akordy; chybí tónina, předehra i rytmus"}
+      - name: "Jaromír Nohavica - Zatímco se koupeš"
+        link: "https://www.brnkni.cz/j/jaromir-nohavica/zatimco-se-koupes/"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Verses 2 and 3 have no chords; the changed ending of the chorus has them", cs: "Sloky 2 a 3 nemají akordy; změněný konec refrénu je má"}
+      - name: "Vánoční koledy - Narodil se Kristus Pán"
+        link: "https://www.brnkni.cz/v/vanocni-koledy/narodil-se-kristus-pan/"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first verse has chords, and the chorus has a single one", cs: "Akordy má jen první sloka a refrén má jediný"}
+      - name: "Jarret - Sto kroků samoty"
+        link: "https://www.brnkni.cz/j/jarret/sto-kroku-samoty/"
+        checks: {chords: first, placement: yes, structure: partly, instrumental: no, key: no, rhythm: no}
+        note: {en: "Verses 2, 4, 5 and 6 have no chords, and the chorus is numbered like a verse", cs: "Sloky 2, 4, 5 a 6 nemají akordy a refrén je číslovaný jako sloka"}
+      - name: "Fugees - Killing Me Softly"
+        link: "https://www.brnkni.cz/f/fugees/killing-me-softly/"
+        checks: {chords: partly, placement: yes, structure: yes, instrumental: partly, key: no, rhythm: no}
+        note: {en: "The choruses and the third verse have no chords; the ending is only described as fading out", cs: "Refrény a třetí sloka nemají akordy; u závěru je jen poznámka, že píseň doznívá"}
+      - name: "Avril Lavigne - When You're Gone"
+        link: "https://www.brnkni.cz/a/avril-lavigne/when-your-gone/"
+        checks: {chords: yes, placement: yes, structure: partly, instrumental: partly, key: no, rhythm: no}
+        note: {en: "Every part has chords, but verses have no labels and it is not said where the added tablature belongs", cs: "Akordy má každá část, ale sloky nejsou označené a u přidané tabulatury chybí, kam patří"}
+      - name: "Waldemar Matuška - Honec krav"
+        link: "https://www.brnkni.cz/w/waldemar-matuska/honec-krav/"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first verse and the chorus have chords", cs: "Akordy má jen první sloka a refrén"}
+      - name: "Jaromír Nohavica - Milionář"
+        link: "https://www.brnkni.cz/j/jaromir-nohavica/milionar/"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: no, rhythm: no}
+        note: {en: "Only the first of 14 verses has chords", cs: "Akordy má jen první ze 14 slok"}
+      - name: "Britney Spears - Everytime"
+        link: "https://www.brnkni.cz/b/britney-spears/everytime/"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: yes, key: no, rhythm: no}
+        note: {en: "Chords for every part, also the intro and breaks; no key or rhythm", cs: "Akordy má každá část i předehra a mezihry; chybí tónina a rytmus"}
+  brnkani.cz: null
+  mangozpevnik.cz: null
+  kytaristka.cz:
+    on: 2026-12-29
+    how: {en: "10 picked at random from the 1051 song pages in the sitemap", cs: "10 náhodně vybraných z 1051 stránek písní v mapě webu"}
+    songs:
+      - name: "Lucie - Panic"
+        link: "https://kytaristka.cz/zpevnik/lucie/panic"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: partly}
+        note: {en: "Chords for every line and the 4/4 time; nothing about an intro or breaks", cs: "Akordy ke každému řádku a takt 4/4; o předehře ani mezihrách tu nic není"}
+      - name: "Pokáč - Lovesongy"
+        link: "https://kytaristka.cz/zpevnik/pokac/lovesongy"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: yes, key: yes, rhythm: no}
+        note: {en: "Chords for every part, the last break and the capo; no rhythm", cs: "Akordy má každá část i poslední mezihra a je tu kapodastr; chybí rytmus"}
+      - name: "Karel Gott - Stokrát chválím čas"
+        link: "https://kytaristka.cz/zpevnik/karel-gott/stokrat-chvalim-cas"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: partly}
+        note: {en: "Chords for every part and the 4/4 time; nothing about an intro", cs: "Akordy má každá část a je tu takt 4/4; o předehře tu nic není"}
+      - name: "Wabi Ryvola - Hobo"
+        link: "https://kytaristka.cz/zpevnik/wabi-ryvola/hobo"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Chords for every part; no intro, and nothing about the rhythm", cs: "Akordy má každá část; chybí předehra a o rytmu tu nic není"}
+      - name: "Karel Kryl - Děkuji"
+        link: "https://kytaristka.cz/zpevnik/karel-kryl/dekuji"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "All four verses have chords; no intro, and nothing about the rhythm", cs: "Akordy mají všechny čtyři sloky; chybí předehra a o rytmu tu nic není"}
+      - name: "Jaromír Mayer - Malý přítel z města N"
+        link: "https://kytaristka.cz/zpevnik/jaromir-mayer/maly-pritel-z-mesta-n"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Chords for every part; no intro, and nothing about the rhythm", cs: "Akordy má každá část; chybí předehra a o rytmu tu nic není"}
+      - name: "Čechomor - Vyšly ryby"
+        link: "https://kytaristka.cz/zpevnik/cechomor/vysly-ryby"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: yes}
+        note: {en: "Every verse has chords, and the text calls it a waltz to strum or pick; no intro or breaks", cs: "Akordy má každá sloka a text uvádí, že jde o valčík k hraní rytmikou nebo vybrnkávání; chybí předehra i mezihry"}
+      - name: "White Stars - Do rána toulám se"
+        link: "https://kytaristka.cz/zpevnik/white-stars/do-rana-toulam-se"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Chords for every part; no intro, and nothing about the rhythm", cs: "Akordy má každá část; chybí předehra a o rytmu tu nic není"}
+      - name: "Kabát - Žízeň"
+        link: "https://kytaristka.cz/zpevnik/kabat/zizen"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: yes, key: partly, rhythm: partly}
+        note: {en: "Chords for every part, also the intro and solos, and the 4/4 time", cs: "Akordy má každá část i předehra a sóla a je tu takt 4/4"}
+      - name: "Divokej Bill - Juarez"
+        link: "https://kytaristka.cz/zpevnik/divokej-bill/juarez"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: yes, rhythm: partly}
+        note: {en: "Chords for every part, the capo and the 4/4 time; nothing about an intro", cs: "Akordy má každá část, je tu kapodastr a takt 4/4; o předehře tu nic není"}
+  pisnicky.cz: null
+  spisnickou.cz:
+    on: 2026-12-29
+    how: {en: "10 of the 163 songs in the site's full list by name, picked at random by a script", cs: "10 ze 163 písní z úplného seznamu webu podle názvu, vybraných náhodně skriptem"}
+    songs:
+      - name: "Já mám koně"
+        link: "https://spisnickou.cz/ja-mam-kone"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: yes, rhythm: yes}
+        note: {en: "Chords in every verse, with tempo and original key; nothing about an intro or ending", cs: "Akordy v každé sloce, uvedené tempo i původní tónina; o předehře ani závěru tu nic není"}
+      - name: "Brontosauři - Na kameni kámen"
+        link: "https://spisnickou.cz/na-kameni-kamen"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: no, rhythm: yes}
+        note: {en: "Chords for all verses and the chorus, with tempo and picking advice; no key and no intro", cs: "Akordy ke všem slokám i refrénu, tempo a rada k vybrnkávání; chybí tónina a předehra"}
+      - name: "Johnny Cash - Hurt"
+        link: "https://spisnickou.cz/hurt"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: no, rhythm: partly}
+        note: {en: "Chords for every part; tempo but no strumming, no key and no intro", cs: "Akordy ke všem částem; tempo je uvedené, ale chybí rytmus hraní, tónina a předehra"}
+      - name: "Ruty šuty"
+        link: "https://spisnickou.cz/ruty-suty"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: no, rhythm: yes}
+        note: {en: "Every verse and chorus is written out with chords, with strumming patterns; no key and no intro", cs: "Všechny sloky i refrény jsou vypsané s akordy a s doprovody; chybí tónina a předehra"}
+      - name: "UDG - Hvězdář"
+        link: "https://spisnickou.cz/hvezdar"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: no, rhythm: yes}
+        note: {en: "Chords for every part and strumming patterns; no key and no intro", cs: "Akordy ke všem částem a vhodné doprovody; chybí tónina a předehra"}
+      - name: "The Cranberries - Zombie"
+        link: "https://spisnickou.cz/zombie"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: no, rhythm: yes}
+        note: {en: "Chords for every part and strumming patterns; the intro and breaks are missing, and so is the key", cs: "Akordy ke všem částem a vhodné doprovody; chybí předehra, mezihry i tónina"}
+      - name: "Argema - Tohle je ráj"
+        link: "https://spisnickou.cz/tohle-je-raj"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: no, rhythm: yes}
+        note: {en: "Chords for every part and a clear order of parts; no key and no intro", cs: "Akordy ke všem částem a jasné pořadí částí; chybí tónina a předehra"}
+      - name: "Jan Čenský, Ivana Andrlová - Dělání, dělání"
+        link: "https://spisnickou.cz/delani-delani"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: partly, key: yes, rhythm: yes}
+        note: {en: "Complete with original key and strumming; a short run of chords after the chorus has no name, and the intro is missing", cs: "Úplná, s původní tóninou i doprovodem; krátký sled akordů po refrénu není pojmenovaný a chybí předehra"}
+      - name: "Beskyde, Beskyde"
+        link: "https://spisnickou.cz/beskyde-beskyde"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: yes, rhythm: yes}
+        note: {en: "Chords in all seven verses, with original key and tempo; nothing about an intro or ending", cs: "Akordy ve všech sedmi slokách, původní tónina i tempo; o předehře ani závěru tu nic není"}
+      - name: "Štědrej večer nastal"
+        link: "https://spisnickou.cz/stedrej-vecer-nastal"
+        checks: {chords: yes, placement: yes, structure: yes, instrumental: no, key: no, rhythm: partly}
+        note: {en: "Chords in every verse, with tempo and time; no strumming, key or intro", cs: "Akordy v každé sloce, tempo a takt; chybí rytmus hraní, tónina a předehra"}
+  hudba.zoznam.sk:
+    on: 2026-12-29
+    how: {en: "10 of the 600 songs on 6 randomly chosen pages of the 249-page list of all chords, picked at random by a script", cs: "10 z 600 písní na 6 náhodně zvolených stránkách z 249stránkového seznamu všech akordů, vybraných náhodně skriptem"}
+    songs:
+      - name: "Hex - Život"
+        link: "https://hudba.zoznam.sk/hex/piesen/zivot/akordy/"
+        checks: {chords: first, placement: yes, structure: partly, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Most of the second verse has no chords; no intro and no rhythm", cs: "Většina druhé sloky nemá akordy; chybí předehra i rytmus"}
+      - name: "Meat Loaf - Fallen Angel"
+        link: "https://hudba.zoznam.sk/meat-loaf/piesen/fallen-angel/akordy/"
+        checks: {chords: yes, placement: yes, structure: no, instrumental: yes, key: partly, rhythm: no}
+        note: {en: "Chords throughout, also for the solo, but verses and choruses are not told apart", cs: "Akordy jsou všude, i k sólu, ale sloky a refrény nejsou odlišené"}
+      - name: "Fleetwood Mac - Red Rover"
+        link: "https://hudba.zoznam.sk/fleetwood-mac/piesen/red-rover/akordy/"
+        checks: {chords: partly, placement: yes, structure: yes, instrumental: partly, key: partly, rhythm: no}
+        note: {en: "The verse text is cut short with dots; repeats and the last chord are written down", cs: "Text sloky je zkrácený tečkami; opakování a poslední akord jsou zapsané"}
+      - name: "Rihanna - Rehab"
+        link: "https://hudba.zoznam.sk/rihanna/piesen/rehab/akordy/"
+        checks: {chords: partly, placement: partly, structure: partly, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Chords only in the first part, often at the ends of lines; the later new verse has none", cs: "Akordy má jen první část, často na koncích řádků; pozdější nová sloka je nemá"}
+      - name: "Folk Team - Zůstala mi"
+        link: "https://hudba.zoznam.sk/folk-team/piesen/zustala-mi/akordy/"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Verses 2 to 4 have no chords; parts are numbered, but no intro and no rhythm", cs: "Sloky 2 až 4 nemají akordy; části jsou číslované, ale chybí předehra a rytmus"}
+      - name: "Weird Al Yankovic - White And Nerdy"
+        link: "https://hudba.zoznam.sk/weird-al-yankovic/piesen/white-and-nerdy/akordy/"
+        checks: {chords: said, placement: yes, structure: partly, instrumental: no, key: partly, rhythm: no}
+        note: {en: "The page says the rap has no chords; choruses are not labelled and the intro is missing", cs: "Stránka uvádí, že rap je bez akordů; refrény nejsou označené a chybí předehra"}
+      - name: "Chris Rea - Thats What They Always Say"
+        link: "https://hudba.zoznam.sk/chris-rea/piesen/thats-what-they-always-say-1/akordy/"
+        checks: {chords: first, placement: yes, structure: yes, instrumental: yes, key: partly, rhythm: no}
+        note: {en: "Intro and labelled parts, but later verses and bridges have no chords; fingerings are listed", cs: "Má předehru a označené části, ale další sloky a mezičásti jsou bez akordů; hmaty jsou vypsané"}
+      - name: "All Time Low - Remembering Sunday"
+        link: "https://hudba.zoznam.sk/all-time-low/piesen/remembering-sunday/akordy/"
+        checks: {chords: yes, placement: yes, structure: no, instrumental: no, key: partly, rhythm: partly}
+        note: {en: "Chords throughout with hints on strumming, but no part is labelled", cs: "Akordy jsou všude i s poznámkami k hraní, ale žádná část není označená"}
+      - name: "Thalia - Regresa a mi"
+        link: "https://hudba.zoznam.sk/thalia/piesen/regresa-a-mi/akordy/"
+        checks: {chords: partly, placement: yes, structure: partly, instrumental: no, key: partly, rhythm: no}
+        note: {en: "The second half of the chorus has no chords; only the chorus is labelled", cs: "Druhá půlka refrénu nemá akordy; označený je jen refrén"}
+      - name: "Seven Mary Three - Favorite Dog"
+        link: "https://hudba.zoznam.sk/seven-mary-three/piesen/favorite-dog/akordy/"
+        checks: {chords: yes, placement: partly, structure: no, instrumental: no, key: partly, rhythm: no}
+        note: {en: "Two lines of text are mixed together and no part is labelled", cs: "Dva řádky textu jsou smíchané dohromady a žádná část není označená"}
+  pesnicky.orava.sk: null
+  ultimate-guitar.com: null

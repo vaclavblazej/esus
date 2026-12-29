@@ -598,12 +598,33 @@ summary { padding: .5rem 0; color: var(--link); cursor: pointer; }
 .sites tbody tr:hover > * { background: var(--badge); }
 .mark { display: inline-block; width: 1.5rem; border-radius: .25rem; font-weight: 700; line-height: 1.5rem; text-align: center; }
 .mark.yes { background: var(--ok-bg); color: var(--ok-fg); }
+.mark.some { background: var(--review-bg); color: var(--review-fg); }
+.pie { display: inline-block; box-sizing: border-box; width: .8rem; height: .8rem; border: 1px solid; border-radius: 50%; background: conic-gradient(currentColor var(--part), transparent 0); vertical-align: -.1rem; }
 .mark.no { background: var(--bad-bg); color: var(--bad-fg); }
 .mark.unknown { color: var(--muted); font-weight: 400; }
 .site-legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .site-notes dt { margin-top: .5rem; font-weight: 600; }
 .site-notes dd { margin: 0; }
-.site-notes .when { color: var(--soft); white-space: nowrap; }
+dialog.site { box-sizing: border-box; width: min(48rem, 100vw - 1rem); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--rule); border-radius: .5rem; background: var(--bg); color: var(--fg); }
+dialog.site::backdrop { background: rgb(0 0 0 / .4); }
+dialog.site > div { padding: 0 3.25rem 1rem 1rem; }
+dialog.site h2 { margin: 1rem 0 0; border: 0; }
+.site-close { position: sticky; top: .5rem; float: right; z-index: 1; width: 2.5rem; height: 2.5rem; margin: .5rem -2.75rem 0 0; border: 0; border-radius: .25rem; background: var(--badge); color: var(--fg); font-size: 1rem; cursor: pointer; }
+.site-close:hover { background: var(--hover-bg); }
+.site-claims { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.site-claims :is(th, td) { padding: .3rem .4rem; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; vertical-align: top; }
+.site-claims tr > [scope="rowgroup"] { padding-top: 1rem; font-family: var(--head-font); }
+dialog.site .chosen { background: var(--hover-bg); }
+.grade { display: inline-block; min-width: 1.5rem; padding: 0 .2rem; border-radius: .25rem; font-weight: 700; line-height: 1.5rem; text-align: center; }
+.grade:is(.grade-1, .grade-2) { background: var(--ok-bg); color: var(--ok-fg); }
+.grade-3 { background: var(--review-bg); color: var(--review-fg); }
+.grade:is(.grade-4, .grade-5) { background: var(--bad-bg); color: var(--bad-fg); }
+.site-claims .lacks { color: var(--soft); font-size: .8rem; }
+.graded td:first-child { width: 1.5rem; }
+.site-claims:not(.graded) td:nth-child(2) { width: 1.5rem; }
+.site-claims .when { color: var(--soft); font-size: .8rem; white-space: nowrap; }
+.visit { padding: 0 .25rem; font-weight: 400; text-decoration: none; }
+.sites td a { color: inherit; text-decoration: none; }
 /* a note shown only while the site is in Czech, on pages in English */
 html:not(:lang(cs)) :is(.lang-note, .only-cs), html:lang(cs) .only-en { display: none; }
 .lang-note { color: var(--soft); font-style: italic; }

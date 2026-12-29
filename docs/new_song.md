@@ -92,7 +92,7 @@ The website can show them as `H` and `B` again.
 
 ## 5. Mark how long chords last
 
-A chord lasts a whole bar. If it is shorter, add a mark right after it: `C'` is 1 beat,
+A chord lasts a whole bar. If it lasts two bars, write it twice: `D D`. If it is shorter, add a mark right after it: `C'` is 1 beat,
 `C.` 2 beats, `C;` 3 beats, `C"` half a beat. Here `C` and `D` share one bar:
 
 ```

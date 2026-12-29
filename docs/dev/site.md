@@ -49,10 +49,13 @@ and format warnings with file and line, then a summary count.
   lengths, format warnings. Others use it on its own (JSON output, see
   `README.md`), so it must not import anything else from this repo.
   `code/convert.py` makes the HTML from it.
-- `other_sites.py` — makes `docs/other_sites.html` from `docs/other_sites.yaml`:
-  one table of the websites and their facets (yes, no, unknown), then closed lists of what
-  the columns mean and about each website, in both languages. A missing `checked`
-  date or translation stops the build.
+- `other_sites.py`, `other_sites.js` — make `docs/other_sites.html` from `docs/other_sites.yaml`,
+  in both languages: one table of the websites and their facets (yes, no, unknown, or levels from worst to best), a closed list of what
+  the columns mean, and for each website a dialog with all its claims and how we know them.
+  The name of a website opens its dialog, a mark opens it at that claim (each has its own `#id`), `↗` leads to
+  the website. Every claim has a date, a reason and mostly a link, or is `null` (unknown).
+  `docs/song_quality.yaml` holds the checks of about 10 random songs of each website; the script works out
+  their grades (1 to 5) by the rules there. A claim without a date, reason or translation stops the build. Run alone, `other_sites.py` lists the unknown claims.
 - `style.css`, `favicon.svg` — copied to the site root; every page links them.
   Every page starts with the same sticky top bar (`<header class="bar">`),
   whose content (`.bar-in`) is at most `60rem` wide, however wide the page
